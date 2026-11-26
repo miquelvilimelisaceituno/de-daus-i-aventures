@@ -24,6 +24,10 @@ model Campaign {
 
   memberships Membership[]
   entities    Entity[]
+  sessions          Session[]
+  encounters        Encounter[]
+  // Directa (no només a través de l'encontre): vegeu el comentari a EncounterEntity.
+  encounterEntities EncounterEntity[]
 
   @@map("campaigns")
 }
@@ -100,6 +104,9 @@ model Entity {
   updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz
 
   campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  // Aparicions al diari (HU-34): com a lloc o com a participant d'un encontre.
+  locationOf     Encounter[]
+  participations EncounterEntity[]
 
   // Destins de les FK compostes dels encontres (F2, D30): mateixa campanya i, per al lloc, tipus location.
   @@unique([id, campaignId])
@@ -107,4 +114,109 @@ model Entity {
   // El compendi d'una campanya, filtrat per tipus.
   @@index([campaignId, type])
   @@map("entities")
+}
+
+enum SessionStatus {
+  scheduled
+  played
+  cancelled
+
+  @@map("session_status")
+}
+
+// Sessió de joc (F2). El número es proposa (l'últim + 1) i és únic dins de la campanya (HU-20).
+// Cancel·lar no esborra; eliminar només si no té encontres jugats (MVP §5.4).
+model Session {
+  id         String        @id @default(uuid(7)) @db.Uuid
+  campaignId String        @map("campaign_id") @db.Uuid
+  number     Int
+  title      String        @db.VarChar(120)
+  summary    String?
+  startsAt   DateTime      @map("starts_at") @db.Timestamptz
+  // CHECK (ends_at IS NULL OR ends_at > starts_at): a mà a la migració.
+  endsAt     DateTime?     @map("ends_at") @db.Timestamptz
+  status     SessionStatus @default(scheduled)
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  campaign   Campaign    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  encounters Encounter[]
+
+  @@unique([campaignId, number])
+  // Destí de la FK composta dels encontres (D30).
+  @@unique([id, campaignId])
+  // Calendari (F5): sessions d'una campanya entre dues dates.
+  @@index([campaignId, startsAt])
+  @@map("sessions")
+}
+
+enum EncounterType {
+  combat
+  social
+  exploration
+  discovery
+
+  @@map("encounter_type")
+}
+
+enum EncounterStatus {
+  planned
+  played
+
+  @@map("encounter_status")
+}
+
+// Encontre d'una sessió (F2). Un jugador mai veu un de planificat (MVP §5.5, D3).
+model Encounter {
+  id           String          @id @default(uuid(7)) @db.Uuid
+  campaignId   String          @map("campaign_id") @db.Uuid
+  sessionId    String          @map("session_id") @db.Uuid
+  position     Int
+  title        String          @db.VarChar(120)
+  type         EncounterType
+  description  String?
+  status       EncounterStatus @default(planned)
+  locationId   String?         @map("location_id") @db.Uuid
+  // Sempre 'location' (CHECK a mà a la migració). Amb la FK composta, el lloc només pot ser
+  // una localització de la mateixa campanya (D30).
+  locationType EntityType      @default(location) @map("location_type")
+  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+
+  campaign     Campaign          @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  // La sessió ha de ser de la mateixa campanya. Eliminar-la esborra els seus encontres.
+  session      Session           @relation(fields: [sessionId, campaignId], references: [id, campaignId], onDelete: Cascade)
+  // NoAction en eliminar: una entitat amb aparicions no s'esborra (D6).
+  // NoAction en actualitzar: canviar el tipus d'una entitat que és lloc no es pot propagar aquí.
+  location     Entity?           @relation(fields: [locationId, campaignId, locationType], references: [id, campaignId, type], onDelete: NoAction, onUpdate: NoAction)
+  participants EncounterEntity[]
+
+  // Destí de la FK composta dels participants (D30).
+  @@unique([id, campaignId])
+  // Els encontres d'una sessió, en ordre.
+  @@index([sessionId, position])
+  // Aparicions com a lloc (HU-34) i la comprovació de la FK en eliminar una entitat.
+  @@index([locationId])
+  @@map("encounters")
+}
+
+// Participants d'un encontre: PNJ i faccions (sense F4, cap personatge). Que siguin npc o
+// faction ho valida el backend: la BD només garanteix la mateixa campanya (CRUD §2).
+model EncounterEntity {
+  encounterId String @map("encounter_id") @db.Uuid
+  entityId    String @map("entity_id") @db.Uuid
+  campaignId  String @map("campaign_id") @db.Uuid
+
+  // Eliminar la campanya esborra els participants directament, al mateix nivell que les entitats.
+  // Si només s'esborressin a través de l'encontre (campanya → encontre → participant), arribarien
+  // tard i la FK de l'entitat (NoAction) impediria eliminar la campanya (D53).
+  campaign  Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  encounter Encounter @relation(fields: [encounterId, campaignId], references: [id, campaignId], onDelete: Cascade)
+  // NoAction: una entitat amb aparicions no s'esborra (D6).
+  entity    Entity    @relation(fields: [entityId, campaignId], references: [id, campaignId], onDelete: NoAction)
+
+  @@id([encounterId, entityId])
+  // Aparicions com a participant (HU-34) i la comprovació de la FK en eliminar una entitat.
+  @@index([entityId])
+  @@map("encounter_entities")
 }
