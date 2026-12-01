@@ -73,3 +73,8 @@ export function update(
 export async function remove(campaignId: string, id: string, db: Db = prisma) {
   await db.entity.delete({ where: { id_campaignId: { id, campaignId } } });
 }
+
+/** Les entitats d'aquesta campanya amb aquests ids (les d'una altra campanya no hi surten). */
+export function findByIds(campaignId: string, ids: string[], db: Db = prisma) {
+  return db.entity.findMany({ where: { campaignId, id: { in: ids } }, select: ENTITY_SELECT });
+}
