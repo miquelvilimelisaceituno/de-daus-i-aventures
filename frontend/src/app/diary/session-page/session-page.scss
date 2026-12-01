@@ -1,0 +1,86 @@
+.pagina {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--esp-8) var(--marge-lateral);
+}
+
+.tornar {
+  display: inline-block;
+  margin-bottom: var(--esp-4);
+  color: var(--c-primari);
+  font: var(--t-interficie);
+}
+
+.numero {
+  margin: 0;
+  color: var(--c-or-text);
+  font: var(--t-mini);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.titol-pagina {
+  margin: 0 0 var(--esp-2);
+}
+
+.etiquetes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  margin: 0 0 var(--esp-2);
+}
+
+.etiqueta {
+  padding: 0 var(--esp-2);
+  border: 1px solid var(--c-vora);
+  border-radius: var(--radi-s);
+  color: var(--c-text-sec);
+  font: var(--t-mini);
+}
+
+.jugada {
+  border-color: var(--c-exit);
+  color: var(--c-exit);
+}
+
+.cancellada {
+  border-color: var(--c-avis);
+  color: var(--c-avis);
+}
+
+.data {
+  margin: 0 0 var(--esp-4);
+  color: var(--c-text-sec);
+  font: var(--t-petit);
+}
+
+// Respecta els salts de línia que escriu el màster.
+.resum {
+  white-space: pre-line;
+}
+
+.sense-resum {
+  color: var(--c-text-sec);
+  font-style: italic;
+}
+
+.accions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+  margin-top: var(--esp-6);
+}
+
+.perill {
+  border-color: var(--c-error);
+  color: var(--c-error);
+}
+
+.missatge {
+  margin: var(--esp-4) 0 0;
+  font: var(--t-petit);
+}
+
+.error {
+  color: var(--c-error);
+}

@@ -1,5 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, inject, signal, computed } from '@angular/core';
+import { Router, RouterLink} from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
 import { apiErrorMessage } from '../../shared/http/api-error';
 import { Button } from '../../shared/ui/button/button';
@@ -7,10 +7,15 @@ import { ROLE_LABELS } from '../campaign.model';
 import { CampaignContext } from '../campaign-context.service';
 import { CampaignService } from '../campaign.service';
 import { MemberList } from '../member-list/member-list';
+import { Session } from '../../diary/session.model';
+import { SessionService } from '../../diary/session.service';
+import { formatDateTime } from '../../shared/dates/date-time';
 
-/** Inici de la campanya (/c/:id). Amb F2 hi haurà el diari: última sessió, propera data i el grup. */
+/**
+ * Inici de la campanya (/c/:id) = diari (Sitemap): la propera sessió, l'última jugada amb l'enllaç a tota la crònica, i el grup.
+ */
 @Component({
-  imports: [Button, MemberList],
+  imports: [RouterLink, Button, MemberList],
   selector: 'app-campaign-home',
   styleUrl: './campaign-home.scss',
   templateUrl: './campaign-home.html',
@@ -23,6 +28,26 @@ export class CampaignHome {
 
   protected readonly roleLabels = ROLE_LABELS;
   protected readonly members = this.campaignService.members(() => this.context.campaign()?.id);
+
+  private readonly sessionService = inject(SessionService);
+  protected readonly sessions = this.sessionService.list(() => this.context.campaign()?.id);
+  protected readonly formatDateTime = formatDateTime;
+
+    /** La programada que comença abans (encara que ja hagi passat l'hora: el màster no l'ha marcada). */
+  protected readonly nextSession = computed(() =>
+    this.sessions
+      .value()
+      .filter((s) => s.status === 'scheduled')
+      .reduce<Session | undefined>((first, s) => (!first || s.startsAt < first.startsAt ? s : first), undefined),
+  );
+
+  /** La jugada amb el número més alt: les sessions arriben en ordre de número. */
+  protected readonly lastPlayed = computed(() =>
+    this.sessions
+      .value()
+      .filter((s) => s.status === 'played')
+      .at(-1),
+  );
 
   protected readonly leaving = signal(false);
   protected readonly leaveError = signal<string | null>(null);
