@@ -10,3 +10,32 @@
 .error {
   color: var(--c-error);
 }
+.diari {
+  margin-bottom: var(--esp-6);
+}
+
+.sessions {
+  display: grid;
+  gap: var(--esp-1);
+  margin: 0 0 var(--esp-3);
+
+  dt {
+    color: var(--c-text-sec);
+    font: var(--t-interficie);
+  }
+
+  dd {
+    display: grid;
+    margin: 0 0 var(--esp-3);
+
+    time {
+      color: var(--c-text-sec);
+      font: var(--t-petit);
+    }
+  }
+}
+
+.cronica {
+  color: var(--c-primari);
+  font: var(--t-interficie);
+}

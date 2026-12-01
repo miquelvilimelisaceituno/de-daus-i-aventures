@@ -17,7 +17,7 @@ import { UniqueIdService } from '../../unique-id.service';
 })
 export class Field implements ControlValueAccessor {
   readonly label = input.required<string>();
-  readonly type = input<'text' | 'email' | 'password'>('text');
+  readonly type = input<'text' | 'email' | 'password' | 'number' | 'datetime-local'>('text');
   readonly autocomplete = input('off');
   /** Missatge d'error ja traduït. Null o buit → sense error. */
   readonly error = input<string | null>(null);

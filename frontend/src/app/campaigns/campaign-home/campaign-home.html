@@ -17,7 +17,37 @@
       <p>{{ campaign.description }}</p>
     }
 
-    <p class="properament">Aquí hi haurà el diari: l’última sessió, la propera data i el grup.</p>
+    <section class="diari" aria-labelledby="titol-diari">
+      <h2 id="titol-diari" class="titol-seccio">Diari</h2>
+      @if (sessions.isLoading()) {
+        <p>Carregant…</p>
+      } @else if (sessions.error()) {
+        <p class="missatge error" role="alert">No s’ha pogut carregar el diari.</p>
+        <button appButton variant="secundari" type="button" (click)="sessions.reload()">Torna-ho a provar</button>
+      } @else {
+        <dl class="sessions">
+          <dt>Propera sessió</dt>
+          <dd>
+            @if (nextSession(); as s) {
+              <a [routerLink]="['diari', s.id]">Sessió {{ s.number }} · {{ s.title }}</a>
+              <time [attr.datetime]="s.startsAt">{{ formatDateTime(s.startsAt) }}</time>
+            } @else {
+              Encara no hi ha cap sessió programada.
+            }
+          </dd>
+          <dt>Última sessió jugada</dt>
+          <dd>
+            @if (lastPlayed(); as s) {
+              <a [routerLink]="['diari', s.id]">Sessió {{ s.number }} · {{ s.title }}</a>
+              <time [attr.datetime]="s.startsAt">{{ formatDateTime(s.startsAt) }}</time>
+            } @else {
+              Encara no s’ha jugat cap sessió.
+            }
+          </dd>
+        </dl>
+        <a class="cronica" routerLink="diari">Tota la crònica →</a>
+      }
+    </section>
 
     <section aria-labelledby="titol-grup">
       <h2 id="titol-grup" class="titol-seccio">El grup</h2>
