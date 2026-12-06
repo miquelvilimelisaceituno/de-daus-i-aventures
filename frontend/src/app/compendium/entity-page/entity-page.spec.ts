@@ -3,6 +3,9 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { CampaignContext } from '../../campaigns/campaign-context.service';
+import { Encounter } from '../../diary/encounter.model';
+import { EncounterService } from '../../diary/encounter.service';
+import { fakeResource, TAVERNA } from '../../diary/testing/fake-resource';
 import { Entity } from '../entity.model';
 import { EntityService } from '../entity.service';
 import { EntityPage } from './entity-page';
@@ -25,12 +28,15 @@ describe('EntityPage', () => {
   let service: { get: Mock; reveal: Mock; update: Mock; archive: Mock; unarchive: Mock; remove: Mock };
   let navigate: ReturnType<typeof vi.spyOn>;
   let confirmSpy: ReturnType<typeof vi.spyOn>;
+  let appearances: ReturnType<typeof vi.fn>;
 
   async function render({
     entity = MA_NEGRA as Entity | HttpErrorResponse,
     master = true,
     archivedCampaign = false,
+    appeared = fakeResource<Encounter[]>([]),
   } = {}) {
+    appearances = vi.fn().mockReturnValue(appeared);
     service = {
       // HttpErrorResponse no és un Error: cal comprovar-ho amb la seva pròpia classe.
       get: entity instanceof HttpErrorResponse ? vi.fn().mockRejectedValue(entity) : vi.fn().mockResolvedValue(entity),
@@ -48,6 +54,7 @@ describe('EntityPage', () => {
           useValue: { campaign: signal({ id: 'c1' }), isMaster: signal(master), isArchived: signal(archivedCampaign) },
         },
         { provide: EntityService, useValue: service },
+        { provide: EncounterService, useValue: { appearances } },
       ],
     });
     navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -185,5 +192,42 @@ describe('EntityPage', () => {
     await settle();
 
     expect(service.archive).toHaveBeenCalledTimes(1);
+  });
+
+  describe('appearances in the diary (HU-34)', () => {
+    const section = (page: HTMLElement) => page.querySelector<HTMLElement>('.aparicions')!;
+
+    it('asks for the encounters of this entity and shows them with their session', async () => {
+      const { page } = await render({ appeared: fakeResource([TAVERNA]) });
+
+      const [campaignId, entityId] = appearances.mock.calls[0] as [() => string, () => string];
+      expect([campaignId(), entityId()]).toEqual(['c1', 'e2']);
+      expect(section(page).querySelector('h2')?.textContent).toBe('Aparicions al diari');
+      expect(section(page).querySelector('h3')?.textContent).toBe('La taverna');
+      expect(section(page).querySelector('.sessio a')?.getAttribute('href')).toBe('/c/c1/diari/s3');
+    });
+
+    it('says so when the entity does not appear in any encounter yet', async () => {
+      const { page } = await render();
+
+      expect(section(page).querySelector('.buit')?.textContent).toBe('Encara no surt a cap encontre.');
+    });
+
+    it('shows the loading state and the error', async () => {
+      const loading = await render({ appeared: fakeResource<Encounter[]>([], { isLoading: true }) });
+      expect(section(loading.page).textContent).toContain('Carregant…');
+      TestBed.resetTestingModule();
+
+      const failed = await render({ appeared: fakeResource<Encounter[]>([], { error: new Error('offline') }) });
+      expect(section(failed.page).querySelector('[role="alert"]')?.textContent).toBe(
+        'No s’han pogut carregar les aparicions.',
+      );
+    });
+
+    it('a 404 entity shows no appearances section', async () => {
+      const { page } = await render({ entity: httpError(404) });
+
+      expect(page.querySelector('.aparicions')).toBeNull();
+    });
   });
 });

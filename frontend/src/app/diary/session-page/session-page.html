@@ -61,5 +61,6 @@
         <p class="missatge error" role="alert">{{ message }}</p>
       }
     }
+    <app-session-encounters [sessionId]="s.id" [canManage]="canManage()" [cancelled]="s.status === 'cancelled'" />
   }
 </section>

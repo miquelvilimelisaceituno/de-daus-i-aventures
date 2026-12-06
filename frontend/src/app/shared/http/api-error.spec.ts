@@ -25,6 +25,11 @@ describe('apiErrorMessage', () => {
     expect(apiErrorMessage(httpError(400, body), FALLBACK)).toBe('El nom ha de tenir com a mínim 3 caràcters');
   });
 
+  it('uses the service message for a business rule that answers 400 without fields', () => {
+    const body = { error: 'El lloc ha de ser una localització de la campanya, no arxivada' };
+    expect(apiErrorMessage(httpError(400, body), FALLBACK)).toBe(body.error);
+  });
+
   it('explains that the server could not be reached (status 0)', () => {
     expect(apiErrorMessage(httpError(0), FALLBACK)).toBe(CONNECTION_ERROR);
   });

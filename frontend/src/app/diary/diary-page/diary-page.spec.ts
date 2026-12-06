@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { CampaignContext } from '../../campaigns/campaign-context.service';
 import { Session } from '../session.model';
 import { SessionService } from '../session.service';
@@ -109,6 +110,27 @@ describe('DiaryPage', () => {
     expect(render().textContent).toContain('Nova sessió');
     TestBed.resetTestingModule();
     expect(render({ archived: true }).textContent).not.toContain('Nova sessió');
+  });
+
+  it('links to the encounter list of the campaign, for everyone (HU-24)', async () => {
+    // Amb les rutes de veritat: «../encontres» surt de /c/c1/diari.
+    const empty = { value: signal([]), isLoading: signal(false), error: signal(undefined), reload: vi.fn() };
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: 'c/:id', children: [{ path: 'diari', children: [{ path: '', component: DiaryPage }] }] }]),
+        {
+          provide: CampaignContext,
+          useValue: { campaign: signal({ id: 'c1' }), isMaster: signal(false), isArchived: signal(false) },
+        },
+        { provide: SessionService, useValue: { list: () => empty } },
+      ],
+    });
+    const harness = await RouterTestingHarness.create('/c/c1/diari');
+    const link = [...(harness.routeNativeElement as HTMLElement).querySelectorAll('a')].find(
+      (a) => a.textContent?.trim() === 'Encontres',
+    );
+
+    expect(link?.getAttribute('href')).toBe('/c/c1/encontres');
   });
 
   it('a player cannot create sessions', () => {

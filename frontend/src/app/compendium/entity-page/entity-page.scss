@@ -71,3 +71,24 @@
   border-color: var(--c-error);
   color: var(--c-error);
 }
+
+.aparicions {
+  margin-top: var(--esp-8);
+}
+
+.titol-seccio {
+  margin: 0 0 var(--esp-4);
+}
+
+.llista-aparicions {
+  display: grid;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.buit {
+  color: var(--c-text-sec);
+  font-style: italic;
+}

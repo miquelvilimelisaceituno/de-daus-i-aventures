@@ -1,0 +1,80 @@
+<section class="pagina">
+  <a class="tornar" routerLink="../diari">← Diari</a>
+  <h1 class="titol-pagina">Encontres</h1>
+
+  <div class="filtres">
+    <div class="tipus" role="group" aria-label="Filtra per tipus">
+      <button type="button" class="xip" [attr.aria-pressed]="!type()" (click)="type.set(undefined)">Tots</button>
+      @for (t of types; track t) {
+        <button type="button" class="xip" [attr.aria-pressed]="type() === t" (click)="type.set(t)">
+          {{ typeLabels[t] }}
+        </button>
+      }
+    </div>
+
+    <div class="selectors">
+      <label class="camp">
+        <span class="etiqueta-camp">Sessió</span>
+        <select [value]="sessionId()" (change)="sessionId.set($any($event.target).value)">
+          <option value="">Totes</option>
+          @for (s of sessions.value(); track s.id) {
+            <option [value]="s.id">Sessió {{ s.number }} · {{ s.title }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="camp">
+        <span class="etiqueta-camp">Lloc</span>
+        <select [value]="locationId()" (change)="locationId.set($any($event.target).value)">
+          <option value="">Tots</option>
+          @for (l of locations(); track l.id) {
+            <option [value]="l.id">{{ l.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="camp">
+        <span class="etiqueta-camp">Participant</span>
+        <select [value]="participantId()" (change)="participantId.set($any($event.target).value)">
+          <option value="">Tots</option>
+          @for (p of participants(); track p.id) {
+            <option [value]="p.id">{{ p.name }}</option>
+          }
+        </select>
+      </label>
+
+      @if (context.isMaster()) {
+        <label class="camp">
+          <span class="etiqueta-camp">Estat</span>
+          <select [value]="status()" (change)="status.set($any($event.target).value)">
+            <option value="">Tots</option>
+            <option value="planned">{{ statusLabels.planned }}</option>
+            <option value="played">{{ statusLabels.played }}</option>
+          </select>
+        </label>
+      }
+    </div>
+
+    @if (filtered()) {
+      <button appButton variant="secundari" type="button" (click)="clearFilters()">Treu els filtres</button>
+    }
+  </div>
+
+  @if (encounters.isLoading()) {
+    <p>Carregant…</p>
+  } @else if (encounters.error()) {
+    <p class="missatge error" role="alert">No s’han pogut carregar els encontres.</p>
+    <button appButton type="button" (click)="encounters.reload()">Torna-ho a provar</button>
+  } @else {
+    <h2 class="recompte" aria-live="polite">
+      {{ encounters.value().length === 1 ? '1 encontre' : encounters.value().length + ' encontres' }}
+    </h2>
+    <ol class="llista">
+      @for (encounter of encounters.value(); track encounter.id) {
+        <li><app-encounter-card [encounter]="encounter" [showSession]="true" /></li>
+      } @empty {
+        <li class="buit">{{ filtered() ? 'Cap encontre amb aquests filtres.' : 'Encara no hi ha cap encontre.' }}</li>
+      }
+    </ol>
+  }
+</section>

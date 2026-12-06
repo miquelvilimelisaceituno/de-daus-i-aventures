@@ -53,5 +53,21 @@
         <p class="missatge error" role="alert">{{ message }}</p>
       }
     }
+    <section class="aparicions" aria-labelledby="titol-aparicions">
+      <h2 id="titol-aparicions" class="titol-seccio">Aparicions al diari</h2>
+      @if (appearances.isLoading()) {
+        <p>Carregant…</p>
+      } @else if (appearances.error()) {
+        <p class="missatge error" role="alert">No s’han pogut carregar les aparicions.</p>
+      } @else {
+        <ol class="llista-aparicions">
+          @for (encounter of appearances.value(); track encounter.id) {
+            <li><app-encounter-card [encounter]="encounter" [showSession]="true" /></li>
+          } @empty {
+            <li class="buit">Encara no surt a cap encontre.</li>
+          }
+        </ol>
+      }
+    </section>
   }
 </section>
