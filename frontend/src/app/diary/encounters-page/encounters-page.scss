@@ -1,0 +1,104 @@
+@use 'breakpoints' as *;
+
+.pagina {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--esp-8) var(--marge-lateral);
+}
+
+.tornar {
+  display: inline-block;
+  margin-bottom: var(--esp-4);
+  color: var(--c-primari);
+  font: var(--t-interficie);
+}
+
+.titol-pagina {
+  margin: 0 0 var(--esp-4);
+}
+
+.filtres {
+  display: grid;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-6);
+}
+
+.tipus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.xip {
+  min-height: var(--tactil-min);
+  padding: 0 var(--esp-3);
+  border: 1px solid var(--c-vora-camp);
+  border-radius: var(--radi-m);
+  background: transparent;
+  color: var(--c-text);
+  font: var(--t-interficie);
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    border-color: var(--c-primari);
+    background: var(--c-primari);
+    color: var(--c-superficie);
+  }
+}
+
+// Mòbil: un selector per línia. A partir de tauleta, dos per línia.
+.selectors {
+  display: grid;
+  gap: var(--esp-3);
+
+  @include des-de($bp-tauleta) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.camp {
+  display: grid;
+  gap: var(--esp-1);
+
+  select {
+    min-height: var(--tactil-min);
+    padding: var(--esp-2) var(--esp-3);
+    border: 1px solid var(--c-vora-camp);
+    border-radius: var(--radi-m);
+    background: var(--c-superficie);
+    color: var(--c-text);
+    font: var(--t-cos);
+  }
+}
+
+.etiqueta-camp {
+  font: var(--t-interficie);
+}
+
+.recompte {
+  margin: 0 0 var(--esp-3);
+  color: var(--c-text-sec);
+  font: var(--t-petit);
+}
+
+.llista {
+  display: grid;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.buit {
+  color: var(--c-text-sec);
+  font-style: italic;
+}
+
+.missatge {
+  margin: 0;
+  font: var(--t-petit);
+}
+
+.error {
+  color: var(--c-error);
+}

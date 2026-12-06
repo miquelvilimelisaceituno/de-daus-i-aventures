@@ -93,6 +93,28 @@ export const routes: Routes = [
           },
         ],
       },
+            // Encontres (F2): la llista amb filtres i un sol formulari per crear-los i editar-los.
+      {
+        path: 'encontres',
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./diary/encounters-page/encounters-page').then((m) => m.EncountersPage),
+          },
+          {
+            path: 'nou',
+            loadComponent: () =>
+              import('./diary/encounter-form-page/encounter-form-page').then((m) => m.EncounterFormPage),
+            canActivate: [masterGuard],
+          },
+          {
+            path: ':encounterId/editar',
+            loadComponent: () =>
+              import('./diary/encounter-form-page/encounter-form-page').then((m) => m.EncounterFormPage),
+            canActivate: [masterGuard],
+          },
+        ],
+      },
       { path: 'calendari', loadComponent: comingSoon, data: { title: 'Calendari' } },
       { path: 'mapa', loadComponent: comingSoon, data: { title: 'Mapa' } },
       {

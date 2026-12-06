@@ -1,0 +1,64 @@
+<section class="encontres" aria-labelledby="titol-encontres">
+  <header class="capcalera">
+    <h2 id="titol-encontres" class="titol-seccio">Encontres</h2>
+    @if (canManage() && !cancelled()) {
+      <a appButton variant="secundari" [routerLink]="[...campaignPath(), 'encontres', 'nou']" [queryParams]="{ sessio: sessionId() }">
+        Nou encontre
+      </a>
+    }
+  </header>
+
+  @if (encounters.isLoading()) {
+    <p>Carregant…</p>
+  } @else if (encounters.error()) {
+    <p class="missatge error" role="alert">No s’han pogut carregar els encontres.</p>
+    <button appButton type="button" (click)="encounters.reload()">Torna-ho a provar</button>
+  } @else {
+    <ol class="llista">
+      @for (encounter of encounters.value(); track encounter.id; let i = $index, first = $first, last = $last) {
+        <li>
+          <app-encounter-card [encounter]="encounter">
+            @if (canManage()) {
+              <div class="accions">
+                <button
+                  appButton
+                  variant="secundari"
+                  type="button"
+                  [disabled]="busy() || first"
+                  [attr.aria-label]="'Puja «' + encounter.title + '»'"
+                  (click)="move(i, -1)"
+                >↑</button>
+                <button
+                  appButton
+                  variant="secundari"
+                  type="button"
+                  [disabled]="busy() || last"
+                  [attr.aria-label]="'Baixa «' + encounter.title + '»'"
+                  (click)="move(i, 1)"
+                >↓</button>
+                <button appButton variant="secundari" type="button" [disabled]="busy()" (click)="toggleStatus(encounter)">
+                  {{ encounter.status === 'planned' ? 'Marca’l com a jugat' : 'Torna’l a planificat' }}
+                </button>
+                <a appButton variant="secundari" [routerLink]="[...campaignPath(), 'encontres', encounter.id, 'editar']">Edita</a>
+                <button appButton variant="secundari" type="button" class="perill" [disabled]="busy()" (click)="remove(encounter)">
+                  Elimina
+                </button>
+              </div>
+            }
+          </app-encounter-card>
+        </li>
+      } @empty {
+        <li class="buit">
+          @if (canManage() && !cancelled()) {
+            Encara no hi ha cap encontre. Afegeix el primer amb «Nou encontre».
+          } @else {
+            Encara no hi ha cap encontre.
+          }
+        </li>
+      }
+    </ol>
+    @if (actionError(); as message) {
+      <p class="missatge error" role="alert">{{ message }}</p>
+    }
+  }
+</section>

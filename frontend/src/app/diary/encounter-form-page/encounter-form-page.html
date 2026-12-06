@@ -1,0 +1,104 @@
+<section class="pagina">
+  <a class="tornar" [routerLink]="backLink()">← Torna</a>
+  <h1 class="titol-pagina">{{ editing() ? 'Edita l’encontre' : 'Nou encontre' }}</h1>
+
+  @if (loading()) {
+    <p>Carregant…</p>
+  } @else if (loadError(); as message) {
+    <p class="missatge error" role="alert">{{ message }}</p>
+  } @else {
+    <app-card>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <app-field label="Títol" formControlName="title" [error]="titleError()" />
+
+        <label class="camp">
+          <span class="etiqueta-camp">Tipus</span>
+          <select
+            formControlName="type"
+            [attr.aria-invalid]="typeError() ? true : null"
+            [attr.aria-describedby]="typeError() ? 'error-tipus' : null"
+          >
+            <option value="" disabled>Tria un tipus</option>
+            @for (t of types; track t) {
+              <option [value]="t">{{ typeLabels[t] }}</option>
+            }
+          </select>
+          @if (typeError(); as message) {
+            <span id="error-tipus" class="error-camp">{{ message }}</span>
+          }
+        </label>
+
+        <label class="camp">
+          <span class="etiqueta-camp">Sessió</span>
+          <select
+            formControlName="sessionId"
+            [attr.aria-invalid]="sessionError() ? true : null"
+            [attr.aria-describedby]="sessionError() ? 'error-sessio' : null"
+          >
+            <option value="" disabled>Tria una sessió</option>
+            @for (s of sessionOptions(); track s.id) {
+              <option [value]="s.id">{{ s.label }}</option>
+            }
+          </select>
+          @if (sessionError(); as message) {
+            <span id="error-sessio" class="error-camp">{{ message }}</span>
+          }
+        </label>
+
+        <label class="camp">
+          <span class="etiqueta-camp">Estat</span>
+          <select formControlName="status">
+            <option value="planned">{{ statusLabels.planned }} (només el veus tu)</option>
+            <option value="played">{{ statusLabels.played }} (el veuen els jugadors)</option>
+          </select>
+        </label>
+
+        <label class="camp">
+          <span class="etiqueta-camp">Lloc</span>
+          <select formControlName="locationId">
+            <option value="">Sense lloc</option>
+            @for (l of locationOptions(); track l.id) {
+              <option [value]="l.id">{{ l.label }}</option>
+            }
+          </select>
+        </label>
+
+        <fieldset class="camp participants">
+          <legend class="etiqueta-camp">Participants</legend>
+          @for (p of participantOptions(); track p.id) {
+            <label class="opcio">
+              <input type="checkbox" [checked]="isParticipant(p.id)" (change)="toggleParticipant(p.id, $any($event.target).checked)" />
+              {{ p.label }}
+            </label>
+          } @empty {
+            <p class="sense-opcions">Encara no hi ha PNJ ni faccions al compendi.</p>
+          }
+        </fieldset>
+
+        <label class="camp">
+          <span class="etiqueta-camp">Descripció</span>
+          <textarea
+            formControlName="description"
+            rows="6"
+            [attr.maxlength]="descriptionMax"
+            [attr.aria-invalid]="descriptionError() ? true : null"
+            [attr.aria-describedby]="descriptionError() ? 'error-descripcio' : null"
+          ></textarea>
+          @if (descriptionError(); as message) {
+            <span id="error-descripcio" class="error-camp">{{ message }}</span>
+          }
+        </label>
+
+        @if (formError(); as message) {
+          <p class="missatge error" role="alert">{{ message }}</p>
+        }
+        <div class="accions">
+          <button appButton type="submit" [disabled]="pending()">
+            {{ pending() ? 'Desant…' : editing() ? 'Desa els canvis' : 'Crea’l' }}
+          </button>
+          <a appButton variant="secundari" [routerLink]="backLink()">Cancel·la</a>
+        </div>
+      </form>
+    </app-card>
+  }
+</section>

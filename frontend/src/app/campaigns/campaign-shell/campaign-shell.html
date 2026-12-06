@@ -3,13 +3,7 @@
     <p class="nom-campanya">{{ context.campaign()?.name }}</p>
     <ul class="elements">
       <li>
-        <a
-          class="element"
-          routerLink="."
-          routerLinkActive="actiu"
-          [routerLinkActiveOptions]="{ exact: true }"
-          ariaCurrentWhenActive="page"
-        >
+        <a class="element" routerLink="." [class.actiu]="diaryActive()" [attr.aria-current]="diaryActive() ? 'page' : null">
           <svg lucideBookOpen></svg>
           <span>Diari</span>
         </a>

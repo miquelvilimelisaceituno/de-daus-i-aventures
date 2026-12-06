@@ -1,0 +1,39 @@
+@let e = encounter();
+<app-card class="targeta" [class.planificat]="e.status === 'planned'">
+  <article>
+    @if (showSession()) {
+      <p class="sessio">
+        <a [routerLink]="[...campaignPath(), 'diari', e.sessionId]">Sessió {{ e.session.number }} · {{ e.session.title }}</a>
+      </p>
+    }
+    <h3 class="titol">{{ e.title }}</h3>
+    <p class="etiquetes">
+      <span class="etiqueta">{{ typeLabels[e.type] }}</span>
+      @if (e.status === 'planned') {
+        <span class="etiqueta etiqueta-planificat">{{ statusLabels.planned }}</span>
+      }
+    </p>
+
+    @if (e.location; as location) {
+      <p class="detall">
+        <span class="nom-detall">Lloc: </span>
+        <a [routerLink]="[...campaignPath(), 'compendi', location.id]" [class.secreta]="location.isSecret">{{ location.name }}</a>
+      </p>
+    }
+    @if (e.participants.length > 0) {
+      <p class="detall">
+        <span class="nom-detall">Participants: </span>
+        @for (participant of e.participants; track participant.id) {
+          <a [routerLink]="[...campaignPath(), 'compendi', participant.id]" [class.secreta]="participant.isSecret">{{
+            participant.name
+          }}</a>{{ $last ? '' : ', ' }}
+        }
+      </p>
+    }
+    @if (e.description) {
+      <p class="descripcio">{{ e.description }}</p>
+    }
+
+    <ng-content />
+  </article>
+</app-card>

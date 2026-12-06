@@ -7,15 +7,16 @@ import { apiErrorMessage } from '../../shared/http/api-error';
 import { Button } from '../../shared/ui/button/button';
 import { Session, SESSION_STATUS_LABELS } from '../session.model';
 import { SessionService } from '../session.service';
+import { SessionEncounters } from '../session-encounters/session-encounters';
 
 /**
  * Una sessió (/c/:id/diari/:sessionId). El màster la pot editar, marcar com a jugada o tornar-la
  * a programar, cancel·lar-la (HU-25) i eliminar-la si no té encontres jugats.
- * Els encontres de la sessió arriben amb el pas 6 de F2.
+ * A sota, els encontres de la sessió (SessionEncounters).
  */
 
 @Component({
-  imports: [RouterLink, Button],
+  imports: [RouterLink, Button, SessionEncounters],
   selector: 'app-session-page',
   styleUrl: './session-page.scss',
   templateUrl: './session-page.html',

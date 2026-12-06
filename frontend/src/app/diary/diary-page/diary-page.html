@@ -1,9 +1,12 @@
 <section class="pagina">
   <header class="capcalera">
     <h1 class="titol-pagina">Diari</h1>
-    @if (context.isMaster() && !context.isArchived()) {
-      <a appButton routerLink="nova">Nova sessió</a>
-    }
+    <div class="accions-capcalera">
+      <a appButton variant="secundari" routerLink="../encontres">Encontres</a>
+      @if (context.isMaster() && !context.isArchived()) {
+        <a appButton routerLink="nova">Nova sessió</a>
+      }
+    </div>
   </header>
 
   @if (sessions.isLoading()) {

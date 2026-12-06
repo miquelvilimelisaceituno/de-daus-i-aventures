@@ -3,6 +3,8 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { CampaignContext } from '../../campaigns/campaign-context.service';
+import { EncounterService } from '../encounter.service';
+import { EMBOSCADA, fakeResource } from '../testing/fake-resource';
 import { Session } from '../session.model';
 import { SessionService } from '../session.service';
 import { SessionPage } from './session-page';
@@ -48,6 +50,8 @@ describe('SessionPage', () => {
           useValue: { campaign: signal({ id: 'c1' }), isMaster: signal(master), isArchived: signal(archivedCampaign) },
         },
         { provide: SessionService, useValue: service },
+        // Els encontres de la sessió (SessionEncounters) tenen el seu propi spec.
+        { provide: EncounterService, useValue: { list: () => fakeResource([EMBOSCADA]) } },
       ],
     });
     navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -225,5 +229,22 @@ describe('SessionPage', () => {
     await settle();
 
     expect(service.update).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the encounters of the session below it, with a link to add one (master)', async () => {
+    const { page } = await render();
+
+    expect(page.querySelector('app-session-encounters h3')?.textContent).toBe('Emboscada al pont');
+    const add = [...page.querySelectorAll('app-session-encounters a')].find((a) => a.textContent?.includes('Nou encontre'));
+    expect(add?.getAttribute('href')).toBe('/c/c1/encontres/nou?sessio=s3');
+  });
+
+  it('a cancelled session does not offer to add encounters, and a player gets no actions', async () => {
+    const cancelled = await render({ session: { ...PONT, status: 'cancelled' } });
+    expect(cancelled.page.querySelector('app-session-encounters')?.textContent).not.toContain('Nou encontre');
+    TestBed.resetTestingModule();
+
+    const player = await render({ master: false });
+    expect(player.page.querySelectorAll('app-session-encounters button').length).toBe(0);
   });
 });

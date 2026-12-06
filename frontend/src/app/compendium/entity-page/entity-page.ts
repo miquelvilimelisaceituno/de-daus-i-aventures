@@ -3,6 +3,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CampaignContext } from '../../campaigns/campaign-context.service';
 import { apiErrorMessage } from '../../shared/http/api-error';
+import { EncounterCard } from '../../diary/encounter-card/encounter-card';
+import { EncounterService } from '../../diary/encounter.service';
 import { Button } from '../../shared/ui/button/button';
 import { Entity, ENTITY_TYPE_LABELS } from '../entity.model';
 import { EntityService } from '../entity.service';
@@ -10,11 +12,11 @@ import { EntityService } from '../entity.service';
 /**
  * Fitxa d'una entitat (/c/:id/compendi/:entityId). Si és secreta i soc jugador, l'API respon 404
  * i es mostra igual que si no existís (D3). El màster la pot editar, revelar o amagar (HU-32),
- * arxivar o recuperar (HU-35) i eliminar. Les aparicions al diari (HU-34) arriben amb F2.
+ * arxivar o recuperar (HU-35) i eliminar. A sota, les aparicions al diari (HU-34).
  */
 
 @Component({
-  imports: [RouterLink, Button],
+  imports: [RouterLink, Button, EncounterCard],
   selector: 'app-entity-page',
   styleUrl: './entity-page.scss',
   templateUrl: './entity-page.html',
@@ -37,6 +39,15 @@ export class EntityPage {
     },
     loader: ({ params }) => this.entityService.get(params.campaignId, params.id),
   });
+
+    /**
+   * On surt (HU-34): els encontres on és el lloc o un participant. Per al jugador, només els
+   * jugats (ho filtra l'API). Es torna a demanar si canvia l'entitat de la ruta.
+   */
+  protected readonly appearances = inject(EncounterService).appearances(
+    () => this.context.campaign()?.id,
+    () => this.entityId(),
+  );
 
   /** 404: no existeix, o és secreta i no la puc veure. */
   protected readonly notFound = computed(() => {
