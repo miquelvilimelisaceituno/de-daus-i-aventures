@@ -3,6 +3,8 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
+import { Session } from '../../diary/session.model';
+import { SessionService } from '../../diary/session.service';
 import { CampaignDetail, Member } from '../campaign.model';
 import { CampaignContext } from '../campaign-context.service';
 import { CampaignService } from '../campaign.service';
@@ -21,6 +23,25 @@ const MEMBERS: Member[] = [
   { userId: 'u2', name: 'Laia', avatarUrl: null, role: 'player', joinedAt: '2026-11-02' },
 ];
 
+const session = (number: number, status: Session['status'], startsAt: string): Session => ({
+  id: `s${number}`,
+  number,
+  title: `Sessió ${number}`,
+  summary: null,
+  startsAt,
+  endsAt: null,
+  status,
+});
+// En ordre de número, com les retorna l'API.
+const SESSIONS: Session[] = [
+  session(1, 'played', '2026-11-07T17:00:00.000Z'),
+  session(2, 'played', '2026-11-14T17:00:00.000Z'),
+  session(3, 'cancelled', '2026-11-21T17:00:00.000Z'),
+  session(4, 'scheduled', '2026-12-12T17:00:00.000Z'),
+  // Corregida a mà: la 5 es juga abans que la 4.
+  session(5, 'scheduled', '2026-12-05T17:00:00.000Z'),
+];
+
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve));
 
 describe('CampaignHome', () => {
@@ -28,8 +49,13 @@ describe('CampaignHome', () => {
   let clear: ReturnType<typeof vi.fn>;
   let navigate: ReturnType<typeof vi.spyOn>;
   let confirmSpy: ReturnType<typeof vi.spyOn>;
+  let reloadSessions: ReturnType<typeof vi.fn>;
 
-  async function render(campaign: CampaignDetail = CAMPAIGN) {
+  async function render(
+    campaign: CampaignDetail = CAMPAIGN,
+    { sessions = SESSIONS, sessionsError = undefined as unknown, sessionsLoading = false } = {},
+  ) {
+    reloadSessions = vi.fn();
     removeMember = vi.fn().mockResolvedValue(undefined);
     clear = vi.fn();
     TestBed.configureTestingModule({
@@ -47,6 +73,17 @@ describe('CampaignHome', () => {
           },
         },
         { provide: AuthService, useValue: { profile: signal({ id: 'u2', name: 'Laia' }) } },
+        {
+          provide: SessionService,
+          useValue: {
+            list: () => ({
+              value: signal(sessions),
+              isLoading: signal(sessionsLoading),
+              error: signal(sessionsError),
+              reload: reloadSessions,
+            }),
+          },
+        },
       ],
     });
     navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
@@ -77,6 +114,51 @@ describe('CampaignHome', () => {
 
     expect(page.querySelector('.arxivada')).not.toBeNull();
     expect(page.querySelector('[role="note"]')?.textContent).toContain('només es pot consultar');
+  });
+
+  describe('diary', () => {
+    const entry = (page: HTMLElement, i: number) => page.querySelectorAll('.sessions dd')[i];
+
+    it('shows the scheduled session that starts first as the next one', async () => {
+      const { page } = await render();
+
+      expect(entry(page, 0).querySelector('a')?.textContent).toBe('Sessió 5 · Sessió 5');
+      expect(entry(page, 0).querySelector('a')?.getAttribute('href')).toBe('/diari/s5');
+      expect(entry(page, 0).querySelector('time')?.textContent).toBe('dissabte, 5 de desembre del 2026, a les 18:00');
+    });
+
+    it('shows the played session with the highest number as the last one', async () => {
+      const { page } = await render();
+
+      expect(entry(page, 1).querySelector('a')?.textContent).toBe('Sessió 2 · Sessió 2');
+    });
+
+    it('says so when there is no scheduled or played session', async () => {
+      const { page } = await render(CAMPAIGN, { sessions: [session(1, 'cancelled', '2026-11-07T17:00:00.000Z')] });
+
+      expect(entry(page, 0).textContent).toContain('Encara no hi ha cap sessió programada.');
+      expect(entry(page, 1).textContent).toContain('Encara no s’ha jugat cap sessió.');
+    });
+
+    it('links to the whole chronicle', async () => {
+      const { page } = await render();
+
+      expect(page.querySelector('.cronica')?.getAttribute('href')).toBe('/diari');
+    });
+
+    it('shows a loading message', async () => {
+      const { page } = await render(CAMPAIGN, { sessionsLoading: true });
+
+      expect(page.querySelector('.diari')?.textContent).toContain('Carregant…');
+    });
+
+    it('shows the error and lets the user try again', async () => {
+      const { page } = await render(CAMPAIGN, { sessionsError: new Error('offline') });
+
+      expect(page.querySelector('.diari [role="alert"]')?.textContent).toContain('No s’ha pogut carregar el diari');
+      page.querySelector<HTMLButtonElement>('.diari button')!.click();
+      expect(reloadSessions).toHaveBeenCalled();
+    });
   });
 
   it('shows the members of the group', async () => {

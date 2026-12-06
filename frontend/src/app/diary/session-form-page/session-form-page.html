@@ -1,0 +1,43 @@
+<section class="pagina">
+  <a class="tornar" routerLink="..">← Torna</a>
+  <h1 class="titol-pagina">{{ editing() ? 'Edita la sessió' : 'Nova sessió' }}</h1>
+
+  @if (loading()) {
+    <p>Carregant…</p>
+  } @else if (loadError(); as message) {
+    <p class="missatge error" role="alert">{{ message }}</p>
+  } @else {
+    <app-card>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <app-field label="Número" type="number" formControlName="number" [error]="numberError()" />
+        <app-field label="Títol" formControlName="title" [error]="titleError()" />
+        <app-field label="Data i hora d’inici" type="datetime-local" formControlName="startsAt" [error]="startsAtError()" />
+        <app-field label="Hora de fi (opcional)" type="datetime-local" formControlName="endsAt" [error]="endsAtError()" />
+
+        <label class="camp">
+          <span class="etiqueta-camp">Resum</span>
+          <textarea
+            formControlName="summary"
+            rows="6"
+            [attr.maxlength]="summaryMax"
+            [attr.aria-invalid]="summaryError() ? true : null"
+            [attr.aria-describedby]="summaryError() ? 'error-resum' : null"
+          ></textarea>
+          @if (summaryError(); as message) {
+            <span id="error-resum" class="error-camp">{{ message }}</span>
+          }
+        </label>
+
+        @if (formError(); as message) {
+          <p class="missatge error" role="alert">{{ message }}</p>
+        }
+        <div class="accions">
+          <button appButton type="submit" [disabled]="pending()">
+            {{ pending() ? 'Desant…' : editing() ? 'Desa els canvis' : 'Crea-la' }}
+          </button>
+          <a appButton variant="secundari" routerLink="..">Cancel·la</a>
+        </div>
+      </form>
+    </app-card>
+  }
+</section>

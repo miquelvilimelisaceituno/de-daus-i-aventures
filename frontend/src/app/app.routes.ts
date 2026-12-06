@@ -67,6 +67,54 @@ export const routes: Routes = [
           },
         ],
       },
+            // Diari (F2). «nova» va abans de «:sessionId»: si no, es prendria per un id.
+      {
+        path: 'diari',
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./diary/diary-page/diary-page').then((m) => m.DiaryPage),
+          },
+          {
+            path: 'nova',
+            loadComponent: () =>
+              import('./diary/session-form-page/session-form-page').then((m) => m.SessionFormPage),
+            canActivate: [masterGuard],
+          },
+          {
+            path: ':sessionId',
+            loadComponent: () => import('./diary/session-page/session-page').then((m) => m.SessionPage),
+          },
+          {
+            path: ':sessionId/editar',
+            loadComponent: () =>
+              import('./diary/session-form-page/session-form-page').then((m) => m.SessionFormPage),
+            canActivate: [masterGuard],
+          },
+        ],
+      },
+            // Encontres (F2): la llista amb filtres i un sol formulari per crear-los i editar-los.
+      {
+        path: 'encontres',
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./diary/encounters-page/encounters-page').then((m) => m.EncountersPage),
+          },
+          {
+            path: 'nou',
+            loadComponent: () =>
+              import('./diary/encounter-form-page/encounter-form-page').then((m) => m.EncounterFormPage),
+            canActivate: [masterGuard],
+          },
+          {
+            path: ':encounterId/editar',
+            loadComponent: () =>
+              import('./diary/encounter-form-page/encounter-form-page').then((m) => m.EncounterFormPage),
+            canActivate: [masterGuard],
+          },
+        ],
+      },
       { path: 'calendari', loadComponent: comingSoon, data: { title: 'Calendari' } },
       { path: 'mapa', loadComponent: comingSoon, data: { title: 'Mapa' } },
       {

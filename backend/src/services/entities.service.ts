@@ -1,10 +1,15 @@
+import { isForeignKeyViolation } from '../db/errors';
 import * as entitiesRepository from '../repositories/entities.repository';
 import type { EntityRow, EntityScope } from '../repositories/entities.repository';
+import type { CreateEntity, EntityFilters, UpdateEntity } from '../schemas/entities.schemas';
 import type { CampaignMember } from './campaign-member';
-import { makeCrudService, type Policy } from './crud.service';
-import { ForbiddenError } from './errors';
+import { makeCrudService, type CrudService, type Policy } from './crud.service';
+import { ForbiddenError, ConflictError } from './errors';
 
 // Lògica del compendi (F3): PNJ, localitzacions i faccions.
+
+export const HAS_APPEARANCES = "Surt al diari: arxiva-la en lloc d'eliminar-la";
+export const TYPE_HAS_APPEARANCES = "Surt al diari: no se'n pot canviar el tipus";
 
 const isMaster = (me: CampaignMember) => me.role === 'master';
 
@@ -23,10 +28,49 @@ export const entityPolicy: Policy<EntityRow, EntityScope> = {
   canDelete: isMaster,
 };
 
-export const entitiesService = makeCrudService(entitiesRepository, entityPolicy);
+const crud = makeCrudService(entitiesRepository, entityPolicy);
 
-// Pendent de F2 (HU-34, HU-35): remove() ha de comprovar les aparicions als encontres
-// i respondre 409 «Arxiva-la en lloc d'eliminar-la» si en té.
+/**
+ * Si dues peticions arriben alhora (per exemple, el màster afegeix l'entitat a un encontre
+ * mentre l'elimina en una altra pestanya), la comprovació pot passar i la FK de la BD (D6)
+ * aturar l'escriptura: també és un 409, no un 500.
+ */
+async function onAppearance<T>(message: string, work: () => Promise<T>) {
+  try {
+    return await work();
+  } catch (err) {
+    if (isForeignKeyViolation(err)) throw new ConflictError(message);
+    throw err;
+  }
+}
+
+/**
+ * Les 5 operacions de makeCrudService, amb les regles de les aparicions al diari (D6, D53).
+ * Mateix ordre: existeix (404) → el pots tocar (403) → dades vàlides (400) → estat (409).
+ */
+export const entitiesService: CrudService<EntityRow, CreateEntity, UpdateEntity, EntityFilters> = {
+  ...crud,
+
+  /** Canviar el tipus d'una entitat que surt al diari trencaria el lloc o els participants (D53). */
+  async update(me, id, input) {
+    const entity = await crud.get(me, id);
+    if (!entityPolicy.canUpdate(me, entity)) throw new ForbiddenError();
+    const data = input();
+    const changesType = data.type !== undefined && data.type !== entity.type;
+    if (changesType && (await entitiesRepository.hasAppearances(me.campaignId, id))) {
+      throw new ConflictError(TYPE_HAS_APPEARANCES);
+    }
+    return onAppearance(TYPE_HAS_APPEARANCES, () => entitiesRepository.update(me.campaignId, id, data));
+  },
+
+  /** HU-35: amb aparicions no s'elimina (D6); cal arxivar-la. */
+  async remove(me, id) {
+    const entity = await crud.get(me, id);
+    if (!entityPolicy.canDelete(me, entity)) throw new ForbiddenError();
+    const removed = await onAppearance(HAS_APPEARANCES, () => entitiesRepository.removeUnlessUsed(me.campaignId, id));
+    if (!removed) throw new ConflictError(HAS_APPEARANCES);
+  },
+};
 
 /** Accions del màster sobre una entitat que ja existeix: revelar-la i arxivar-la o recuperar-la. */
 async function change(me: CampaignMember, id: string, data: Parameters<typeof entitiesRepository.update>[2]) {

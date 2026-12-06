@@ -8,6 +8,8 @@ import {
 } from '../middlewares/load-membership';
 import { requireAuth } from '../middlewares/require-auth';
 import { entitiesRouter } from './entities.routes';
+import { sessionsRouter } from './sessions.routes';
+import { encountersRouter } from './encounters.routes';
 
 /**
  * /api/campaigns: només connecta cada ruta amb els seus middlewares i el controlador.
@@ -36,3 +38,5 @@ campaignRouter.get('/members', membersController.list);
 campaignRouter.delete('/members/:userId', membersController.remove);
 // Recursos de la campanya.
 campaignRouter.use('/entities', entitiesRouter);
+campaignRouter.use('/sessions', sessionsRouter);
+campaignRouter.use('/encounters', encountersRouter);

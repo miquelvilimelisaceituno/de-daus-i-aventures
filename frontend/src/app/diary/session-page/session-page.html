@@ -1,0 +1,66 @@
+<section class="pagina">
+  <a class="tornar" routerLink="..">← Diari</a>
+
+  @if (session.isLoading()) {
+    <p>Carregant…</p>
+  } @else if (notFound()) {
+    <h1 class="titol-pagina">No trobada</h1>
+    <p>Aquesta sessió no existeix.</p>
+  } @else if (session.error()) {
+    <p class="missatge error" role="alert">No s’ha pogut carregar la sessió.</p>
+    <button appButton type="button" (click)="session.reload()">Torna-ho a provar</button>
+  } @else if (session.value(); as s) {
+    <article>
+      <p class="numero">Sessió {{ s.number }}</p>
+      <h1 class="titol-pagina">{{ s.title }}</h1>
+      <p class="etiquetes">
+        <span
+          class="etiqueta"
+          [class.jugada]="s.status === 'played'"
+          [class.cancellada]="s.status === 'cancelled'"
+        >{{ statusLabels[s.status] }}</span>
+      </p>
+      <p class="data">
+        <time [attr.datetime]="s.startsAt">{{ formatDateTime(s.startsAt) }}</time>
+        @if (s.endsAt) {
+          – <time [attr.datetime]="s.endsAt">{{ formatTime(s.endsAt) }}</time>
+        }
+      </p>
+
+      @if (s.summary) {
+        <p class="resum">{{ s.summary }}</p>
+      } @else {
+        <p class="sense-resum">Sense resum.</p>
+      }
+    </article>
+
+    @if (canManage()) {
+      <div class="accions">
+        <a appButton variant="secundari" routerLink="editar">Edita</a>
+        @switch (s.status) {
+          @case ('scheduled') {
+            <button appButton type="button" [disabled]="busy()" (click)="markPlayed(s)">Marca-la com a jugada</button>
+            <button appButton variant="secundari" type="button" [disabled]="busy()" (click)="cancel(s)">Cancel·la-la</button>
+          }
+          @case ('played') {
+            <button appButton variant="secundari" type="button" [disabled]="busy()" (click)="reschedule(s)">
+              Torna-la a programada
+            </button>
+          }
+          @case ('cancelled') {
+            <button appButton variant="secundari" type="button" [disabled]="busy()" (click)="reschedule(s)">
+              Torna-la a programar
+            </button>
+          }
+        }
+        <button appButton variant="secundari" type="button" class="perill" [disabled]="busy()" (click)="remove(s)">
+          Elimina-la
+        </button>
+      </div>
+      @if (actionError(); as message) {
+        <p class="missatge error" role="alert">{{ message }}</p>
+      }
+    }
+    <app-session-encounters [sessionId]="s.id" [canManage]="canManage()" [cancelled]="s.status === 'cancelled'" />
+  }
+</section>

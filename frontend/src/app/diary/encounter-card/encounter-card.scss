@@ -1,0 +1,72 @@
+:host {
+  display: block;
+}
+
+// Un encontre planificat només el veu el màster: es distingeix amb la vora discontínua.
+.planificat {
+  border-style: dashed;
+}
+
+.sessio {
+  margin: 0;
+  font: var(--t-mini);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+
+  a {
+    color: var(--c-or-text);
+  }
+}
+
+.titol {
+  margin: 0 0 var(--esp-1);
+}
+
+.etiquetes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  margin: 0 0 var(--esp-2);
+}
+
+.etiqueta {
+  padding: 0 var(--esp-2);
+  border: 1px solid var(--c-vora);
+  border-radius: var(--radi-s);
+  color: var(--c-text-sec);
+  font: var(--t-mini);
+}
+
+.etiqueta-planificat {
+  border-color: var(--c-avis);
+  color: var(--c-avis);
+}
+
+.detall {
+  margin: 0 0 var(--esp-1);
+  font: var(--t-petit);
+
+  a {
+    color: var(--c-primari);
+  }
+}
+
+.nom-detall {
+  color: var(--c-text-sec);
+}
+
+// Només per al màster: una entitat que els jugadors encara no veuen.
+.secreta {
+  font-style: italic;
+
+  &::after {
+    content: ' (secreta)';
+    color: var(--c-text-sec);
+  }
+}
+
+// Respecta els salts de línia que escriu el màster.
+.descripcio {
+  margin: var(--esp-2) 0 0;
+  white-space: pre-line;
+}

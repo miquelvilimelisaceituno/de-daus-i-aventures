@@ -11,22 +11,33 @@ class TestSection {}
 describe('CampaignShell', () => {
   const isMaster = signal(false);
 
-  async function render() {
+  async function render(url = '/c/c1') {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'c/:id', component: CampaignShell, children: [{ path: '', component: TestSection }] }]),
+        provideRouter([
+          {
+            path: 'c/:id',
+            component: CampaignShell,
+            children: [
+              { path: '', component: TestSection },
+              { path: 'diari/:sessionId', component: TestSection },
+              { path: 'encontres', component: TestSection },
+              { path: 'compendi', component: TestSection },
+            ],
+          },
+        ]),
         { provide: CampaignContext, useValue: { campaign: signal({ name: 'El final infinit' }), isMaster } },
       ],
     });
-    const harness = await RouterTestingHarness.create('/c/c1');
-    return harness.fixture.nativeElement as HTMLElement;
+    const harness = await RouterTestingHarness.create(url);
+    return { harness, page: harness.fixture.nativeElement as HTMLElement };
   }
 
   const labels = (page: HTMLElement) => [...page.querySelectorAll('nav a')].map((a) => a.textContent?.trim());
 
   it('shows the campaign sections, with links inside the campaign', async () => {
     isMaster.set(false);
-    const page = await render();
+    const { page } = await render();
 
     expect(labels(page)).toEqual(['Diari', 'Compendi', 'Calendari', 'Mapa']);
     expect(page.querySelector('a[href="/c/c1/compendi"]')).not.toBeNull();
@@ -34,7 +45,7 @@ describe('CampaignShell', () => {
 
   it('adds the settings link only for the master', async () => {
     isMaster.set(true);
-    const page = await render();
+    const { page } = await render();
 
     expect(labels(page)).toContain('Configuració');
     expect(page.querySelector('a[href="/c/c1/config"]')).not.toBeNull();
@@ -42,10 +53,28 @@ describe('CampaignShell', () => {
 
   it('marks the current section as active', async () => {
     isMaster.set(false);
-    const page = await render();
+    const { page } = await render();
 
     const diary = page.querySelector('nav a')!;
     expect(diary.classList).toContain('actiu');
     expect(diary.getAttribute('aria-current')).toBe('page');
+  });
+
+  it('keeps «Diari» active inside the chronicle and the encounters, and not in the other sections', async () => {
+    isMaster.set(false);
+    const { harness, page } = await render('/c/c1/diari/s3');
+    const diary = () => page.querySelector('nav a')!;
+    expect(diary().classList).toContain('actiu');
+
+    await harness.navigateByUrl('/c/c1/encontres?type=combat');
+    harness.detectChanges();
+    expect(diary().classList).toContain('actiu');
+    expect(diary().getAttribute('aria-current')).toBe('page');
+
+    await harness.navigateByUrl('/c/c1/compendi');
+    harness.detectChanges();
+    expect(diary().classList).not.toContain('actiu');
+    expect(diary().getAttribute('aria-current')).toBeNull();
+    expect(page.querySelector('a[href="/c/c1/compendi"]')?.classList).toContain('actiu');
   });
 });

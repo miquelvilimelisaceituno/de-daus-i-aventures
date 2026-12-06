@@ -1,0 +1,51 @@
+<section class="pagina">
+  <header class="capcalera">
+    <h1 class="titol-pagina">Diari</h1>
+    <div class="accions-capcalera">
+      <a appButton variant="secundari" routerLink="../encontres">Encontres</a>
+      @if (context.isMaster() && !context.isArchived()) {
+        <a appButton routerLink="nova">Nova sessió</a>
+      }
+    </div>
+  </header>
+
+  @if (sessions.isLoading()) {
+    <p>Carregant…</p>
+  } @else if (sessions.error()) {
+    <p class="missatge error" role="alert">No s’ha pogut carregar el diari.</p>
+    <button appButton type="button" (click)="sessions.reload()">Torna-ho a provar</button>
+  } @else {
+    <ol class="llista">
+      @for (session of sessions.value(); track session.id) {
+        <li>
+          <app-card class="targeta" [class.cancellada]="session.status === 'cancelled'">
+            <article>
+              <p class="numero">Sessió {{ session.number }}</p>
+              <h2 class="titol">
+                <a class="enllac" [routerLink]="session.id">{{ session.title }}</a>
+              </h2>
+              <p class="data">
+                <time [attr.datetime]="session.startsAt">{{ formatDateTime(session.startsAt) }}</time>
+              </p>
+              <p class="etiquetes">
+                <span
+                  class="etiqueta"
+                  [class.jugada]="session.status === 'played'"
+                  [class.cancellada]="session.status === 'cancelled'"
+                >{{ statusLabels[session.status] }}</span>
+              </p>
+            </article>
+          </app-card>
+        </li>
+      } @empty {
+        <li class="buit">
+          @if (context.isMaster()) {
+            Encara no hi ha cap sessió. Crea la primera amb «Nova sessió».
+          } @else {
+            Encara no hi ha cap sessió.
+          }
+        </li>
+      }
+    </ol>
+  }
+</section>
