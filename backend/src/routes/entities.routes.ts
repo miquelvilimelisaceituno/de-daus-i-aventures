@@ -9,3 +9,6 @@ export const entitiesRouter = makeCrudRouter(entitiesController.entitiesControll
 entitiesRouter.post('/:id/reveal', requireActiveCampaign, entitiesController.reveal);
 entitiesRouter.post('/:id/archive', requireActiveCampaign, entitiesController.archive);
 entitiesRouter.post('/:id/unarchive', requireActiveCampaign, entitiesController.unarchive);
+
+// Aparicions al diari (HU-34): els encontres on és el lloc o un participant (D53).
+entitiesRouter.get('/:id/appearances', entitiesController.appearances);

@@ -5,7 +5,9 @@ import {
   entityFiltersSchema,
   updateEntitySchema,
 } from '../schemas/entities.schemas';
+import * as encounters from '../services/encounters.service';
 import * as entities from '../services/entities.service';
+import { toEncounterView } from '../views/encounter.view';
 import { toEntityView } from '../views/entity.view';
 import { makeCrudController, resourceId } from './crud.controller';
 
@@ -29,3 +31,11 @@ function action(run: Action) {
 export const reveal = action(entities.reveal);
 export const archive = action(entities.archive);
 export const unarchive = action(entities.unarchive);
+
+
+/** GET .../entities/:id/appearances (HU-34): els encontres on surt, amb la vista de l'encontre. */
+export async function appearances(req: Request, res: Response) {
+  const me = currentMember(req);
+  const rows = await encounters.appearances(me, resourceId(req));
+  res.json(rows.map((row) => toEncounterView(me, row)));
+}

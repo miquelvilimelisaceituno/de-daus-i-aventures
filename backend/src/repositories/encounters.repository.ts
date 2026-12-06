@@ -128,3 +128,19 @@ export async function setPositions(campaignId: string, ids: string[], db: Db = p
     await db.encounter.update({ where: { id_campaignId: { id, campaignId } }, data: { position: index + 1 } });
   }
 }
+
+
+/**
+ * Aparicions d'una entitat al diari (HU-34): els encontres on és el lloc o un participant, en l'ordre de la crònica. Per al jugador, només els jugats.
+ */
+export function findAppearances(campaignId: string, entityId: string, scope: EncounterScope, db: Db = prisma) {
+  return db.encounter.findMany({
+    where: {
+      campaignId,
+      ...(scope.playedOnly && { status: 'played' }),
+      OR: [{ locationId: entityId }, { participants: { some: { entityId } } }],
+    },
+    orderBy: [{ session: { number: 'asc' } }, { position: 'asc' }, { id: 'asc' }],
+    select: ENCOUNTER_SELECT,
+  });
+}

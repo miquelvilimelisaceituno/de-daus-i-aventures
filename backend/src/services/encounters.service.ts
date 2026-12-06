@@ -6,6 +6,7 @@ import * as sessionsRepository from '../repositories/sessions.repository';
 import type { CreateEncounter, EncounterFilters, UpdateEncounter } from '../schemas/encounters.schemas';
 import type { CampaignMember } from './campaign-member';
 import { makeCrudService, type CrudService, type Policy } from './crud.service';
+import { entitiesService } from './entities.service';
 import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from './errors';
 
 // Lògica dels encontres (F2): HU-21, HU-22, HU-24 i moure'ls d'una sessió cancel·lada (HU-25).
@@ -112,4 +113,14 @@ export async function reorder(me: CampaignMember, sessionId: string, input: () =
     await encountersRepository.setPositions(me.campaignId, ids, tx);
     return encountersRepository.findMany(me.campaignId, { sessionId }, encounterPolicy.listScope(me), tx);
   });
+}
+
+/**
+ * GET .../entities/:id/appearances (HU-34). Primer l'entitat: una secreta no existeix per al
+ * jugador (404). Després, els encontres amb la mateixa visibilitat que la llista: el jugador
+ * només veu els jugats.
+ */
+export async function appearances(me: CampaignMember, entityId: string) {
+  await entitiesService.get(me, entityId);
+  return encountersRepository.findAppearances(me.campaignId, entityId, encounterPolicy.listScope(me));
 }

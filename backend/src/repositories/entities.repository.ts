@@ -78,3 +78,21 @@ export async function remove(campaignId: string, id: string, db: Db = prisma) {
 export function findByIds(campaignId: string, ids: string[], db: Db = prisma) {
   return db.entity.findMany({ where: { campaignId, id: { in: ids } }, select: ENTITY_SELECT });
 }
+
+/** Surt al diari: és el lloc o un participant d'algun encontre, jugat o planificat (HU-35). */
+export async function hasAppearances(campaignId: string, id: string, db: Db = prisma) {
+  const count = await db.encounter.count({
+    where: { campaignId, OR: [{ locationId: id }, { participants: { some: { entityId: id } } }] },
+  });
+  return count > 0;
+}
+
+/**
+ * Elimina l'entitat només si no surt al diari, en una sola consulta (com removeUnlessPlayed a les sessions). Retorna false si no s'ha esborrat.
+ */
+export async function removeUnlessUsed(campaignId: string, id: string, db: Db = prisma) {
+  const { count } = await db.entity.deleteMany({
+    where: { id, campaignId, locationOf: { none: {} }, participations: { none: {} } },
+  });
+  return count === 1;
+}
