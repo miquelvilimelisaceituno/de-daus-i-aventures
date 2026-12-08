@@ -1,4 +1,25 @@
 <section class="pagina">
-  <h1 class="titol-pagina">Calendari</h1>
-  <full-calendar [options]="options" />
+  <header class="capcalera">
+    <h1 class="titol-pagina">Calendari</h1>
+    @if (canEdit()) {
+      <a appButton routerLink="../diari/nova">Nova sessió</a>
+    }
+  </header>
+
+  <fieldset class="filtres">
+    <legend>Mostra</legend>
+    @for (status of allStatuses; track status) {
+      <label class="filtre">
+        <input #casella type="checkbox" [checked]="statuses().has(status)" (change)="toggle(status, casella.checked)" />
+        <span>{{ statusLabels[status] }}</span>
+      </label>
+    }
+  </fieldset>
+
+  @if (sessions.error()) {
+    <p class="missatge error" role="alert">No s’han pogut carregar les sessions.</p>
+    <button appButton type="button" (click)="sessions.reload()">Torna-ho a provar</button>
+  }
+
+  <full-calendar [options]="options()" />
 </section>
