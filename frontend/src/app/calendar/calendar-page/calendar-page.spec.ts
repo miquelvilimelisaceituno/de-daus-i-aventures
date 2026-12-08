@@ -1,8 +1,9 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
-import { FullCalendarComponent } from '@fullcalendar/angular';
+import { provideRouter, Router } from '@angular/router';
+import { DateClickInfo, EventDropInfo, FullCalendarComponent } from '@fullcalendar/angular';
 import { CampaignContext } from '../../campaigns/campaign-context.service';
 import { Session, SessionFilters } from '../../diary/session.model';
 import { SessionService } from '../../diary/session.service';
@@ -22,15 +23,26 @@ const SESSIONS: Session[] = [
 
 describe('CalendarPage', () => {
   let list: ReturnType<typeof vi.fn>;
+  let update: ReturnType<typeof vi.fn>;
   let resource: ReturnType<typeof fakeResource<Session[]>>;
 
   afterEach(() => {
+    vi.restoreAllMocks();
     delete (window as { matchMedia?: unknown }).matchMedia;
   });
 
-  async function render({ master = true, archived = false, error = undefined as unknown } = {}) {
+  async function render({
+    master = true,
+    archived = false,
+    error = undefined as unknown,
+    updated = vi.fn().mockImplementation(async (_c: string, id: string, dates: object) => ({
+      ...SESSIONS.find((s) => s.id === id)!,
+      ...dates,
+    })),
+  } = {}) {
     resource = fakeResource(SESSIONS, { error });
     list = vi.fn().mockReturnValue(resource);
+    update = updated;
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -38,7 +50,7 @@ describe('CalendarPage', () => {
           provide: CampaignContext,
           useValue: { campaign: signal({ id: 'c1' }), isMaster: signal(master), isArchived: signal(archived) },
         },
-        { provide: SessionService, useValue: { list } },
+        { provide: SessionService, useValue: { list, update } },
       ],
     });
     const fixture = TestBed.createComponent(CalendarPage);
@@ -47,8 +59,15 @@ describe('CalendarPage', () => {
   }
 
   const page = (fixture: { nativeElement: unknown }) => fixture.nativeElement as HTMLElement;
-  const view = (fixture: Awaited<ReturnType<typeof render>>) =>
-    fixture.debugElement.query(By.directive(FullCalendarComponent)).componentInstance.getApi().view.type;
+  const calendar = (fixture: Awaited<ReturnType<typeof render>>): FullCalendarComponent =>
+    fixture.debugElement.query(By.directive(FullCalendarComponent)).componentInstance;
+  const view = (fixture: Awaited<ReturnType<typeof render>>) => calendar(fixture).getApi().view.type;
+
+  /** El que FullCalendar passa a eventDrop quan s'arrossega una sessió (no es pot arrossegar a jsdom). */
+  function drop(id: string, start: Date, end: Date | null = null) {
+    const revert = vi.fn();
+    return { info: { event: { id, start, end }, revert } as unknown as EventDropInfo, revert };
+  }
 
   it('shows the month view in Catalan', async () => {
     const fixture = await render();
@@ -118,5 +137,47 @@ describe('CalendarPage', () => {
     const fixture = await render();
 
     expect(view(fixture)).toBe('listMonth');
+  });
+
+  it('clicking a day opens the form of a new session on that day (HU-54)', async () => {
+    const fixture = await render();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    calendar(fixture).options!.dateClick!({ dateStr: '2026-12-12' } as DateClickInfo);
+
+    expect(navigate).toHaveBeenCalledWith(['../diari/nova'], expect.objectContaining({ queryParams: { data: '2026-12-12' } }));
+  });
+
+  it('clicking a day does nothing for a player nor in an archived campaign', async () => {
+    expect(calendar(await render({ master: false })).options!.dateClick).toBeUndefined();
+    TestBed.resetTestingModule();
+    expect(calendar(await render({ archived: true })).options!.dateClick).toBeUndefined();
+  });
+
+  it('dragging a session saves its new dates and keeps it there (HU-54)', async () => {
+    const fixture = await render();
+    const start = new Date(now.getFullYear(), now.getMonth(), 20, 19, 0);
+    const { info, revert } = drop('s3', start);
+
+    await calendar(fixture).options!.eventDrop!(info);
+
+    expect(update).toHaveBeenCalledWith('c1', 's3', { startsAt: start.toISOString(), endsAt: null });
+    expect(resource.value().find((s) => s.id === 's3')?.startsAt).toBe(start.toISOString());
+    expect(revert).not.toHaveBeenCalled();
+  });
+
+  it('if the API refuses the move, the session goes back and the message is shown', async () => {
+    const refused = vi.fn().mockRejectedValue(
+      new HttpErrorResponse({ status: 400, error: { error: 'L’hora de fi ha de ser posterior a la d’inici' } }),
+    );
+    const fixture = await render({ updated: refused });
+    const { info, revert } = drop('s3', new Date(now.getFullYear(), now.getMonth(), 20, 19, 0));
+
+    await calendar(fixture).options!.eventDrop!(info);
+    await fixture.whenStable();
+
+    expect(revert).toHaveBeenCalled();
+    expect(page(fixture).querySelector('[role="alert"]')?.textContent).toContain('L’hora de fi ha de ser posterior');
+    expect(resource.value().find((s) => s.id === 's3')?.startsAt).toBe(day(19));
   });
 });

@@ -1,15 +1,17 @@
 import { Component, DOCUMENT, ViewEncapsulation, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { CalendarOptions, DatesSetInfo, FullCalendarModule } from '@fullcalendar/angular';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { CalendarOptions, DatesSetInfo, FullCalendarModule, EventDropInfo, DateClickInfo } from '@fullcalendar/angular';
 import dayGridPlugin from '@fullcalendar/angular/daygrid';
+import interactionPlugin from '@fullcalendar/angular/interaction';
 import listPlugin from '@fullcalendar/angular/list';
 import classicTheme from '@fullcalendar/angular/themes/classic';
 import caLocale from 'fullcalendar/locales/ca';
 import { CampaignContext } from '../../campaigns/campaign-context.service';
 import { SESSION_STATUS_LABELS, SessionStatus } from '../../diary/session.model';
 import { SessionService } from '../../diary/session.service';
+import { apiErrorMessage } from '../../shared/http/api-error';
 import { Button } from '../../shared/ui/button/button';
-import { filterSessions, sessionToEvent } from '../calendar-events';
+import { filterSessions, sessionToEvent, movedDates } from '../calendar-events';
 
 const STATUSES: SessionStatus[] = ['scheduled', 'played', 'cancelled'];
 
@@ -19,6 +21,7 @@ const NARROW = '(max-width: 767.98px)';
 /**
  * Calendari de la campanya (/c/:id/calendari, F5): les sessions del mes visible (HU-53), filtrades per estat amb caselles.
  * Tota la pàgina es carrega de forma diferida.
+ * El màster crea una sessió clicant un dia i en mou una arrossegant-la (HU-54).
  */
 
 @Component({
@@ -33,6 +36,8 @@ const NARROW = '(max-width: 767.98px)';
 export class CalendarPage {
   protected readonly context = inject(CampaignContext);
   private readonly sessionService = inject(SessionService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly allStatuses = STATUSES;
   protected readonly statusLabels = SESSION_STATUS_LABELS;
@@ -52,10 +57,13 @@ export class CalendarPage {
     () => this.range() ?? {},
   );
 
+  /** L'error de l'última acció del màster (moure), amb el missatge de l'API. */
+  protected readonly actionError = signal<string | null>(null);
+
   private readonly narrow = inject(DOCUMENT).defaultView?.matchMedia?.(NARROW).matches ?? false;
 
   protected readonly options = computed<CalendarOptions>(() => ({
-    plugins: [classicTheme, dayGridPlugin, listPlugin],
+    plugins: [classicTheme, dayGridPlugin, listPlugin, interactionPlugin],
     initialView: this.narrow ? 'listMonth' : 'dayGridMonth',
     locale: caLocale,
     // Com a la resta de l'app (D53 §7): les dates es mostren en hora de Madrid.
@@ -64,6 +72,9 @@ export class CalendarPage {
       sessionToEvent(session, this.canEdit()),
     ),
     datesSet: (info) => this.setRange(info),
+    // Sense aquestes dues opcions, clicar un dia no fa res (jugadors i campanyes arxivades).
+    dateClick: this.canEdit() ? (info) => this.createOn(info) : undefined,
+    eventDrop: (info) => this.move(info),
   }));
 
   protected toggle(status: SessionStatus, checked: boolean) {
@@ -73,6 +84,29 @@ export class CalendarPage {
       else next.delete(status);
       return next;
     });
+  }
+
+    /** Clicar un dia obre el formulari de sessió nova amb aquell dia (HU-54). */
+  private createOn({ dateStr }: DateClickInfo) {
+    void this.router.navigate(['../diari/nova'], { relativeTo: this.route, queryParams: { data: dateStr } });
+  }
+  
+    /**
+   * Arrossegar una sessió en canvia la data i manté l'hora (HU-54). Si l'API no ho accepta,
+   * la sessió torna on era i es mostra el missatge.
+   */
+  private async move({ event, revert }: EventDropInfo) {
+    const campaignId = this.context.campaign()?.id;
+    if (!campaignId || !event.start) return revert();
+
+    this.actionError.set(null);
+    try {
+      const updated = await this.sessionService.update(campaignId, event.id, movedDates(event.start, event.end));
+      this.sessions.update((list) => list.map((s) => (s.id === updated.id ? updated : s)));
+    } catch (error) {
+      revert();
+      this.actionError.set(apiErrorMessage(error, 'No s’ha pogut moure la sessió. Torna-ho a provar'));
+    }
   }
 
   /** Només canvia si l'interval és un altre: si no, cada redibuix tornaria a demanar les sessions. */

@@ -31,7 +31,11 @@ describe('SessionFormPage', () => {
 
   async function render(
     sessionId?: string,
-    { get = vi.fn().mockResolvedValue(PONT), nextNumber = vi.fn().mockResolvedValue(4) } = {},
+    {
+      get = vi.fn().mockResolvedValue(PONT),
+      nextNumber = vi.fn().mockResolvedValue(4),
+      data = undefined as string | undefined,
+    } = {},
   ) {
     service = {
       get,
@@ -49,6 +53,7 @@ describe('SessionFormPage', () => {
     navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const fixture = TestBed.createComponent(SessionFormPage);
     if (sessionId) fixture.componentRef.setInput('sessionId', sessionId);
+    if (data) fixture.componentRef.setInput('data', data);
     await fixture.whenStable();
     await settle();
     fixture.detectChanges();
@@ -104,6 +109,19 @@ describe('SessionFormPage', () => {
 
     expect(inputs(page).number.value).toBe('');
     expect(page.querySelector('form')).not.toBeNull();
+  });
+
+  it('creating from a day of the calendar: proposes that day at 17:00 (HU-54)', async () => {
+    const { page } = await render(undefined, { data: '2026-12-12' });
+
+    expect(inputs(page).startsAt.value).toBe('2026-12-12T17:00');
+    expect(inputs(page).number.value).toBe('4');
+  });
+
+  it('creating: ignores a date that is not a day', async () => {
+    const { page } = await render(undefined, { data: 'demà' });
+
+    expect(inputs(page).startsAt.value).toBe('');
   });
 
   it('with an empty form, shows the errors and does not call the API', async () => {

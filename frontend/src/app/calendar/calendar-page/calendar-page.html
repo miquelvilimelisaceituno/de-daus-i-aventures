@@ -20,6 +20,10 @@
     <p class="missatge error" role="alert">No s’han pogut carregar les sessions.</p>
     <button appButton type="button" (click)="sessions.reload()">Torna-ho a provar</button>
   }
+  
+  @if (actionError(); as message) {
+    <p class="missatge error" role="alert">{{ message }}</p>
+  }
 
   <full-calendar [options]="options()" />
 </section>
