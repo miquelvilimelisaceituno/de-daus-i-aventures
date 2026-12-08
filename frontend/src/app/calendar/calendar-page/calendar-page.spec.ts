@@ -3,7 +3,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
-import { DateClickInfo, EventDropInfo, FullCalendarComponent } from '@fullcalendar/angular';
+import { DateClickInfo, EventClickInfo, EventDropInfo, FullCalendarComponent } from '@fullcalendar/angular';
 import { CampaignContext } from '../../campaigns/campaign-context.service';
 import { Session, SessionFilters } from '../../diary/session.model';
 import { SessionService } from '../../diary/session.service';
@@ -24,6 +24,8 @@ const SESSIONS: Session[] = [
 describe('CalendarPage', () => {
   let list: ReturnType<typeof vi.fn>;
   let update: ReturnType<typeof vi.fn>;
+  let cancel: ReturnType<typeof vi.fn>;
+  let remove: ReturnType<typeof vi.fn>;
   let resource: ReturnType<typeof fakeResource<Session[]>>;
 
   afterEach(() => {
@@ -39,7 +41,13 @@ describe('CalendarPage', () => {
       ...SESSIONS.find((s) => s.id === id)!,
       ...dates,
     })),
+    removed = vi.fn().mockResolvedValue(undefined),
   } = {}) {
+    cancel = vi.fn().mockImplementation(async (_c: string, id: string) => ({
+      ...SESSIONS.find((s) => s.id === id)!,
+      status: 'cancelled',
+    }));
+    remove = removed;
     resource = fakeResource(SESSIONS, { error });
     list = vi.fn().mockReturnValue(resource);
     update = updated;
@@ -50,7 +58,7 @@ describe('CalendarPage', () => {
           provide: CampaignContext,
           useValue: { campaign: signal({ id: 'c1' }), isMaster: signal(master), isArchived: signal(archived) },
         },
-        { provide: SessionService, useValue: { list, update } },
+        { provide: SessionService, useValue: { list, update, cancel, remove } },
       ],
     });
     const fixture = TestBed.createComponent(CalendarPage);
@@ -63,14 +71,27 @@ describe('CalendarPage', () => {
     fixture.debugElement.query(By.directive(FullCalendarComponent)).componentInstance;
   const view = (fixture: Awaited<ReturnType<typeof render>>) => calendar(fixture).getApi().view.type;
 
+  /** Clicar una sessió del calendari, com ho faria FullCalendar. */
+  async function open(fixture: Awaited<ReturnType<typeof render>>, id: string) {
+    calendar(fixture).options!.eventClick!({ event: { id }, jsEvent: { preventDefault: vi.fn() } } as unknown as EventClickInfo);
+    await fixture.whenStable();
+    return page(fixture).querySelector<HTMLElement>('.panell');
+  }
+  const buttons = (panel: HTMLElement | null) =>
+    [...(panel?.querySelectorAll<HTMLElement>('a, button') ?? [])].map((b) => b.textContent?.trim());
+  const press = (panel: HTMLElement | null, text: string) =>
+    [...(panel?.querySelectorAll<HTMLElement>('button') ?? [])].find((b) => b.textContent?.trim() === text)!.click();
+
   /** El que FullCalendar passa a eventDrop quan s'arrossega una sessió (no es pot arrossegar a jsdom). */
   function drop(id: string, start: Date, end: Date | null = null) {
     const revert = vi.fn();
     return { info: { event: { id, start, end }, revert } as unknown as EventDropInfo, revert };
   }
 
-  it('shows the month view in Catalan', async () => {
+  it('shows the month view in Catalan, with the toolbar to change month', async () => {
     const fixture = await render();
+    expect(page(fixture).querySelector('[aria-label="Següent"]')).not.toBeNull();
+    expect(page(fixture).textContent).toContain('Avui');
 
     expect(page(fixture).querySelector('h1')?.textContent).toBe('Calendari');
     expect(page(fixture).textContent).toContain('dilluns');
@@ -179,5 +200,76 @@ describe('CalendarPage', () => {
     expect(revert).toHaveBeenCalled();
     expect(page(fixture).querySelector('[role="alert"]')?.textContent).toContain('L’hora de fi ha de ser posterior');
     expect(resource.value().find((s) => s.id === 's3')?.startsAt).toBe(day(19));
+  });
+
+  it('clicking a session opens a panel with its date, status and a link to it (D55)', async () => {
+    const fixture = await render({ master: false });
+
+    const panel = await open(fixture, 's3');
+
+    expect(panel?.querySelector('h2')?.textContent).toBe('3. El pont');
+    expect(panel?.textContent).toContain('Programada');
+    expect(panel?.querySelector('a')?.getAttribute('href')).toBe('/diari/s3');
+    expect(buttons(panel)).toEqual(['Obre la sessió', 'Tanca']);
+  });
+
+  it('the master can also edit, cancel and delete it from the panel', async () => {
+    const fixture = await render();
+
+    const panel = await open(fixture, 's3');
+
+    expect(buttons(panel)).toEqual(['Obre la sessió', 'Edita', 'Cancel·la', 'Elimina', 'Tanca']);
+    expect(buttons(await open(fixture, 's1'))).not.toContain('Cancel·la');
+  });
+
+  it('cancelling asks first and then marks the session as cancelled', async () => {
+    const fixture = await render();
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    const panel = await open(fixture, 's3');
+
+    press(panel, 'Cancel·la');
+    expect(cancel).not.toHaveBeenCalled();
+    press(panel, 'Cancel·la');
+    await fixture.whenStable();
+
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(cancel).toHaveBeenCalledWith('c1', 's3');
+    expect(page(fixture).querySelector('.panell')?.textContent).toContain('Cancel·lada');
+    expect(buttons(page(fixture).querySelector('.panell'))).not.toContain('Cancel·la');
+  });
+
+  it('deleting removes the session and closes the panel', async () => {
+    const fixture = await render();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    press(await open(fixture, 's3'), 'Elimina');
+    await fixture.whenStable();
+
+    expect(remove).toHaveBeenCalledWith('c1', 's3');
+    expect(page(fixture).querySelector('.panell')).toBeNull();
+    expect(page(fixture).textContent).not.toContain('3. El pont');
+  });
+
+  it('a session with played encounters is not deleted and the API message is shown', async () => {
+    const refused = vi.fn().mockRejectedValue(
+      new HttpErrorResponse({ status: 409, error: { error: 'Té encontres jugats: cancel·la-la en lloc d’eliminar-la' } }),
+    );
+    const fixture = await render({ removed: refused });
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    press(await open(fixture, 's1'), 'Elimina');
+    await fixture.whenStable();
+
+    expect(page(fixture).querySelector('[role="alert"]')?.textContent).toContain('cancel·la-la en lloc');
+    expect(page(fixture).querySelector('.panell h2')?.textContent).toBe('1. La taverna');
+  });
+
+  it('closing the panel hides it', async () => {
+    const fixture = await render();
+
+    press(await open(fixture, 's3'), 'Tanca');
+    await fixture.whenStable();
+
+    expect(page(fixture).querySelector('.panell')).toBeNull();
   });
 });

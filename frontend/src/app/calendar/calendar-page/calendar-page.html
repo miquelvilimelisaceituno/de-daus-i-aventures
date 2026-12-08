@@ -21,6 +21,29 @@
     <button appButton type="button" (click)="sessions.reload()">Torna-ho a provar</button>
   }
   
+  @if (selected(); as session) {
+    <section class="panell" aria-labelledby="panell-titol">
+      <h2 id="panell-titol" class="panell-titol">{{ session.number }}. {{ session.title }}</h2>
+      <p class="panell-dades">
+        <span>{{ formatDateTime(session.startsAt) }}</span>
+        <span class="etiqueta" [class.cancellada]="session.status === 'cancelled'">{{ statusLabels[session.status] }}</span>
+      </p>
+      <div class="accions">
+        <a appButton [routerLink]="['../diari', session.id]">Obre la sessió</a>
+        @if (canEdit()) {
+          <a appButton variant="secundari" [routerLink]="['../diari', session.id, 'editar']">Edita</a>
+          @if (session.status === 'scheduled') {
+            <button appButton variant="secundari" type="button" [disabled]="busy()" (click)="cancel(session)">
+              Cancel·la
+            </button>
+          }
+          <button appButton variant="secundari" type="button" [disabled]="busy()" (click)="remove(session)">Elimina</button>
+        }
+        <button appButton variant="secundari" type="button" (click)="close()">Tanca</button>
+      </div>
+    </section>
+  }
+
   @if (actionError(); as message) {
     <p class="missatge error" role="alert">{{ message }}</p>
   }
