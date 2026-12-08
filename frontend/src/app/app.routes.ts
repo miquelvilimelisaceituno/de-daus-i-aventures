@@ -115,7 +115,10 @@ export const routes: Routes = [
           },
         ],
       },
-      { path: 'calendari', loadComponent: comingSoon, data: { title: 'Calendari' } },
+      {
+        path: 'calendari',
+        loadComponent: () => import('./calendar/calendar-page/calendar-page').then((m) => m.CalendarPage),
+      },
       { path: 'mapa', loadComponent: comingSoon, data: { title: 'Mapa' } },
       {
         path: 'config',
