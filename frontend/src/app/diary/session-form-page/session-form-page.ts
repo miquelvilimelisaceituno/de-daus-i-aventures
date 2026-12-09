@@ -15,6 +15,8 @@ import { SessionService } from '../session.service';
 /** Mateixes regles que POST i PATCH /api/campaigns/:cid/sessions. */
 const TITLE_MAX = 120;
 const SUMMARY_MAX = 5000;
+/** L'hora que es proposa quan el formulari arriba des d'un dia del calendari (HU-54). */
+const DEFAULT_START_TIME = '17:00';
 
 /** L'hora de fi, si n'hi ha, ha de ser posterior a la d'inici (com el CHECK de la BD). */
 function endsAfterStarts(group: AbstractControl): ValidationErrors | null {
@@ -42,6 +44,8 @@ export class SessionFormPage implements OnInit {
   /** :sessionId de la ruta. Sense → crear; amb → editar. */
   readonly sessionId = input<string>();
   protected readonly editing = computed(() => !!this.sessionId());
+  /** ?data=2026-12-12 quan es clica un dia del calendari (HU-54): el dia de la sessió nova. */
+  readonly data = input<string>();
 
   protected readonly summaryMax = SUMMARY_MAX;
 
@@ -81,6 +85,11 @@ export class SessionFormPage implements OnInit {
           summary: session.summary ?? '',
         });
       } else {
+        // Des del calendari, el dia ja ve donat; l'hora es proposa i el màster la pot canviar.
+        const day = this.data();
+        if (day && /^\d{4}-\d{2}-\d{2}$/.test(day)) {
+          this.form.controls.startsAt.setValue(`${day}T${DEFAULT_START_TIME}`);
+        }
         // Crear: proposem el número següent (HU-20). El màster el pot corregir.
         this.form.controls.number.setValue(String(await this.sessionService.nextNumber(campaignId)));
       }

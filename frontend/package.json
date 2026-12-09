@@ -18,9 +18,12 @@
     "@angular/forms": "^22.2.0",
     "@angular/platform-browser": "^22.2.0",
     "@angular/router": "^22.2.0",
+    "@fullcalendar/angular": "7.1.5",
     "@lucide/angular": "1.78.0",
     "firebase": "^13.3.0",
+    "fullcalendar": "7.1.5",
     "rxjs": "~7.8.0",
+    "temporal-polyfill": "1.0.9",
     "tslib": "^2.3.0"
   },
   "devDependencies": {
