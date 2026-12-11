@@ -202,6 +202,101 @@ describe('CampaignConfig', () => {
     });
   });
 
+  describe('map image (HU-61)', () => {
+    const MAP = 'https://exemple.cat/mapa.jpg';
+    const mapInput = () => page.querySelector<HTMLInputElement>('input[type="url"]')!;
+    const mapForm = () => page.querySelectorAll('form')[1];
+
+    async function setMap(value: string) {
+      mapInput().value = value;
+      mapInput().dispatchEvent(new Event('input'));
+      await stable();
+    }
+
+    it('fills the field with the current image, or leaves it empty', async () => {
+      await render({ ...CAMPAIGN, mapImageUrl: MAP });
+      expect(mapInput().value).toBe(MAP);
+
+      TestBed.resetTestingModule();
+      await render();
+      expect(mapInput().value).toBe('');
+      expect(button('Treu el mapa')).toBeUndefined();
+    });
+
+    it('saves only the map image and updates the campaign', async () => {
+      await render();
+      await setMap(`  ${MAP}  `);
+
+      mapForm().dispatchEvent(new Event('submit'));
+      await stable();
+
+      expect(service.update).toHaveBeenCalledWith('c1', { mapImageUrl: MAP });
+      expect(campaign()?.mapImageUrl).toBe(MAP);
+      expect(statuses()).toContain('Mapa desat');
+      expect(button('Treu el mapa')).toBeDefined();
+    });
+
+    it('an empty field removes the map (null)', async () => {
+      await render({ ...CAMPAIGN, mapImageUrl: MAP });
+      await setMap('');
+
+      mapForm().dispatchEvent(new Event('submit'));
+      await stable();
+
+      expect(service.update).toHaveBeenCalledWith('c1', { mapImageUrl: null });
+    });
+
+    it.each(['campanya/mapa.jpg', 'ftp://exemple.cat/mapa.jpg', `https://exemple.cat/${'a'.repeat(500)}.jpg`])(
+      'does not save %s',
+      async (value) => {
+        await render();
+        await setMap(value);
+
+        mapForm().dispatchEvent(new Event('submit'));
+        await stable();
+
+        expect(service.update).not.toHaveBeenCalled();
+        expect(page.textContent).toContain('Ha de ser una adreça completa');
+      },
+    );
+
+    it('removes the map after confirming', async () => {
+      await render({ ...CAMPAIGN, mapImageUrl: MAP });
+
+      button('Treu el mapa')!.click();
+      await stable();
+
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(service.update).toHaveBeenCalledWith('c1', { mapImageUrl: null });
+      expect(campaign()?.mapImageUrl).toBeNull();
+      expect(mapInput().value).toBe('');
+    });
+
+    it('does not remove the map when the master cancels', async () => {
+      await render({ ...CAMPAIGN, mapImageUrl: MAP });
+      confirmSpy.mockReturnValue(false);
+
+      button('Treu el mapa')!.click();
+      await stable();
+
+      expect(service.update).not.toHaveBeenCalled();
+    });
+
+    it('shows the API message when saving fails', async () => {
+      await render();
+      service.update.mockRejectedValueOnce(
+        new HttpErrorResponse({ status: 400, error: { error: 'Dades no vàlides' } }),
+      );
+      await setMap(MAP);
+
+      mapForm().dispatchEvent(new Event('submit'));
+      await stable();
+
+      expect(alerts()).toContain('Dades no vàlides');
+      expect(mapInput().value).toBe(MAP);
+    });
+  });
+
   describe('members', () => {
     it('expels a player after confirming and reloads the list', async () => {
       await render();
@@ -246,6 +341,8 @@ describe('CampaignConfig', () => {
       expect(button('Desa els canvis')).toBeUndefined();
       expect(page.querySelector('button[aria-label^="Expulsa"]')).toBeNull();
       expect(maxInput().disabled).toBe(true);
+      expect(page.querySelector<HTMLInputElement>('input[type="url"]')!.disabled).toBe(true);
+      expect(button('Desa el mapa')).toBeUndefined();
     });
   });
 });
