@@ -5,8 +5,32 @@
 // Sense encapsulació, aquests estils són globals i es queden al <head> quan se surt de la pàgina:
 // tot va dins d'app-map-page perquè .pagina, .filtres… de les altres pàgines no canviïn.
 app-map-page {
+  // Com el calendari: la pàgina té els marges de la resta de l'app.
+  .pagina {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: var(--esp-8) var(--marge-lateral);
+  }
+
   .capcalera {
     margin-bottom: var(--esp-4);
+
+    .titol-pagina {
+      margin: 0;
+    }
+  }
+
+  .buit {
+    color: var(--c-text-sec);
+  }
+
+  .missatge {
+    margin: 0 0 var(--esp-4);
+    font: var(--t-petit);
+  }
+
+  .error {
+    color: var(--c-error);
   }
 
   .filtres {
@@ -28,6 +52,30 @@ app-map-page {
     display: inline-flex;
     align-items: center;
     gap: var(--esp-2);
+  }
+
+  .eines {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--esp-3) var(--esp-4);
+    margin-bottom: var(--esp-2);
+  }
+
+  .camp-colocar {
+    display: grid;
+    gap: var(--esp-1);
+    font: var(--t-petit);
+
+    select {
+      min-height: var(--tactil-min);
+      padding: var(--esp-2) var(--esp-3);
+      border: 1px solid var(--c-vora-camp);
+      border-radius: var(--radi-m);
+      background: var(--c-superficie);
+      color: var(--c-text);
+      font: var(--t-cos);
+    }
   }
 
   .ajuda {
@@ -96,5 +144,30 @@ app-map-page {
 
   .popup-buit {
     margin: var(--esp-2) 0 0;
+  }
+
+  .popup-accions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2);
+    margin-top: var(--esp-3);
+    padding-top: var(--esp-2);
+    border-top: 1px solid var(--c-vora);
+
+    button {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--c-primari);
+      font: inherit;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  }
+
+  // Mentre el màster col·loca un lloc, el cursor ho diu.
+  .mapa.colocant,
+  .mapa.colocant.leaflet-grab {
+    cursor: crosshair;
   }
 }

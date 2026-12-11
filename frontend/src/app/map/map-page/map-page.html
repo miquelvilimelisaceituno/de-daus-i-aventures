@@ -37,6 +37,34 @@
       </label>
     </fieldset>
 
+    @if (canEdit()) {
+      <div class="eines">
+        <a appButton routerLink="../compendi/nova" [queryParams]="{ tipus: 'location', tornar: 'mapa' }">Nou lloc</a>
+        @if (unpinned().length > 0) {
+          <label class="camp-colocar">
+            <span>Llocs sense pin</span>
+            <select #lloc [value]="placingId()" (change)="placingId.set(lloc.value)">
+              <option value="">Tria’n un per col·locar-lo</option>
+              @for (location of unpinned(); track location.id) {
+                <option [value]="location.id">{{ location.name }}</option>
+              }
+            </select>
+          </label>
+        }
+      </div>
+      <p class="ajuda" role="status">
+        @if (placing(); as location) {
+          Clica el mapa on vols posar «{{ location.name }}».
+        } @else {
+          Clica el mapa per crear-hi un lloc, o arrossega un pin per moure’l.
+        }
+      </p>
+    }
+
+    @if (actionError(); as message) {
+      <p class="missatge error" role="alert">{{ message }}</p>
+    }
+
     @if (loadError()) {
       <p class="missatge error" role="alert">No s’han pogut carregar els llocs del mapa.</p>
       <button appButton type="button" (click)="locations.reload(); encounters.reload()">Torna-ho a provar</button>
@@ -45,7 +73,7 @@
       <p class="missatge error" role="alert">No s’ha pogut carregar la imatge del mapa.</p>
     }
 
-    <p class="ajuda">
+    <p class="ajuda recompte">
       {{ pins().length }} {{ pins().length === 1 ? 'lloc' : 'llocs' }} al mapa. Amb el teclat: Tab per anar d’un lloc a l’altre i Intro per obrir-lo.
     </p>
     <div
@@ -53,6 +81,7 @@
       class="mapa"
       role="region"
       aria-label="Mapa de la campanya"
+      [class.colocant]="!!placing()"
       [style.aspect-ratio]="size() ? size()!.width + ' / ' + size()!.height : null"
     ></div>
   }
