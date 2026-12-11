@@ -1,0 +1,100 @@
+// Els estils de Leaflet van aquí (com els de FullCalendar al calendari, D56) i, perquè arribin als
+// pins i al popup que crea Leaflet, el component no encapsula els estils.
+@use 'leaflet/dist/leaflet.css';
+
+// Sense encapsulació, aquests estils són globals i es queden al <head> quan se surt de la pàgina:
+// tot va dins d'app-map-page perquè .pagina, .filtres… de les altres pàgines no canviïn.
+app-map-page {
+  .capcalera {
+    margin-bottom: var(--esp-4);
+  }
+
+  .filtres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2) var(--esp-4);
+    margin: 0 0 var(--esp-4);
+    padding: 0;
+    border: 0;
+
+    legend {
+      margin-bottom: var(--esp-2);
+      font: var(--t-petit);
+      color: var(--c-text-sec);
+    }
+  }
+
+  .filtre {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-2);
+  }
+
+  .ajuda {
+    margin: 0 0 var(--esp-2);
+    font: var(--t-mini);
+    color: var(--c-text-sec);
+  }
+
+  // Mòbil primer: el mapa té la proporció de la imatge (aspect-ratio, a la plantilla), però mai no
+  // és tan baix que no s'hi pugui fer res ni tan alt que no hi càpiguen els filtres.
+  .mapa {
+    width: 100%;
+    min-height: 300px;
+    max-height: 70vh;
+    border: 1px solid var(--c-vora);
+    border-radius: var(--radi-s);
+    background: var(--c-superficie);
+  }
+
+  // El camí recorregut (HU-66): una línia de punts en lacre.
+  .cami {
+    stroke: var(--c-primari);
+    stroke-width: 3;
+    stroke-dasharray: 6 6;
+    fill: none;
+  }
+
+  // Els pins: una gota en tinta; els secrets (només els veu el màster), en lacre.
+  .pin span {
+    display: block;
+    width: 24px;
+    height: 24px;
+    border: 2px solid #fff;
+    border-radius: 50% 50% 50% 0;
+    background: var(--c-text);
+    transform: rotate(-45deg);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+  }
+
+  .pin-secret span {
+    background: var(--c-primari);
+  }
+
+  .pin:focus-visible {
+    outline: 3px solid var(--c-or);
+    outline-offset: 2px;
+  }
+
+  .popup {
+    font: var(--t-petit);
+
+    ul {
+      margin: var(--esp-2) 0 0;
+      padding-left: var(--esp-4);
+    }
+  }
+
+  .popup-titol {
+    font-weight: 600;
+  }
+
+  .popup-buit,
+  .popup-tipus {
+    color: var(--c-text-sec);
+  }
+
+  .popup-buit {
+    margin: var(--esp-2) 0 0;
+  }
+}
