@@ -14,9 +14,12 @@ import { MemberList } from '../member-list/member-list';
 const MAX_PLAYERS_MIN = 1;
 const MAX_PLAYERS_MAX = 12;
 
+/** La imatge del mapa (F6): una adreça completa, com la valida l'API (http/https, fins a 500). */
+const MAP_URL = /^https?:\/\/\S+$/;
+const MAP_URL_MAX = 500;
+
 /**
- * Configuració del màster (/c/:id/config): codi d'invitació (HU-11), invitacions obertes i
- * màxim de jugadors (HU-16) i membres amb expulsar (HU-14). Una campanya arxivada és només de lectura.
+ * Configuració del màster (/c/:id/config): codi d'invitació (HU-11), invitacions obertes i màxim de jugadors (HU-16), imatge del mapa (HU-61) i membres amb expulsar (HU-14). Una campanya arxivada és només de lectura.
  */
 @Component({
   imports: [ReactiveFormsModule, Button, Card, MemberList],
@@ -33,7 +36,9 @@ export class CampaignConfig {
     () => this.members.value().filter((member) => member.role === 'player').length,
   );
 
-  protected readonly form = inject(FormBuilder).nonNullable.group({
+  private readonly fb = inject(FormBuilder).nonNullable;
+
+  protected readonly form = this.fb.group({
     inviteOpen: [true],
     maxPlayers: [
       6,
@@ -44,6 +49,11 @@ export class CampaignConfig {
         Validators.pattern(/^\d+$/),
       ],
     ],
+  });
+
+  /** La imatge del mapa: un formulari a part, perquè es desa amb el seu botó (HU-61). */
+  protected readonly mapForm = this.fb.group({
+    mapImageUrl: ['', [Validators.maxLength(MAP_URL_MAX), Validators.pattern(MAP_URL)]],
   });
 
   /** El màxim que hi ha escrit ara mateix (signal), per avisar abans de desar. */
@@ -61,6 +71,10 @@ export class CampaignConfig {
   protected readonly saving = signal(false);
   protected readonly saved = signal(false);
   protected readonly saveError = signal<string | null>(null);
+    // Mapa
+  protected readonly savingMap = signal(false);
+  protected readonly mapSaved = signal(false);
+  protected readonly mapError = signal<string | null>(null);
   // Membres
   protected readonly expelling = signal(false);
   protected readonly membersError = signal<string | null>(null);
@@ -73,14 +87,58 @@ export class CampaignConfig {
         inviteOpen: campaign.inviteOpen ?? true,
         maxPlayers: campaign.maxPlayers ?? 6,
       });
+      this.mapForm.setValue({ mapImageUrl: campaign.mapImageUrl ?? '' });
     }
-    if (this.context.isArchived()) this.form.disable();
+    if (this.context.isArchived()) {
+      this.form.disable();
+      this.mapForm.disable();
+    }
   }
 
   protected maxPlayersError(): string | null {
     const control = this.form.controls.maxPlayers;
     if (control.valid) return null;
     return `Ha de ser un nombre enter entre ${MAX_PLAYERS_MIN} i ${MAX_PLAYERS_MAX}`;
+  }
+
+    protected mapUrlError(): string | null {
+    const control = this.mapForm.controls.mapImageUrl;
+    if (control.valid) return null;
+    return `Ha de ser una adreça completa (http o https) de com a màxim ${MAP_URL_MAX} caràcters`;
+  }
+
+  /** Desa la imatge del mapa; el camp buit la treu (null). */
+  protected saveMap(): Promise<void> {
+    const url = this.mapForm.controls.mapImageUrl.value.trim();
+    return this.updateMap(url || null);
+  }
+
+  /** Treu el mapa: els pins dels llocs no es perden, i tornen a sortir amb una imatge nova. */
+  protected removeMap(): Promise<void> | void {
+    if (!confirm('Vols treure el mapa? Els llocs conserven la seva posició.')) return;
+    // El que hi hagi escrit al camp no compta: potser és una adreça a mig escriure.
+    this.mapForm.setValue({ mapImageUrl: '' });
+    return this.updateMap(null);
+  }
+
+  private async updateMap(mapImageUrl: string | null): Promise<void> {
+    const campaign = this.context.campaign();
+    this.mapSaved.set(false);
+    this.mapError.set(null);
+    if (!campaign || this.mapForm.invalid || this.savingMap()) return;
+
+    this.savingMap.set(true);
+    try {
+      const updated = await this.campaignService.update(campaign.id, { mapImageUrl });
+      this.context.patch(updated);
+      this.mapForm.setValue({ mapImageUrl: updated.mapImageUrl ?? '' });
+      this.mapForm.markAsPristine();
+      this.mapSaved.set(true);
+    } catch (error) {
+      this.mapError.set(apiErrorMessage(error, 'No s’ha pogut desar el mapa. Torna-ho a provar'));
+    } finally {
+      this.savingMap.set(false);
+    }
   }
 
   protected async copyCode(code: string): Promise<void> {

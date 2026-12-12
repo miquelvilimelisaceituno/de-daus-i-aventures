@@ -24,7 +24,11 @@ describe('EntityFormPage', () => {
   let service: { get: Mock; create: Mock; update: Mock };
   let navigate: ReturnType<typeof vi.spyOn>;
 
-  async function render(entityId?: string, get: Mock = vi.fn().mockResolvedValue(PONENT)) {
+  async function render(
+    entityId?: string,
+    get: Mock = vi.fn().mockResolvedValue(PONENT),
+    query: Record<string, string> = {},
+  ) {
     service = {
       get,
       create: vi.fn().mockResolvedValue({ ...PONENT, id: 'e2' }),
@@ -40,6 +44,7 @@ describe('EntityFormPage', () => {
     navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     const fixture = TestBed.createComponent(EntityFormPage);
     if (entityId) fixture.componentRef.setInput('entityId', entityId);
+    for (const [name, value] of Object.entries(query)) fixture.componentRef.setInput(name, value);
     await fixture.whenStable();
     await settle();
     fixture.detectChanges();
@@ -126,6 +131,8 @@ describe('EntityFormPage', () => {
       description: null,
       imageUrl: null,
       isSecret: true,
+      mapX: null,
+      mapY: null,
     });
     expect(navigate).toHaveBeenCalledWith(['..', 'e2'], expect.objectContaining({ relativeTo: expect.anything() }));
   });
@@ -182,5 +189,116 @@ describe('EntityFormPage', () => {
     await settle();
 
     expect(service.create).toHaveBeenCalledTimes(1);
+  });
+
+  describe('position on the map (F6)', () => {
+    const coords = (page: HTMLElement) => page.querySelectorAll<HTMLInputElement>('input[type="number"]');
+
+    async function setCoords(fixture: { detectChanges(): void }, page: HTMLElement, x: string, y: string) {
+      const [mapX, mapY] = coords(page);
+      mapX.value = x;
+      mapX.dispatchEvent(new Event('input'));
+      mapY.value = y;
+      mapY.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    }
+
+    it('only a location has x and y', async () => {
+      const { fixture, page } = await render();
+      expect(coords(page)).toHaveLength(0);
+
+      fill(page, { type: 'location' });
+      fixture.detectChanges();
+      expect(coords(page)).toHaveLength(2);
+
+      fill(page, { type: 'npc' });
+      fixture.detectChanges();
+      expect(coords(page)).toHaveLength(0);
+    });
+
+    it('editing: loads the position of the location', async () => {
+      const { page } = await render('e1', vi.fn().mockResolvedValue({ ...PONENT, mapX: 41.5, mapY: 52 }));
+
+      expect([...coords(page)].map((input) => input.value)).toEqual(['41.5', '52']);
+    });
+
+    it('creates a location with its position', async () => {
+      const { fixture, page } = await render();
+      fill(page, { type: 'location', name: 'Yrrossa' });
+      fixture.detectChanges();
+      await setCoords(fixture, page, '41.5', '52');
+
+      await submit(fixture, page);
+
+      expect(service.create).toHaveBeenCalledWith('c1', expect.objectContaining({ mapX: 41.5, mapY: 52 }));
+    });
+
+    it('empty coordinates mean the location is not on the map', async () => {
+      const { fixture, page } = await render('e1', vi.fn().mockResolvedValue({ ...PONENT, mapX: 41.5, mapY: 52 }));
+      await setCoords(fixture, page, '', '');
+
+      await submit(fixture, page);
+
+      expect(service.update).toHaveBeenCalledWith('c1', 'e1', expect.objectContaining({ mapX: null, mapY: null }));
+    });
+
+    it('turning a location into an NPC sends the position as null', async () => {
+      const { fixture, page } = await render('e1', vi.fn().mockResolvedValue({ ...PONENT, mapX: 41.5, mapY: 52 }));
+      fill(page, { type: 'npc' });
+      fixture.detectChanges();
+
+      await submit(fixture, page);
+
+      expect(service.update).toHaveBeenCalledWith('c1', 'e1', expect.objectContaining({ type: 'npc', mapX: null, mapY: null }));
+    });
+
+    it('a half-typed position does not stop saving once the type is no longer a location', async () => {
+      const { fixture, page } = await render();
+      fill(page, { type: 'location', name: 'Guerad' });
+      fixture.detectChanges();
+      await setCoords(fixture, page, '50', '');
+      fill(page, { type: 'npc' });
+      fixture.detectChanges();
+
+      await submit(fixture, page);
+
+      expect(service.create).toHaveBeenCalledWith('c1', expect.objectContaining({ type: 'npc', mapX: null, mapY: null }));
+    });
+
+    it.each([
+      ['120', '50', 'entre 0 i 100'],
+      ['-1', '50', 'entre 0 i 100'],
+      ['50', '', 'Cal la x i la y alhora'],
+    ])('x %s and y %s → «%s», and nothing is saved', async (x, y, message) => {
+      const { fixture, page } = await render();
+      fill(page, { type: 'location', name: 'Yrrossa' });
+      fixture.detectChanges();
+      await setCoords(fixture, page, x, y);
+
+      await submit(fixture, page);
+
+      expect(service.create).not.toHaveBeenCalled();
+      expect(page.querySelector('#error-mapa')?.textContent).toContain(message);
+    });
+
+    it('from the map: starts as a location at the clicked point and goes back to the map', async () => {
+      const { fixture, page } = await render(undefined, undefined, { tipus: 'location', x: '41.5', y: '52', tornar: 'mapa' });
+
+      expect(page.querySelector('select')!.value).toBe('location');
+      expect([...coords(page)].map((input) => input.value)).toEqual(['41.5', '52']);
+      expect(page.querySelector('.tornar')?.getAttribute('href')).toMatch(/mapa$/);
+
+      fill(page, { name: 'Yrrossa' });
+      await submit(fixture, page);
+
+      expect(service.create).toHaveBeenCalledWith('c1', expect.objectContaining({ type: 'location', mapX: 41.5, mapY: 52 }));
+      expect(navigate).toHaveBeenCalledWith(['../../mapa'], expect.objectContaining({ relativeTo: expect.anything() }));
+    });
+
+    it('ignores a type or a point from the address that make no sense', async () => {
+      const { page } = await render(undefined, undefined, { tipus: 'drac', x: '500', y: 'abc' });
+
+      expect(page.querySelector('select')!.value).toBe('');
+    });
   });
 });

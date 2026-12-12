@@ -60,3 +60,34 @@ form {
   flex-wrap: wrap;
   gap: var(--esp-3);
 }
+
+// Posició al mapa (F6): x i y una al costat de l'altra.
+.posicio {
+  display: grid;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  .ajuda {
+    margin: 0;
+    color: var(--c-text-sec);
+    font: var(--t-petit);
+  }
+
+  input {
+    min-height: var(--tactil-min);
+    padding: var(--esp-2) var(--esp-3);
+    border: 1px solid var(--c-vora-camp);
+    border-radius: var(--radi-m);
+    background: var(--c-superficie);
+    color: var(--c-text);
+    font: var(--t-cos);
+  }
+}
+
+.coordenades {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--esp-4);
+}

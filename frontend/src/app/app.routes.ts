@@ -4,8 +4,6 @@ import { guestGuard } from './auth/guest-guard';
 import { campaignMemberGuard } from './campaigns/campaign-member-guard';
 import { masterGuard } from './campaigns/master-guard';
 
-const comingSoon = () => import('./shared/ui/coming-soon/coming-soon').then((m) => m.ComingSoon);
-
 export const routes: Routes = [
   { path: '', redirectTo: 'campanyes', pathMatch: 'full' },
   // Només per a qui no ha iniciat sessió
@@ -30,7 +28,7 @@ export const routes: Routes = [
     loadComponent: () => import('./auth/profile-page/profile-page').then((m) => m.ProfilePage),
     canActivate: [authGuard],
   },
-  // Dins d'una campanya (només membres actius). Les seccions encara sense pàgina fan servir ComingSoon.
+  // Dins d'una campanya (només membres actius). 
   {
     path: 'c/:id',
     canActivate: [authGuard, campaignMemberGuard],
@@ -93,7 +91,7 @@ export const routes: Routes = [
           },
         ],
       },
-            // Encontres (F2): la llista amb filtres i un sol formulari per crear-los i editar-los.
+      // Encontres (F2): la llista amb filtres i un sol formulari per crear-los i editar-los.
       {
         path: 'encontres',
         children: [
@@ -119,7 +117,10 @@ export const routes: Routes = [
         path: 'calendari',
         loadComponent: () => import('./calendar/calendar-page/calendar-page').then((m) => m.CalendarPage),
       },
-      { path: 'mapa', loadComponent: comingSoon, data: { title: 'Mapa' } },
+      {
+        path: 'mapa',
+        loadComponent: () => import('./map/map-page/map-page').then((m) => m.MapPage),
+      },
       {
         path: 'config',
         loadComponent: () => import('./campaigns/campaign-config/campaign-config').then((m) => m.CampaignConfig),

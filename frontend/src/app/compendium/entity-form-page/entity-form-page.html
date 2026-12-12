@@ -1,5 +1,5 @@
 <section class="pagina">
-  <a class="tornar" routerLink="..">← Torna</a>
+  <a class="tornar" [routerLink]="back()">← Torna</a>
   <h1 class="titol-pagina">{{ editing() ? 'Edita l’entitat' : 'Nova entitat' }}</h1>
 
   @if (loading()) {
@@ -44,6 +44,45 @@
 
         <app-field label="Adreça de la imatge (opcional)" formControlName="imageUrl" [error]="imageUrlError()" />
 
+        @if (isLocation()) {
+          <fieldset class="posicio">
+            <legend class="etiqueta-camp">Posició al mapa (opcional)</legend>
+            <p class="ajuda">
+              En percentatge de la imatge, des de dalt a l’esquerra: x d’esquerra a dreta i y de dalt a baix.
+              Buides, el lloc no surt al mapa.
+            </p>
+            <div class="coordenades">
+              <label class="camp">
+                <span class="etiqueta-camp">x</span>
+                <input
+                  type="number"
+                  step="0.01"
+                  [min]="mapMin"
+                  [max]="mapMax"
+                  formControlName="mapX"
+                  [attr.aria-invalid]="mapError() ? true : null"
+                  [attr.aria-describedby]="mapError() ? 'error-mapa' : null"
+                />
+              </label>
+              <label class="camp">
+                <span class="etiqueta-camp">y</span>
+                <input
+                  type="number"
+                  step="0.01"
+                  [min]="mapMin"
+                  [max]="mapMax"
+                  formControlName="mapY"
+                  [attr.aria-invalid]="mapError() ? true : null"
+                  [attr.aria-describedby]="mapError() ? 'error-mapa' : null"
+                />
+              </label>
+            </div>
+            @if (mapError(); as message) {
+              <span id="error-mapa" class="error-camp">{{ message }}</span>
+            }
+          </fieldset>
+        }
+
         <label class="casella">
           <input type="checkbox" formControlName="isSecret" />
           Secreta: només la veu el màster fins que la revela
@@ -56,7 +95,7 @@
           <button appButton type="submit" [disabled]="pending()">
             {{ pending() ? 'Desant…' : editing() ? 'Desa els canvis' : 'Crea-la' }}
           </button>
-          <a appButton variant="secundari" routerLink="..">Cancel·la</a>
+          <a appButton variant="secundari" [routerLink]="back()">Cancel·la</a>
         </div>
       </form>
     </app-card>

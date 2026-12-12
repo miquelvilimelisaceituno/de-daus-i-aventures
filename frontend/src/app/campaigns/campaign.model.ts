@@ -22,6 +22,10 @@ export interface Campaign {
 export interface CampaignDetail extends Campaign {
   inviteOpen?: boolean;
   maxPlayers?: number;
+    /**
+   * F6 (HU-61): la imatge del mapa; null si el màster encara no n'ha triat cap. L'API sempre l'envia; és opcional aquí perquè les campanyes de prova d'abans de F6 no l'han de portar.
+   */
+  mapImageUrl?: string | null;
 }
 
 /** Canvis de PATCH /api/campaigns/:cid (només el màster). Tot és opcional. */
@@ -29,6 +33,7 @@ export interface CampaignChanges {
   name?: string;
   description?: string | null;
   imageUrl?: string | null;
+  mapImageUrl?: string | null;
   inviteOpen?: boolean;
   maxPlayers?: number;
 }

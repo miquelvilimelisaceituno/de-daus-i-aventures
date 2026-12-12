@@ -1,10 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { CampaignContext } from '../../campaigns/campaign-context.service';
 import { Entity } from '../../compendium/entity.model';
 import { EntityService } from '../../compendium/entity.service';
+import { MapImageLoader } from '../../map/map-image.service';
+import { PinPicker } from '../../map/pin-picker/pin-picker';
 import { Encounter } from '../encounter.model';
 import { EncounterService } from '../encounter.service';
 import { Session } from '../session.model';
@@ -45,13 +48,19 @@ const settle = () => new Promise<void>((resolve) => setTimeout(resolve));
 describe('EncounterFormPage', () => {
   type Mock = ReturnType<typeof vi.fn>;
   let service: { get: Mock; create: Mock; update: Mock };
+  let entityUpdate: Mock;
   let navigate: ReturnType<typeof vi.spyOn>;
 
   async function render({
     encounterId = undefined as string | undefined,
     sessio = undefined as string | undefined,
     get = vi.fn().mockResolvedValue(EMBOSCADA),
+    mapImageUrl = null as string | null,
+    entities = ENTITIES,
   } = {}) {
+    entityUpdate = vi.fn().mockImplementation((_c: string, id: string, changes: Partial<Entity>) =>
+      Promise.resolve({ ...entities.find((e) => e.id === id)!, ...changes }),
+    );
     service = {
       get,
       create: vi.fn().mockResolvedValue({ ...EMBOSCADA, id: 'en9', sessionId: 's4' }),
@@ -62,10 +71,15 @@ describe('EncounterFormPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        { provide: CampaignContext, useValue: { campaign: signal({ id: 'c1' }) } },
+        { provide: CampaignContext, useValue: { campaign: signal({ id: 'c1', mapImageUrl }) } },
         { provide: EncounterService, useValue: service },
         { provide: SessionService, useValue: { list: vi.fn().mockReturnValue(fakeResource(SESSIONS)) } },
-        { provide: EntityService, useValue: { list: vi.fn().mockReturnValue(fakeResource(ENTITIES)) } },
+        {
+          provide: EntityService,
+          useValue: { list: vi.fn().mockReturnValue(fakeResource(entities)), update: entityUpdate },
+        },
+        // Als tests (jsdom) les imatges no es carreguen: el minimapa rep una mida inventada.
+        { provide: MapImageLoader, useValue: { size: () => Promise.resolve({ width: 1200, height: 600 }) } },
       ],
     });
     navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -262,6 +276,115 @@ describe('EncounterFormPage', () => {
         get: vi.fn().mockRejectedValue(new HttpErrorResponse({ status: 500 })),
       });
       expect(failed.page.querySelector('[role="alert"]')?.textContent).toContain('No s’ha pogut carregar l’encontre');
+    });
+  });
+
+  describe('marking the location on the map (HU-65)', () => {
+    const MAP = 'https://exemple.cat/mapa.jpg';
+    const WITH_PIN = [...ENTITIES, { ...entity('e5', 'location', 'Yrrossa'), mapX: 41.5, mapY: 52 }];
+    type Fixture = Awaited<ReturnType<typeof render>>['fixture'];
+
+    async function chooseLocation(fixture: Fixture, page: HTMLElement, id: string) {
+      choose(selects(page).locationId, id);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      await settle();
+      fixture.detectChanges();
+    }
+    const picker = (fixture: Fixture) => fixture.debugElement.query(By.directive(PinPicker));
+
+    async function fillAndChoose(fixture: Fixture, page: HTMLElement, locationId: string) {
+      type(page, 'Emboscada al pont');
+      choose(selects(page).type, 'combat');
+      await chooseLocation(fixture, page, locationId);
+    }
+
+    it('without a campaign map, there is no minimap', async () => {
+      const { fixture, page } = await render({ sessio: 's3' });
+
+      await chooseLocation(fixture, page, 'e1');
+
+      expect(page.querySelector('.mapa-lloc')).toBeNull();
+    });
+
+    it('without a location, there is no minimap', async () => {
+      const { page } = await render({ sessio: 's3', mapImageUrl: MAP });
+
+      expect(page.querySelector('.mapa-lloc')).toBeNull();
+    });
+
+    it('a location not on the map yet shows an editable minimap', async () => {
+      const { fixture, page } = await render({ sessio: 's3', mapImageUrl: MAP });
+
+      await chooseLocation(fixture, page, 'e1');
+
+      expect(page.querySelector('.mapa-lloc')?.textContent).toContain('On és El pont de Ponent?');
+      const minimap = picker(fixture).componentInstance as PinPicker;
+      expect(minimap.editable()).toBe(true);
+      expect(minimap.pin()).toBeNull();
+    });
+
+    it('a location already on the map shows it, without letting it move', async () => {
+      const { fixture, page } = await render({ sessio: 's3', mapImageUrl: MAP, entities: WITH_PIN });
+
+      await chooseLocation(fixture, page, 'e5');
+
+      expect(page.querySelector('.mapa-lloc')?.textContent).toContain('Yrrossa al mapa');
+      const minimap = picker(fixture).componentInstance as PinPicker;
+      expect(minimap.editable()).toBe(false);
+      expect(minimap.pin()).toEqual({ mapX: 41.5, mapY: 52 });
+    });
+
+    it('saves the marked position on the location, then the encounter', async () => {
+      const { fixture, page } = await render({ sessio: 's3', mapImageUrl: MAP });
+      await fillAndChoose(fixture, page, 'e1');
+
+      picker(fixture).triggerEventHandler('picked', { mapX: 30, mapY: 70 });
+      fixture.detectChanges();
+      expect(page.querySelector('.mapa-lloc')?.textContent).toContain('Es posarà al mapa en desar l’encontre');
+      expect((picker(fixture).componentInstance as PinPicker).pin()).toEqual({ mapX: 30, mapY: 70 });
+
+      await submit(fixture, page);
+
+      expect(entityUpdate).toHaveBeenCalledWith('c1', 'e1', { mapX: 30, mapY: 70 });
+      expect(service.create).toHaveBeenCalledWith('c1', expect.objectContaining({ locationId: 'e1' }));
+      expect(entityUpdate.mock.invocationCallOrder[0]).toBeLessThan(service.create.mock.invocationCallOrder[0]);
+    });
+
+    it('without marking anything, only the encounter is saved', async () => {
+      const { fixture, page } = await render({ sessio: 's3', mapImageUrl: MAP });
+      await fillAndChoose(fixture, page, 'e1');
+
+      await submit(fixture, page);
+
+      expect(entityUpdate).not.toHaveBeenCalled();
+      expect(service.create).toHaveBeenCalled();
+    });
+
+    it('a point marked for another location is not saved after changing the location', async () => {
+      const { fixture, page } = await render({ sessio: 's3', mapImageUrl: MAP });
+      await fillAndChoose(fixture, page, 'e1');
+      picker(fixture).triggerEventHandler('picked', { mapX: 30, mapY: 70 });
+
+      await chooseLocation(fixture, page, 'e4');
+      await submit(fixture, page);
+
+      expect(entityUpdate).not.toHaveBeenCalled();
+      expect(service.create).toHaveBeenCalledWith('c1', expect.objectContaining({ locationId: 'e4' }));
+    });
+
+    it('if the position cannot be saved, nothing is saved and the API message shows', async () => {
+      const { fixture, page } = await render({ sessio: 's3', mapImageUrl: MAP });
+      await fillAndChoose(fixture, page, 'e1');
+      picker(fixture).triggerEventHandler('picked', { mapX: 30, mapY: 70 });
+      entityUpdate.mockRejectedValueOnce(
+        new HttpErrorResponse({ status: 400, error: { error: 'Només les localitzacions poden anar al mapa' } }),
+      );
+
+      await submit(fixture, page);
+
+      expect(service.create).not.toHaveBeenCalled();
+      expect(page.querySelector('[role="alert"]')?.textContent).toContain('Només les localitzacions');
     });
   });
 });
