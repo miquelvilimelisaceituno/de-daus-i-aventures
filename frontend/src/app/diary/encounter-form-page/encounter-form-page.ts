@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -6,6 +7,7 @@ import { CampaignContext } from '../../campaigns/campaign-context.service';
 import { EncounterEntity, EncounterData, EncounterStatus, EncounterType, ENCOUNTER_STATUS_LABELS, ENCOUNTER_TYPE_LABELS, ENCOUNTER_TYPES } from '../encounter.model';
 import { EncounterService } from '../encounter.service';
 import { EntityService } from '../../compendium/entity.service';
+import { MapPin, PinPicker } from '../../map/pin-picker/pin-picker';
 import { fieldError } from '../../shared/forms/field-error';
 import { apiErrorMessage } from '../../shared/http/api-error';
 import { Button } from '../../shared/ui/button/button';
@@ -33,10 +35,11 @@ const optionLabel = (entity: { name: string; isSecret?: boolean; archivedAt: str
  * - Lloc: localitzacions no arxivades. Participants: PNJ i faccions no arxivats (D42: sense F4).
  * - En editar, el lloc i els participants que ja tenia es mantenen encara que s'hagin arxivat.
  * - Sessió: les no cancel·lades. Canviar-la mou l'encontre al final de l'altra sessió.
+ * - Mapa (HU-65): si la campanya té mapa i el lloc triat encara no hi és, un minimapa permet marcar-hi on és; la posició es desa al lloc en desar l'encontre. Si ja hi és, el minimapa només el mostra.
  */
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, Button, Card, Field],
+  imports: [ReactiveFormsModule, RouterLink, Button, Card, Field, PinPicker],
   selector: 'app-encounter-form-page',
   styleUrl: './encounter-form-page.scss',
   templateUrl: './encounter-form-page.html',
@@ -60,7 +63,8 @@ export class EncounterFormPage implements OnInit {
   private readonly campaignId = () => this.context.campaign()?.id;
   private readonly sessions = inject(SessionService).list(this.campaignId);
   /** Sense filtres: el màster rep totes les no arxivades, també les secretes. */
-  private readonly entities = inject(EntityService).list(this.campaignId, () => ({}));
+  private readonly entityService = inject(EntityService);
+  private readonly entities = this.entityService.list(this.campaignId, () => ({}));
 
   /** L'encontre tal com era en obrir el formulari (editar). */
   private readonly original = signal<{ sessionId: string; location: EncounterEntity | null; participants: EncounterEntity[] } | null>(null);
@@ -94,6 +98,27 @@ export class EncounterFormPage implements OnInit {
     locationId: [''],
     participantIds: [[] as string[]],
     description: ['', Validators.maxLength(DESCRIPTION_MAX)],
+  });
+
+  /** La imatge del mapa de la campanya (F6); sense, no hi ha minimapa. */
+  protected readonly mapImageUrl = computed(() => this.context.campaign()?.mapImageUrl ?? null);
+  private readonly locationId = toSignal(this.form.controls.locationId.valueChanges, {
+    initialValue: this.form.controls.locationId.value,
+  });
+  /** El lloc triat, tal com és al compendi (amb la seva posició al mapa, si en té). */
+  protected readonly location = computed(
+    () => this.entities.value().find((entity) => entity.id === this.locationId()) ?? null,
+  );
+  /** On és el lloc al mapa ara mateix, o null si encara no hi és. */
+  protected readonly locationPin = computed<MapPin | null>(() => {
+    const location = this.location();
+    return location?.mapX != null && location.mapY != null ? { mapX: location.mapX, mapY: location.mapY } : null;
+  });
+  /** La posició que el màster ha marcat al minimapa per al lloc triat (es desa amb l'encontre). */
+  private readonly picked = signal<{ locationId: string; pin: MapPin } | null>(null);
+  protected readonly newPin = computed(() => {
+    const picked = this.picked();
+    return picked && picked.locationId === this.locationId() ? picked.pin : null;
   });
 
   protected readonly loading = signal(false);
@@ -139,6 +164,11 @@ export class EncounterFormPage implements OnInit {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /** Clicar el minimapa: la posició del lloc triat, que encara no era al mapa (HU-65). */
+  protected pick(pin: MapPin): void {
+    this.picked.set({ locationId: this.locationId(), pin });
   }
 
   protected isParticipant(id: string): boolean {
@@ -192,6 +222,13 @@ export class EncounterFormPage implements OnInit {
 
     this.pending.set(true);
     try {
+      // Primer el pin del lloc (HU-65): si falla, no s'ha desat res i es pot tornar a provar sense
+      // duplicar l'encontre. Si després falla l'encontre, el lloc ja queda al mapa, que és correcte.
+      const pin = this.newPin();
+      if (pin && data.locationId) {
+        await this.entityService.update(campaignId, data.locationId, pin);
+        this.entities.update((list) => list.map((e) => (e.id === data.locationId ? { ...e, ...pin } : e)));
+      }
       const id = this.encounterId();
       const saved = id
         ? await this.encounterService.update(campaignId, id, data)

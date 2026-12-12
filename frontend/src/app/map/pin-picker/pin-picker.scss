@@ -1,0 +1,32 @@
+// Els estils de Leaflet: el minimapa es carrega amb @defer, i aquests estils amb ell.
+@use 'leaflet/dist/leaflet.css';
+
+// Sense encapsulació: tot dins d'app-pin-picker perquè no toqui res més.
+app-pin-picker {
+  display: block;
+
+  .minimapa {
+    width: 100%;
+    min-height: 200px;
+    max-height: 50vh;
+    border: 1px solid var(--c-vora);
+    border-radius: var(--radi-s);
+    background: var(--c-superficie);
+  }
+
+  .minimapa.editable,
+  .minimapa.editable.leaflet-grab {
+    cursor: crosshair;
+  }
+
+  .pin span {
+    display: block;
+    width: 24px;
+    height: 24px;
+    border: 2px solid #fff;
+    border-radius: 50% 50% 50% 0;
+    background: var(--c-primari);
+    transform: rotate(-45deg);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+  }
+}

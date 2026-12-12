@@ -77,3 +77,18 @@ form {
   flex-wrap: wrap;
   gap: var(--esp-3);
 }
+
+// Minimapa del lloc (HU-65).
+.mapa-lloc {
+  display: grid;
+  gap: var(--esp-2);
+
+  p {
+    margin: 0;
+  }
+
+  .ajuda {
+    color: var(--c-text-sec);
+    font: var(--t-petit);
+  }
+}
