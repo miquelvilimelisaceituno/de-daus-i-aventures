@@ -7,7 +7,7 @@
         Aquesta campanya està arxivada: no s’hi poden fer canvis ni hi pot entrar ningú.
       </p>
     }
-
+    
     <app-card class="seccio">
       <section aria-labelledby="titol-codi">
         <h2 id="titol-codi" class="titol-seccio">Codi d’invitació</h2>
@@ -80,6 +80,50 @@
           <button appButton type="submit" [disabled]="saving()">
             {{ saving() ? 'Desant…' : 'Desa els canvis' }}
           </button>
+        }
+      </form>
+    </app-card>
+
+    <app-card class="seccio">
+      <form [formGroup]="mapForm" (ngSubmit)="saveMap()" novalidate aria-labelledby="titol-mapa">
+        <h2 id="titol-mapa" class="titol-seccio">Mapa</h2>
+        <p class="ajuda">
+          L’adreça completa de la imatge del mapa. Els llocs es col·loquen en percentatge de la imatge:
+          si la canvies per una versió més gran del mateix mapa, els pins es mantenen al seu lloc.
+        </p>
+
+        <label class="camp">
+          <span class="etiqueta-camp">Imatge del mapa</span>
+          <input
+            class="entrada"
+            type="url"
+            placeholder="https://…"
+            formControlName="mapImageUrl"
+            [attr.aria-invalid]="mapUrlError() ? true : null"
+          />
+        </label>
+        @if (mapUrlError(); as message) {
+          <p class="missatge error">{{ message }}</p>
+        }
+
+        @if (mapError(); as message) {
+          <p class="missatge error" role="alert">{{ message }}</p>
+        }
+        @if (mapSaved()) {
+          <p class="missatge exit" role="status">Mapa desat</p>
+        }
+
+        @if (!context.isArchived()) {
+          <div class="accions">
+            <button appButton type="submit" [disabled]="savingMap()">
+              {{ savingMap() ? 'Desant…' : 'Desa el mapa' }}
+            </button>
+            @if (campaign.mapImageUrl) {
+              <button appButton variant="secundari" type="button" [disabled]="savingMap()" (click)="removeMap()">
+                Treu el mapa
+              </button>
+            }
+          </div>
         }
       </form>
     </app-card>

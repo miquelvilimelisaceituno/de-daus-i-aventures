@@ -1,0 +1,88 @@
+<section class="pagina">
+  <header class="capcalera">
+    <h1 class="titol-pagina">Mapa</h1>
+  </header>
+
+  @if (!imageUrl()) {
+    <p class="buit">Aquesta campanya encara no té mapa.</p>
+    @if (context.isMaster()) {
+      <a routerLink="../config">Tria la imatge del mapa</a>
+    }
+  } @else {
+    <fieldset class="filtres">
+      <legend>Mostra</legend>
+      @for (type of encounterTypes; track type) {
+        <label class="filtre">
+          <input #casella type="checkbox" [checked]="types().has(type)" (change)="toggleType(type, casella.checked)" />
+          <span>{{ typeLabels[type] }}</span>
+        </label>
+      }
+      <label class="filtre">
+        <input #sense type="checkbox" [checked]="toggles().withoutEncounters" (change)="toggle('withoutEncounters', sense.checked)" />
+        <span>Sense encontres</span>
+      </label>
+      @if (context.isMaster()) {
+        <label class="filtre">
+          <input #revelats type="checkbox" [checked]="toggles().revealed" (change)="toggle('revealed', revelats.checked)" />
+          <span>Revelats</span>
+        </label>
+        <label class="filtre">
+          <input #secrets type="checkbox" [checked]="toggles().secret" (change)="toggle('secret', secrets.checked)" />
+          <span>Secrets</span>
+        </label>
+      }
+      <label class="filtre">
+        <input #cami type="checkbox" [checked]="showPath()" (change)="showPath.set(cami.checked)" />
+        <span>Camí recorregut</span>
+      </label>
+    </fieldset>
+
+    @if (canEdit()) {
+      <div class="eines">
+        <a appButton routerLink="../compendi/nova" [queryParams]="{ tipus: 'location', tornar: 'mapa' }">Nou lloc</a>
+        @if (unpinned().length > 0) {
+          <label class="camp-colocar">
+            <span>Llocs sense pin</span>
+            <select #lloc [value]="placingId()" (change)="placingId.set(lloc.value)">
+              <option value="">Tria’n un per col·locar-lo</option>
+              @for (location of unpinned(); track location.id) {
+                <option [value]="location.id">{{ location.name }}</option>
+              }
+            </select>
+          </label>
+        }
+      </div>
+      <p class="ajuda" role="status">
+        @if (placing(); as location) {
+          Clica el mapa on vols posar «{{ location.name }}».
+        } @else {
+          Clica el mapa per crear-hi un lloc, o arrossega un pin per moure’l.
+        }
+      </p>
+    }
+
+    @if (actionError(); as message) {
+      <p class="missatge error" role="alert">{{ message }}</p>
+    }
+
+    @if (loadError()) {
+      <p class="missatge error" role="alert">No s’han pogut carregar els llocs del mapa.</p>
+      <button appButton type="button" (click)="locations.reload(); encounters.reload()">Torna-ho a provar</button>
+    }
+    @if (imageError()) {
+      <p class="missatge error" role="alert">No s’ha pogut carregar la imatge del mapa.</p>
+    }
+
+    <p class="ajuda recompte">
+      {{ pins().length }} {{ pins().length === 1 ? 'lloc' : 'llocs' }} al mapa. Amb el teclat: Tab per anar d’un lloc a l’altre i Intro per obrir-lo.
+    </p>
+    <div
+      #mapa
+      class="mapa"
+      role="region"
+      aria-label="Mapa de la campanya"
+      [class.colocant]="!!placing()"
+      [style.aspect-ratio]="size() ? size()!.width + ' / ' + size()!.height : null"
+    ></div>
+  }
+</section>

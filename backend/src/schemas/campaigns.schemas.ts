@@ -20,6 +20,8 @@ export const updateCampaignSchema = z.strictObject({
   name: nameSchema.optional(),
   description: descriptionSchema,
   imageUrl: imageUrlSchema,
+  // F6 (HU-61): la imatge del mapa. null = sense mapa.
+  mapImageUrl: imageUrlSchema,
   inviteOpen: z.boolean().optional(),
   maxPlayers: z
     .int('Ha de ser un nombre enter')

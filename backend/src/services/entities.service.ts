@@ -4,12 +4,13 @@ import type { EntityRow, EntityScope } from '../repositories/entities.repository
 import type { CreateEntity, EntityFilters, UpdateEntity } from '../schemas/entities.schemas';
 import type { CampaignMember } from './campaign-member';
 import { makeCrudService, type CrudService, type Policy } from './crud.service';
-import { ForbiddenError, ConflictError } from './errors';
+import { BadRequestError, ForbiddenError, ConflictError } from './errors';
 
 // Lògica del compendi (F3): PNJ, localitzacions i faccions.
 
 export const HAS_APPEARANCES = "Surt al diari: arxiva-la en lloc d'eliminar-la";
 export const TYPE_HAS_APPEARANCES = "Surt al diari: no se'n pot canviar el tipus";
+export const ONLY_LOCATIONS_ON_MAP = 'Només les localitzacions poden anar al mapa';
 
 const isMaster = (me: CampaignMember) => me.role === 'master';
 
@@ -31,6 +32,15 @@ export const entityPolicy: Policy<EntityRow, EntityScope> = {
 const crud = makeCrudService(entitiesRepository, entityPolicy);
 
 /**
+ * F6 (D59): només una localització té pin. Es mira com quedarà l'entitat després del canvi:
+ * un PNJ no pot rebre coordenades, i una localització amb pin no pot canviar de tipus
+ * si no se li treu el pin alhora (mapX i mapY a null).
+ */
+function assertPinOnlyOnLocation(type: EntityRow['type'], hasPin: boolean) {
+  if (hasPin && type !== 'location') throw new BadRequestError(ONLY_LOCATIONS_ON_MAP);
+}
+
+/**
  * Si dues peticions arriben alhora (per exemple, el màster afegeix l'entitat a un encontre
  * mentre l'elimina en una altra pestanya), la comprovació pot passar i la FK de la BD (D6)
  * aturar l'escriptura: també és un 409, no un 500.
@@ -50,12 +60,23 @@ async function onAppearance<T>(message: string, work: () => Promise<T>) {
  */
 export const entitiesService: CrudService<EntityRow, CreateEntity, UpdateEntity, EntityFilters> = {
   ...crud,
+  
+  async create(me, input) {
+    if (!entityPolicy.canCreate(me)) throw new ForbiddenError();
+    const data = input();
+    assertPinOnlyOnLocation(data.type, data.mapX != null);
+    return entitiesRepository.create(me.campaignId, data);
+  },
 
   /** Canviar el tipus d'una entitat que surt al diari trencaria el lloc o els participants (D53). */
   async update(me, id, input) {
     const entity = await crud.get(me, id);
     if (!entityPolicy.canUpdate(me, entity)) throw new ForbiddenError();
     const data = input();
+    assertPinOnlyOnLocation(
+      data.type ?? entity.type,
+      data.mapX !== undefined ? data.mapX !== null : entity.mapX !== null,
+    );
     const changesType = data.type !== undefined && data.type !== entity.type;
     if (changesType && (await entitiesRepository.hasAppearances(me.campaignId, id))) {
       throw new ConflictError(TYPE_HAS_APPEARANCES);

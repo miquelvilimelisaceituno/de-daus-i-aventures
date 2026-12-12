@@ -26,6 +26,11 @@ export interface Entity {
   isSecret?: boolean;
   /** Data ISO; null si no està arxivada. */
   archivedAt: string | null;
+    /**
+   * Posició al mapa (F6): percentatge de l'amplada (x) i de l'alçada (y) de la imatge, de 0 a 100, comptant des de dalt a l'esquerra. null si no hi és. L'API sempre les envia; són opcionals aquí perquè les entitats de prova d'abans de F6 no les han de portar.
+   */
+  mapX?: number | null;
+  mapY?: number | null;
 }
 
 /** Filtres de la llista (GET .../entities?type=&q=&archived=). */
@@ -43,4 +48,7 @@ export interface EntityData {
   description: string | null;
   imageUrl: string | null;
   isSecret: boolean;
+  /** F6: x i y van juntes (totes dues o cap); null treu el lloc del mapa. Només les localitzacions. */
+  mapX?: number | null;
+  mapY?: number | null;
 }

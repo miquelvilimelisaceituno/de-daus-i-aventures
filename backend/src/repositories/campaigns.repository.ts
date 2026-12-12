@@ -15,9 +15,10 @@ export const CAMPAIGN_SELECT = {
   archivedAt: true,
 } as const satisfies Prisma.CampaignSelect;
 
-// Detall (/api/campaigns/:cid): també la configuració de les invitacions.
+// Detall (/api/campaigns/:cid): també la configuració de les invitacions i també la imatge del mapa (F6).
 export const CAMPAIGN_DETAIL_SELECT = {
   ...CAMPAIGN_SELECT,
+  mapImageUrl: true,
   inviteOpen: true,
   maxPlayers: true,
 } as const satisfies Prisma.CampaignSelect;
@@ -29,6 +30,7 @@ export interface CampaignData {
   name?: string;
   description?: string | null;
   imageUrl?: string | null;
+  mapImageUrl?: string | null;
   inviteOpen?: boolean;
   maxPlayers?: number;
 }

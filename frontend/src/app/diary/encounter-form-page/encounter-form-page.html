@@ -63,6 +63,35 @@
           </select>
         </label>
 
+          @if (mapImageUrl() && location(); as place) {
+          <div class="camp mapa-lloc">
+            @if (locationPin(); as pin) {
+              <p class="etiqueta-camp">{{ place.name }} al mapa</p>
+              <p class="ajuda">Per moure’l, fes-ho des del mapa.</p>
+            } @else {
+              <p class="etiqueta-camp">On és {{ place.name }}? (opcional)</p>
+              <p class="ajuda" role="status">
+                @if (newPin()) {
+                  Es posarà al mapa en desar l’encontre. Clica un altre punt per canviar-lo.
+                } @else {
+                  Encara no és al mapa: clica on és. També ho pots fer des del mapa o des de la fitxa del lloc.
+                }
+              </p>
+            }
+            @defer (on immediate) {
+              <app-pin-picker
+                [imageUrl]="mapImageUrl()!"
+                [pin]="locationPin() ?? newPin()"
+                [editable]="!locationPin()"
+                [name]="place.name"
+                (picked)="pick($event)"
+              />
+            } @placeholder {
+              <p class="ajuda">Carregant el mapa…</p>
+            }
+          </div>
+        }
+
         <fieldset class="camp participants">
           <legend class="etiqueta-camp">Participants</legend>
           @for (p of participantOptions(); track p.id) {
