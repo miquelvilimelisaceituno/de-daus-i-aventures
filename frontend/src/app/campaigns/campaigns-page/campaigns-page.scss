@@ -48,6 +48,25 @@
   }
 }
 
+// Amb imatge de la campanya (D64): la imatge a l'esquerra i el text al costat.
+.amb-imatge {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: var(--esp-4);
+  align-items: start;
+
+  @include des-de($bp-tauleta) {
+    grid-template-columns: 112px 1fr;
+  }
+}
+
+.imatge {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
 .enllac {
   color: inherit;
   text-decoration: none;

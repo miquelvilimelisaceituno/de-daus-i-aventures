@@ -62,7 +62,10 @@
     <ul class="llista">
       @for (campaign of campaigns.value(); track campaign.id) {
         <li>
-          <app-card class="targeta">
+          <app-card class="targeta" [class.amb-imatge]="campaign.imageUrl">
+            @if (campaign.imageUrl) {
+              <img class="imatge" [src]="campaign.imageUrl" alt="" loading="lazy" />
+            }
             <article>
               <h2 class="nom">
                 <a class="enllac" [routerLink]="['/c', campaign.id]">{{ campaign.name }}</a>
