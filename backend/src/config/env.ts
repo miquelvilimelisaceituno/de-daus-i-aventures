@@ -30,6 +30,9 @@ const envSchema = z
       .min(1)
       .transform((key) => key.replace(/\\n/g, '\n'))
       .optional(),
+    // Claude (F7, D62). Sense clau, POST .../ideas respon 503. Als tests no es fa servir mai.
+    ANTHROPIC_API_KEY: z.string().min(1).optional(),
+    ANTHROPIC_MODEL: z.string().min(1).default('claude-haiku-5-5'),
   })
   .superRefine((vars, ctx) => {
     if (vars.NODE_ENV === 'test') return;

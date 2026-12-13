@@ -23,10 +23,11 @@ describe('CampaignShell', () => {
               { path: 'diari/:sessionId', component: TestSection },
               { path: 'encontres', component: TestSection },
               { path: 'compendi', component: TestSection },
+              { path: 'idees', component: TestSection },
             ],
           },
         ]),
-        { provide: CampaignContext, useValue: { campaign: signal({ name: 'El final infinit' }), isMaster } },
+        { provide: CampaignContext, useValue: { campaign: signal({ id: 'c1', name: 'El final infinit' }), isMaster } },
       ],
     });
     const harness = await RouterTestingHarness.create(url);
@@ -85,5 +86,20 @@ describe('CampaignShell', () => {
     expect(diary().classList).not.toContain('actiu');
     expect(diary().getAttribute('aria-current')).toBeNull();
     expect(page.querySelector('a[href="/c/c1/compendi"]')?.classList).toContain('actiu');
+  });
+
+  it('shows the ideas bubble ✦ only to the master, and not on the ideas page (F7)', async () => {
+    isMaster.set(false);
+    const { page: player } = await render();
+    expect(player.querySelector('app-ideas-bubble')).toBeNull();
+
+    TestBed.resetTestingModule();
+    isMaster.set(true);
+    const { harness, page } = await render('/c/c1/compendi');
+    expect(page.querySelector('app-ideas-bubble a')?.getAttribute('href')).toBe('/c/c1/idees');
+
+    await harness.navigateByUrl('/c/c1/idees');
+    harness.detectChanges();
+    expect(page.querySelector('app-ideas-bubble')).toBeNull();
   });
 });
