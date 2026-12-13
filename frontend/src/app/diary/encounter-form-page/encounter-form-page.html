@@ -3,7 +3,7 @@
   <h1 class="titol-pagina">{{ editing() ? 'Edita l’encontre' : 'Nou encontre' }}</h1>
 
   @if (loading()) {
-    <p>Carregant…</p>
+    <app-loading />
   } @else if (loadError(); as message) {
     <p class="missatge error" role="alert">{{ message }}</p>
   } @else {
@@ -87,7 +87,7 @@
                 (picked)="pick($event)"
               />
             } @placeholder {
-              <p class="ajuda">Carregant el mapa…</p>
+              <app-loading text="Carregant el mapa…" />
             }
           </div>
         }

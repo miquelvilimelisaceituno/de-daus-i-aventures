@@ -9,7 +9,7 @@
   </header>
 
   @if (encounters.isLoading()) {
-    <p>Carregant…</p>
+    <app-loading />
   } @else if (encounters.error()) {
     <p class="missatge error" role="alert">No s’han pogut carregar els encontres.</p>
     <button appButton type="button" (click)="encounters.reload()">Torna-ho a provar</button>

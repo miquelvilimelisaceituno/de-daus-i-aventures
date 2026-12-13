@@ -1,17 +1,17 @@
 @use 'breakpoints' as *;
 
 :root {
-  // Colors (Guia d'estil, D23)
-  --c-fons: #f3ead7;
-  --c-superficie: #fbf6ea;
-  --c-text: #2b2118;
-  --c-text-sec: #6b5a47;
-  --c-primari: #8e2a1f;
-  --c-primari-hover: #6f1f16;
-  --c-or: #b08d3c; // només ornaments, mai text
+  // Colors (Guia d'estil, D23; paleta «pergamí i oxblood» de D64)
+  --c-fons: #ede2cf; // parchment
+  --c-superficie: #f6efe2;
+  --c-text: #2b1d14; // espresso
+  --c-text-sec: #6b4f3a;
+  --c-primari: #5c0815; // oxblood
+  --c-primari-hover: #3f0410;
+  --c-or: #c9a96a; // antique gold: només ornaments, mai text ni contorns (1,75:1 sobre el fons)
   --c-or-text: #7a5e1e;
-  --c-vora: #d8c8a8;
-  --c-vora-camp: #94805f;
+  --c-vora: #d9cab3;
+  --c-vora-camp: #7d6848; // vora dels camps: ≥ 3:1 sobre el fons i la superfície (WCAG 1.4.11)
   --c-error: #a3241a;
   --c-exit: #3e6b3a;
   --c-avis: #8a5a00;

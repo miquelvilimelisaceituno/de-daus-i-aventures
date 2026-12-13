@@ -103,7 +103,8 @@ app-map-page {
     fill: none;
   }
 
-  // Els pins: una gota en tinta; els secrets (només els veu el màster), en lacre.
+  // Els pins: una gota en tinta. Els secrets (només els veu el màster) són buits amb la vora
+  // primària: es distingeixen per la forma, no només pel color (D64; tinta i oxblood fan 1,2:1).
   .pin span {
     display: block;
     width: 24px;
@@ -116,12 +117,8 @@ app-map-page {
   }
 
   .pin-secret span {
-    background: var(--c-primari);
-  }
-
-  .pin:focus-visible {
-    outline: 3px solid var(--c-or);
-    outline-offset: 2px;
+    border: 3px solid var(--c-primari);
+    background: var(--c-superficie);
   }
 
   .popup {

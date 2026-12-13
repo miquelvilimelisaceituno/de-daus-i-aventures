@@ -58,7 +58,7 @@ describe('stats-data', () => {
       kind: 'doughnut',
       labels: ['Programada', 'Jugada', 'Cancel·lada'],
       values: [1, 9, 0],
-      colors: ['--c-primari', '--c-text', '--c-vora-camp'],
+      colors: ['--c-primari', '--c-exit', '--c-vora-camp'],
       summary: 'Sessions per estat. Programada: 1, Jugada: 9 i Cancel·lada: 0.',
     });
   });
@@ -95,6 +95,7 @@ describe('stats-data', () => {
     expect(chart.kind).toBe('horizontalBar');
     expect(chart.labels).toEqual(['Yrrossa', 'El pont de Ponent']);
     expect(chart.values).toEqual([7, 4]);
+    expect(chart.colors).toEqual(['--c-or-text', '--c-or-text']); // --c-or no arriba a 3:1 (D64)
     expect(chart.summary).toBe('Llocs més visitats. Yrrossa: 7 i El pont de Ponent: 4.');
   });
 
@@ -130,7 +131,7 @@ describe('stats-data', () => {
       expect(result.data.labels).toEqual(['Programada', 'Jugada', 'Cancel·lada']);
       expect(result.data.datasets[0].backgroundColor).toEqual([
         'color(--c-primari)',
-        'color(--c-text)',
+        'color(--c-exit)',
         'color(--c-vora-camp)',
       ]);
       expect(result.options?.plugins?.legend).toMatchObject({ position: 'bottom' });

@@ -36,15 +36,15 @@
   </div>
 
   @if (entities.isLoading()) {
-    <p>Carregant…</p>
+    <app-loading />
   } @else if (entities.error()) {
     <p class="missatge error" role="alert">No s’ha pogut carregar el compendi.</p>
     <button appButton type="button" (click)="entities.reload()">Torna-ho a provar</button>
   } @else {
-    <ul class="llista" aria-live="polite">
+    <ul class="llista esglaonada" aria-live="polite">
       @for (entity of entities.value(); track entity.id) {
         <li>
-          <app-card class="targeta">
+          <app-card class="targeta targeta-clicable">
             <article>
               <h2 class="nom">
                 <a class="enllac" [routerLink]="entity.id">{{ entity.name }}</a>

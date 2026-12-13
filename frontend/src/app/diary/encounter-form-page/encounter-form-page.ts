@@ -11,6 +11,7 @@ import { MapPin, PinPicker } from '../../map/pin-picker/pin-picker';
 import { fieldError } from '../../shared/forms/field-error';
 import { apiErrorMessage } from '../../shared/http/api-error';
 import { Button } from '../../shared/ui/button/button';
+import { Loading } from '../../shared/ui/loading/loading';
 import { Card } from '../../shared/ui/card/card';
 import { Field } from '../../shared/ui/field/field';
 import { SessionService } from '../session.service';
@@ -39,7 +40,7 @@ const optionLabel = (entity: { name: string; isSecret?: boolean; archivedAt: str
  */
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, Button, Card, Field, PinPicker],
+  imports: [ReactiveFormsModule, RouterLink, Button, Card, Field, PinPicker, Loading],
   selector: 'app-encounter-form-page',
   styleUrl: './encounter-form-page.scss',
   templateUrl: './encounter-form-page.html',

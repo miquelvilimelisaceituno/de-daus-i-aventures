@@ -34,10 +34,6 @@
 // Tota la targeta és clicable: l'enllaç del títol l'estén amb ::after.
 .targeta {
   position: relative;
-
-  &:hover {
-    border-color: var(--c-or);
-  }
 }
 
 // Una cancel·lada continua a la crònica, però en segon pla.

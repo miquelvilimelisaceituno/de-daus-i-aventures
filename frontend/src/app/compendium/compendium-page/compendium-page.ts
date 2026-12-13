@@ -2,6 +2,7 @@ import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CampaignContext } from '../../campaigns/campaign-context.service';
 import { Button } from '../../shared/ui/button/button';
+import { Loading } from '../../shared/ui/loading/loading';
 import { Card } from '../../shared/ui/card/card';
 import { ENTITY_TYPE_LABELS, ENTITY_TYPE_PLURALS, ENTITY_TYPES, EntityType } from '../entity.model';
 import { EntityService } from '../entity.service';
@@ -16,7 +17,7 @@ export const SEARCH_DELAY_MS = 300;
  */
 
 @Component({
-  imports: [RouterLink, Button, Card],
+  imports: [RouterLink, Button, Card, Loading],
   selector: 'app-compendium-page',
   styleUrl: './compendium-page.scss',
   templateUrl: './compendium-page.html',

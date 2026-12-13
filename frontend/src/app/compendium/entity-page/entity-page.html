@@ -2,7 +2,7 @@
   <a class="tornar" routerLink="..">← Compendi</a>
 
   @if (entity.isLoading()) {
-    <p>Carregant…</p>
+    <app-loading />
   } @else if (notFound()) {
     <h1 class="titol-pagina">No trobada</h1>
     <p>Aquesta entitat no existeix o encara no l’has descoberta.</p>
@@ -56,7 +56,7 @@
     <section class="aparicions" aria-labelledby="titol-aparicions">
       <h2 id="titol-aparicions" class="titol-seccio">Aparicions al diari</h2>
       @if (appearances.isLoading()) {
-        <p>Carregant…</p>
+        <app-loading />
       } @else if (appearances.error()) {
         <p class="missatge error" role="alert">No s’han pogut carregar les aparicions.</p>
       } @else {

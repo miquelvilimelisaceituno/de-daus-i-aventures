@@ -13,7 +13,7 @@ app-calendar-page {
   --fc-classic-muted-foreground: var(--c-text-sec);
   --fc-classic-border: var(--c-vora);
   --fc-classic-strong-border: var(--c-vora-camp);
-  --fc-classic-today: color-mix(in srgb, var(--c-or) 18%, transparent);
+  --fc-classic-today: color-mix(in srgb, var(--c-or) 35%, transparent); // amb l'or de D64, el 18 % no es veia
   --fc-classic-highlight: color-mix(in srgb, var(--c-primari) 10%, transparent);
   --fc-classic-primary: var(--c-primari);
   --fc-classic-button: var(--c-primari);
@@ -26,21 +26,23 @@ app-calendar-page {
     font: var(--t-petit);
   }
 
-  // Les sessions: programada en lacre, jugada en tinta i cancel·lada grisa i ratllada (HU-53).
+  // Les sessions: programada en oxblood, jugada en verd i cancel·lada grisa i ratllada (HU-53).
+  // FullCalendar 7 posa a cada esdeveniment style="--fc-event-color: var(--fc-classic-event)":
+  // el color s'ha de donar a --fc-classic-event (amb --fc-event-color sortien tots blaus, D64).
   .sessio {
     cursor: pointer;
   }
 
   .sessio-scheduled {
-    --fc-event-color: var(--c-primari);
+    --fc-classic-event: var(--c-primari);
   }
 
   .sessio-played {
-    --fc-event-color: var(--c-text);
+    --fc-classic-event: var(--c-exit);
   }
 
   .sessio-cancelled {
-    --fc-event-color: var(--c-text-sec);
+    --fc-classic-event: var(--c-text-sec);
     text-decoration: line-through;
     opacity: 0.75;
   }

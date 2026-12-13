@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { CampaignContext } from '../../campaigns/campaign-context.service';
 import { apiErrorMessage } from '../../shared/http/api-error';
 import { Button } from '../../shared/ui/button/button';
+import { Loading } from '../../shared/ui/loading/loading';
 import { EncounterCard } from '../encounter-card/encounter-card';
 import { Encounter } from '../encounter.model';
 import { EncounterService } from '../encounter.service';
@@ -14,7 +15,7 @@ import { EncounterService } from '../encounter.service';
  */
 
 @Component({
-  imports: [RouterLink, Button, EncounterCard],
+  imports: [RouterLink, Button, EncounterCard, Loading],
   selector: 'app-session-encounters',
   styleUrl: './session-encounters.scss',
   templateUrl: './session-encounters.html',

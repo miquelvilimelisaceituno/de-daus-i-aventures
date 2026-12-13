@@ -54,6 +54,15 @@ describe('RegisterPage', () => {
     httpMock.verify();
   });
 
+  it('shows the full app logo above the title', async () => {
+    const { page } = await render();
+
+    const logo = page.querySelector<HTMLImageElement>('img.logo')!;
+    expect(logo.getAttribute('src')).toBe('marca/logo-dda.png');
+    expect(logo.getAttribute('alt')).toBe('De Daus i Aventures');
+    expect(logo.nextElementSibling?.tagName).toBe('H1');
+  });
+
   it('successful sign-up: creates the account, sends the name to the API and goes to /campanyes', async () => {
     const { fixture, page, name, email, password } = await render();
     type(name, '  Miquel  ');

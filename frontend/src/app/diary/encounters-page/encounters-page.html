@@ -61,7 +61,7 @@
   </div>
 
   @if (encounters.isLoading()) {
-    <p>Carregant…</p>
+    <app-loading />
   } @else if (encounters.error()) {
     <p class="missatge error" role="alert">No s’han pogut carregar els encontres.</p>
     <button appButton type="button" (click)="encounters.reload()">Torna-ho a provar</button>
@@ -69,7 +69,7 @@
     <h2 class="recompte" aria-live="polite">
       {{ encounters.value().length === 1 ? '1 encontre' : encounters.value().length + ' encontres' }}
     </h2>
-    <ol class="llista">
+    <ol class="llista esglaonada">
       @for (encounter of encounters.value(); track encounter.id) {
         <li><app-encounter-card [encounter]="encounter" [showSession]="true" /></li>
       } @empty {

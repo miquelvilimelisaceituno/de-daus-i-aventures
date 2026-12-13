@@ -21,10 +21,13 @@ export interface ChartData {
 
 const SESSION_STATUSES: SessionStatus[] = ['scheduled', 'played', 'cancelled'];
 
-/** Colors com al calendari (HU-53): programada en lacre, jugada en tinta i cancel·lada grisa. */
+/**
+ * Colors com al calendari (HU-53): programada en oxblood, jugada en verd i cancel·lada grisa.
+ * Jugada no va en tinta: amb la paleta de D64, tinta i oxblood quasi no es distingeixen (1,2:1).
+ */
 export const SESSION_STATUS_COLORS: Record<SessionStatus, string> = {
   scheduled: '--c-primari',
-  played: '--c-text',
+  played: '--c-exit',
   cancelled: '--c-vora-camp',
 };
 
@@ -97,7 +100,7 @@ export function topLocationsChart(stats: Stats): ChartData {
     kind: 'horizontalBar',
     labels,
     values,
-    colors: labels.map(() => '--c-or'),
+    colors: labels.map(() => '--c-or-text'), // --c-or fa 1,75:1 sobre el fons (D64)
     summary: summarize('Llocs més visitats', labels, values),
   };
 }
