@@ -6,7 +6,10 @@
 
 body {
   margin: 0;
-  background: var(--c-fons);
+  // Textura de paper molt subtil (D64): public/marca/paper.svg, soroll al 5 % d'opacitat.
+  // No canvia el contrast del text (es calcula sobre --c-fons).
+  background-color: var(--c-fons);
+  background-image: url('/marca/paper.svg');
   color: var(--c-text);
   font: var(--t-cos);
   -webkit-font-smoothing: antialiased;
@@ -36,31 +39,29 @@ a {
   outline-offset: 2px;
 }
 
-// Ornament 1: línia d'or de 64 px amb un rombe al centre, sota el títol de pàgina
+// Filigrana daurada (D64): public/marca/filigrana.svg fet servir com a màscara, perquè el color
+// sigui el token --c-or. La fan servir el títol de pàgina (ornament 1) i el separador (ornament 2).
+$filigrana: url('/marca/filigrana.svg');
+
+@mixin filigrana($amplada) {
+  width: $amplada;
+  height: calc($amplada * 16 / 120);
+  background: var(--c-or);
+  -webkit-mask: $filigrana center / contain no-repeat;
+  mask: $filigrana center / contain no-repeat;
+}
+
+// Ornament 1: filigrana de 120 px sota el títol de pàgina
 .titol-pagina {
   position: relative;
-  padding-bottom: var(--esp-4);
+  padding-bottom: var(--esp-6);
 
-  &::before,
   &::after {
     content: '';
     position: absolute;
-    left: 0;
-  }
-  &::before {
-    bottom: 3px;
-    width: 64px;
-    height: 1px;
-    background: var(--c-or);
-  }
-  &::after {
     bottom: 0;
-    left: 29px;
-    width: 7px;
-    height: 7px;
-    background: var(--c-fons);
-    border: 1px solid var(--c-or);
-    transform: rotate(45deg);
+    left: 0;
+    @include filigrana(120px);
   }
 }
 
@@ -131,11 +132,28 @@ a {
   }
 }
 
-// Ornament 2: separador de secció
+// Ornament 2: separador de secció, una línia fina amb la filigrana al centre (D64)
 hr {
-  border: 0;
-  border-top: 1px solid var(--c-or);
+  position: relative;
+  height: 16px;
   margin: var(--esp-6) 0;
+  border: 0;
+  // La línia s’atura 62 px abans del centre a cada costat, on va la filigrana.
+  background: linear-gradient(
+      to right,
+      var(--c-or) calc(50% - 62px),
+      transparent calc(50% - 62px) calc(50% + 62px),
+      var(--c-or) calc(50% + 62px)
+    )
+    center / 100% 1px no-repeat;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    @include filigrana(120px);
+  }
 }
 
 // Text només per a lectors de pantalla (botons amb només una icona)
