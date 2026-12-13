@@ -47,4 +47,8 @@
   <div class="contingut">
     <router-outlet />
   </div>
+  <!-- Idees de la IA (F7): només el màster, i no a la mateixa pàgina d'idees. -->
+  @if (context.isMaster() && !ideasActive()) {
+    <app-ideas-bubble />
+  }
 </div>

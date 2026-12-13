@@ -1,0 +1,158 @@
+@use 'breakpoints' as *;
+
+.pagina {
+  max-width: var(--amplada-max);
+  margin: 0 auto;
+  padding: var(--esp-8) var(--marge-lateral);
+}
+
+.titol-pagina {
+  margin: 0 0 var(--esp-2);
+}
+
+.propera {
+  margin: 0 0 var(--esp-6);
+  color: var(--c-text-sec);
+  font: var(--t-petit);
+
+  a {
+    color: var(--c-or-text);
+  }
+}
+
+.demanda {
+  display: grid;
+  gap: var(--esp-2);
+  max-width: 720px;
+  margin-bottom: var(--esp-4);
+
+  textarea {
+    min-height: calc(var(--tactil-min) * 1.5);
+    padding: var(--esp-2) var(--esp-3);
+    border: 1px solid var(--c-vora-camp);
+    border-radius: var(--radi-m);
+    background: var(--c-superficie);
+    color: var(--c-text);
+    font: var(--t-cos);
+    resize: vertical;
+  }
+
+  button {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-2);
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+.etiqueta-camp {
+  font: var(--t-interficie);
+}
+
+.opcional {
+  color: var(--c-text-sec);
+  font-weight: 400;
+}
+
+.ajuda {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  margin: 0;
+  color: var(--c-text-sec);
+  font: var(--t-petit);
+}
+
+.comptador {
+  flex-shrink: 0;
+}
+
+.estat {
+  min-height: var(--esp-6);
+  margin-bottom: var(--esp-4);
+}
+
+// L'espurna del botó batega mentre Claude pensa (si l'usuari no ha demanat menys moviment).
+.treballant svg {
+  animation: bategar 1.2s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes bategar {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+
+.nota {
+  margin: 0;
+  color: var(--c-text-sec);
+  font: var(--t-petit);
+}
+
+.missatge {
+  margin: 0;
+  font: var(--t-petit);
+}
+
+.error {
+  color: var(--c-error);
+}
+
+// Les tres idees: una per línia al mòbil; tres per línia a l'escriptori.
+.idees {
+  display: grid;
+  gap: var(--esp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include des-de($bp-escriptori) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+// Targeta amb una franja del color del tipus d'encontre (com a les estadístiques).
+.idea {
+  padding: var(--esp-4);
+  border: 1px solid var(--c-vora);
+  border-left: 4px solid var(--color-tipus);
+  border-radius: var(--radi-m);
+  background: var(--c-superficie);
+}
+
+.tipus {
+  margin: 0;
+  color: var(--color-tipus);
+  font: var(--t-mini);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.titol-idea {
+  margin: var(--esp-1) 0 var(--esp-2);
+  font: var(--t-h3);
+}
+
+.llavor {
+  margin: 0 0 var(--esp-3);
+}
+
+.entitats {
+  margin: 0;
+  color: var(--c-text-sec);
+  font: var(--t-petit);
+
+  a {
+    color: var(--c-primari);
+  }
+}

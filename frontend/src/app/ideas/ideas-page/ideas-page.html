@@ -1,0 +1,72 @@
+<main class="pagina">
+  <h1 class="titol-pagina">Idees per a la propera sessió</h1>
+
+  <p class="propera">
+    @if (nextSession(); as s) {
+      <a [routerLink]="[...campaignPath(), 'diari', s.id]">Sessió {{ s.number }} · {{ s.title }}</a>
+      · <time [attr.datetime]="s.startsAt">{{ formatDateTime(s.startsAt) }}</time>
+    } @else if (!sessions.isLoading()) {
+      Encara no hi ha cap sessió programada.
+    }
+  </p>
+
+  <form class="demanda" (submit)="$event.preventDefault(); ask()">
+    <label class="etiqueta-camp" for="focus">Què vols preparar? <span class="opcional">(opcional)</span></label>
+    <textarea
+      id="focus"
+      rows="2"
+      [maxLength]="focusMax"
+      [value]="focus()"
+      [disabled]="working()"
+      placeholder="Per exemple: un combat al desert, tancar el fil dels goblins…"
+      aria-describedby="focus-ajuda"
+      (input)="setFocus($any($event.target).value)"
+    ></textarea>
+    <p id="focus-ajuda" class="ajuda">
+      Claude llegeix la història jugada i el compendi (també els secrets) i et proposa 3 punts de
+      partida.
+      <span class="comptador">{{ focus().length }}/{{ focusMax }}</span>
+    </p>
+    <button appButton type="submit" [disabled]="working()" [class.treballant]="working()">
+      <svg lucideSparkles aria-hidden="true"></svg>
+      {{ working() ? 'Claude està pensant…' : 'Dona’m idees' }}
+    </button>
+  </form>
+
+  <div class="estat" aria-live="polite">
+    @if (working()) {
+      <!-- El botó ja ho diu: aquí només és per als lectors de pantalla. -->
+      <p class="pensant sr-only">Claude està pensant…</p>
+      @if (slow()) {
+        <p class="nota">Pot trigar fins a un minut si el servidor s’estava despertant.</p>
+      }
+    }
+    @if (error(); as message) {
+      <p class="missatge error" role="alert">{{ message }}</p>
+    }
+  </div>
+
+  @if (ideas().length) {
+    <ul class="idees" aria-label="Idees">
+      @for (idea of ideas(); track $index) {
+        <li class="idea" [style.--color-tipus]="typeColors[idea.type]">
+          <p class="tipus">{{ typeLabels[idea.type] }}</p>
+          <h2 class="titol-idea">{{ idea.title }}</h2>
+          <p class="llavor">{{ idea.seed }}</p>
+          @if (idea.entities.length) {
+            <p class="entitats">
+              @for (entity of idea.entities; track entity.name) {
+                @if (entity.id) {
+                  <a [routerLink]="[...campaignPath(), 'compendi', entity.id]">{{ entity.name }}</a>
+                } @else {
+                  <span>{{ entity.name }}</span>
+                }
+                {{ $last ? '' : ' · ' }}
+              }
+            </p>
+          }
+        </li>
+      }
+    </ul>
+  }
+</main>

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import * as campaignsController from '../controllers/campaigns.controller';
+import * as ideasController from '../controllers/ideas.controller';
 import * as membersController from '../controllers/members.controller';
 import * as statsController from '../controllers/stats.controller';
 import {
@@ -39,6 +40,8 @@ campaignRouter.get('/members', membersController.list);
 campaignRouter.delete('/members/:userId', membersController.remove);
 // Estadístiques (F8): només lectura, també en una campanya arxivada.
 campaignRouter.get('/stats', statsController.get);
+// Idees de la IA per a la propera sessió (F7): només el màster d'una campanya activa.
+campaignRouter.post('/ideas', ...masterOnly, ideasController.generate);
 // Recursos de la campanya.
 campaignRouter.use('/entities', entitiesRouter);
 campaignRouter.use('/sessions', sessionsRouter);
