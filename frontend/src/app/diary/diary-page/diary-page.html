@@ -15,7 +15,7 @@
     <p class="missatge error" role="alert">No s’ha pogut carregar el diari.</p>
     <button appButton type="button" (click)="sessions.reload()">Torna-ho a provar</button>
   } @else {
-    <ol class="llista esgaonada">
+    <ol class="llista esglaonada">
       @for (session of sessions.value(); track session.id) {
         <li>
           <app-card class="targeta targeta-clicable" [class.cancellada]="session.status === 'cancelled'">

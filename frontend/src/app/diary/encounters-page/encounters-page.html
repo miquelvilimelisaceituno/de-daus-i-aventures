@@ -69,7 +69,7 @@
     <h2 class="recompte" aria-live="polite">
       {{ encounters.value().length === 1 ? '1 encontre' : encounters.value().length + ' encontres' }}
     </h2>
-    <ol class="llista esgaonada">
+    <ol class="llista esglaonada">
       @for (encounter of encounters.value(); track encounter.id) {
         <li><app-encounter-card [encounter]="encounter" [showSession]="true" /></li>
       } @empty {

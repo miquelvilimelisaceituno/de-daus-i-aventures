@@ -59,7 +59,7 @@
     <p class="missatge error" role="alert">No s’han pogut carregar les campanyes.</p>
     <button appButton type="button" (click)="campaigns.reload()">Torna-ho a provar</button>
   } @else {
-    <ul class="llista esgaonada">
+    <ul class="llista esglaonada">
       @for (campaign of campaigns.value(); track campaign.id) {
         <li>
           <app-card class="targeta targeta-clicable" [class.amb-imatge]="campaign.imageUrl">
