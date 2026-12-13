@@ -47,7 +47,7 @@
   </div>
 
   @if (ideas().length) {
-    <ul class="idees" aria-label="Idees">
+    <ul class="idees esgaonada" aria-label="Idees">
       @for (idea of ideas(); track $index) {
         <li class="idea" [style.--color-tipus]="typeColors[idea.type]">
           <p class="tipus">{{ typeLabels[idea.type] }}</p>

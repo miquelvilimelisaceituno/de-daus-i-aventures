@@ -101,6 +101,36 @@ a {
   }
 }
 
+// Llistes de targetes (D64): cada element apareix amb un fos i pujant 8 px, 40 ms després de
+// l'anterior; a partir del 9è, tots alhora. «backwards» només aplica l'estat inicial durant
+// l'espera: en acabar, no queda cap transform que tapi el de .targeta-clicable.
+.esglaonada > * {
+  animation: apareix 0.25s ease backwards;
+}
+
+@for $i from 2 through 8 {
+  .esglaonada > :nth-child(#{$i}) {
+    animation-delay: ($i - 1) * 40ms;
+  }
+}
+
+.esglaonada > :nth-child(n + 9) {
+  animation-delay: 320ms;
+}
+
+@keyframes apareix {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esglaonada > * {
+    animation: none;
+  }
+}
+
 // Ornament 2: separador de secció
 hr {
   border: 0;
