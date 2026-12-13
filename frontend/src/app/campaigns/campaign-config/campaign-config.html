@@ -85,6 +85,53 @@
     </app-card>
 
     <app-card class="seccio">
+      <form [formGroup]="imageForm" (ngSubmit)="saveImage()" novalidate aria-labelledby="titol-imatge">
+        <h2 id="titol-imatge" class="titol-seccio">Imatge de la campanya</h2>
+        <p class="ajuda">
+          L’adreça completa d’una imatge. Surt a l’inici de la campanya i a «Les meves campanyes».
+        </p>
+
+        @if (campaign.imageUrl) {
+          <img class="previsualitzacio" [src]="campaign.imageUrl" alt="" />
+        }
+
+        <label class="camp camp-ample">
+          <span class="etiqueta-camp">Imatge</span>
+          <input
+            class="entrada"
+            type="url"
+            placeholder="https://…"
+            formControlName="imageUrl"
+            [attr.aria-invalid]="imageUrlError() ? true : null"
+          />
+        </label>
+        @if (imageUrlError(); as message) {
+          <p class="missatge error">{{ message }}</p>
+        }
+
+        @if (imageError(); as message) {
+          <p class="missatge error" role="alert">{{ message }}</p>
+        }
+        @if (imageSaved()) {
+          <p class="missatge exit" role="status">Imatge desada</p>
+        }
+
+        @if (!context.isArchived()) {
+          <div class="accions">
+            <button appButton type="submit" [disabled]="savingImage()">
+              {{ savingImage() ? 'Desant…' : 'Desa la imatge' }}
+            </button>
+            @if (campaign.imageUrl) {
+              <button appButton variant="secundari" type="button" [disabled]="savingImage()" (click)="removeImage()">
+                Treu la imatge
+              </button>
+            }
+          </div>
+        }
+      </form>
+    </app-card>
+
+    <app-card class="seccio">
       <form [formGroup]="mapForm" (ngSubmit)="saveMap()" novalidate aria-labelledby="titol-mapa">
         <h2 id="titol-mapa" class="titol-seccio">Mapa</h2>
         <p class="ajuda">
@@ -92,7 +139,7 @@
           si la canvies per una versió més gran del mateix mapa, els pins es mantenen al seu lloc.
         </p>
 
-        <label class="camp">
+        <label class="camp camp-ample">
           <span class="etiqueta-camp">Imatge del mapa</span>
           <input
             class="entrada"
