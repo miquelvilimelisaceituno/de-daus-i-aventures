@@ -11,8 +11,51 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+  <!-- Pantalla de benvinguda (D64): estils en línia perquè es vegi abans que arribi cap CSS ni JS. -->
+  <style>
+    .benvinguda {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: grid;
+      place-items: center;
+      background: #ede2cf;
+      transition: opacity 0.25s ease;
+    }
+    .benvinguda img {
+      width: 180px;
+      height: 180px;
+      animation: benvinguda-entra 0.4s ease both;
+    }
+    .benvinguda.tancada {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .benvinguda .text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    @keyframes benvinguda-entra {
+      from { opacity: 0; transform: scale(0.96); }
+    }
+    @media (min-width: 768px) {
+      .benvinguda img { width: 240px; height: 240px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .benvinguda, .benvinguda img { transition: none; animation: none; }
+    }
+  </style>
 </head>
 <body>
+  <!-- L'App la treu quan acaba la primera navegació (app.ts). -->
+  <div id="benvinguda" class="benvinguda" role="status">
+    <img src="marca/logo-dda.png" alt="" width="240" height="240">
+    <span class="text">Carregant De Daus i Aventures…</span>
+  </div>
   <app-root></app-root>
 </body>
 </html>
