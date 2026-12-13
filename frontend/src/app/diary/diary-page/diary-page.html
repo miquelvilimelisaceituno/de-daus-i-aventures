@@ -18,7 +18,7 @@
     <ol class="llista">
       @for (session of sessions.value(); track session.id) {
         <li>
-          <app-card class="targeta" [class.cancellada]="session.status === 'cancelled'">
+          <app-card class="targeta targeta-clicable" [class.cancellada]="session.status === 'cancelled'">
             <article>
               <p class="numero">Sessió {{ session.number }}</p>
               <h2 class="titol">

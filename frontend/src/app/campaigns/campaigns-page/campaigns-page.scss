@@ -42,10 +42,6 @@
 // Tota la targeta és clicable: l'enllaç del títol l'estén amb ::after.
 .targeta {
   position: relative;
-
-  &:hover {
-    border-color: var(--c-or);
-  }
 }
 
 // Amb imatge de la campanya (D64): la imatge a l'esquerra i el text al costat.

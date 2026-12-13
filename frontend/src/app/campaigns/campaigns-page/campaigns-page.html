@@ -62,7 +62,7 @@
     <ul class="llista">
       @for (campaign of campaigns.value(); track campaign.id) {
         <li>
-          <app-card class="targeta" [class.amb-imatge]="campaign.imageUrl">
+          <app-card class="targeta targeta-clicable" [class.amb-imatge]="campaign.imageUrl">
             @if (campaign.imageUrl) {
               <img class="imatge" [src]="campaign.imageUrl" alt="" loading="lazy" />
             }

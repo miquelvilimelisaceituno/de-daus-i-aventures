@@ -44,7 +44,7 @@
     <ul class="llista" aria-live="polite">
       @for (entity of entities.value(); track entity.id) {
         <li>
-          <app-card class="targeta">
+          <app-card class="targeta targeta-clicable">
             <article>
               <h2 class="nom">
                 <a class="enllac" [routerLink]="entity.id">{{ entity.name }}</a>
