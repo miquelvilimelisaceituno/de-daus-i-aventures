@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import * as campaignsController from '../controllers/campaigns.controller';
 import * as membersController from '../controllers/members.controller';
+import * as statsController from '../controllers/stats.controller';
 import {
   loadMembership,
   requireActiveCampaign,
@@ -36,6 +37,8 @@ campaignRouter.patch('/', ...masterOnly, campaignsController.update);
 campaignRouter.post('/invite-code', ...masterOnly, campaignsController.regenerateInviteCode);
 campaignRouter.get('/members', membersController.list);
 campaignRouter.delete('/members/:userId', membersController.remove);
+// Estadístiques (F8): només lectura, també en una campanya arxivada.
+campaignRouter.get('/stats', statsController.get);
 // Recursos de la campanya.
 campaignRouter.use('/entities', entitiesRouter);
 campaignRouter.use('/sessions', sessionsRouter);

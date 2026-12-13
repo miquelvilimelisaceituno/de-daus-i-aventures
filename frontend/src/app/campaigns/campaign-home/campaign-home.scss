@@ -1,3 +1,34 @@
+@use 'breakpoints' as *;
+
+// Com les altres pàgines: amplada màxima i marges (abans l'inici quedava enganxat a les vores).
+.pagina {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--esp-8) var(--marge-lateral);
+
+  @include des-de($bp-tauleta) {
+    padding-top: var(--esp-12);
+  }
+}
+
+.etiquetes {
+  display: flex;
+  gap: var(--esp-2);
+}
+
+.etiqueta {
+  padding: 0 var(--esp-2);
+  border: 1px solid var(--c-vora);
+  border-radius: var(--radi-s);
+  color: var(--c-text-sec);
+  font: var(--t-mini);
+}
+
+.arxivada {
+  color: var(--c-avis);
+  border-color: var(--c-avis);
+}
+
 .titol-seccio {
   font: var(--t-h3);
 }
@@ -33,6 +64,13 @@
       font: var(--t-petit);
     }
   }
+}
+
+.enllacos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2) var(--esp-6);
+  margin: 0;
 }
 
 .cronica {

@@ -1,0 +1,67 @@
+<main class="pagina">
+  <h1 class="titol-pagina">Estadístiques</h1>
+
+  @if (sessions.error()) {
+    <p class="missatge error" role="alert">No s’han pogut carregar les sessions.</p>
+    <button appButton variant="secundari" type="button" (click)="sessions.reload()">Torna-ho a provar</button>
+  } @else if (sessions.isLoading() && !sessions.value().length) {
+    <p>Carregant…</p>
+  } @else if (!sessions.value().length) {
+    <p class="buit">Encara no hi ha cap sessió: les gràfiques sortiran quan n’hi hagi.</p>
+  } @else {
+    <div class="filtres" role="group" aria-label="Interval de sessions">
+      <label class="camp">
+        <span class="etiqueta-camp">De la sessió</span>
+        <select [value]="fromSession() ?? ''" (change)="setFrom($any($event.target).value)">
+          <option value="">La primera</option>
+          @for (s of sessions.value(); track s.id) {
+            <option [value]="s.number">Sessió {{ s.number }} · {{ s.title }}</option>
+          }
+        </select>
+      </label>
+      <label class="camp">
+        <span class="etiqueta-camp">A la sessió</span>
+        <select [value]="toSession() ?? ''" (change)="setTo($any($event.target).value)">
+          <option value="">L’última</option>
+          @for (s of endOptions(); track s.id) {
+            <option [value]="s.number">Sessió {{ s.number }} · {{ s.title }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    @if (stats.error()) {
+      <p class="missatge error" role="alert">No s’han pogut carregar les estadístiques.</p>
+      <button appButton variant="secundari" type="button" (click)="stats.reload()">Torna-ho a provar</button>
+    } @else if (charts(); as c) {
+      <p class="nota">Només compten els encontres jugats.</p>
+      <div class="grafiques">
+        <section class="grafica" aria-labelledby="titol-sessions">
+          <h2 id="titol-sessions" class="titol-grafica">Sessions per estat</h2>
+          <div class="llenc"><canvas #sessions role="img" [attr.aria-label]="c.sessions.summary"></canvas></div>
+        </section>
+
+        <section class="grafica" aria-labelledby="titol-tipus">
+          <h2 id="titol-tipus" class="titol-grafica">Encontres per tipus</h2>
+          <div class="llenc"><canvas #types role="img" [attr.aria-label]="c.types.summary"></canvas></div>
+        </section>
+
+        <section class="grafica" aria-labelledby="titol-per-sessio">
+          <h2 id="titol-per-sessio" class="titol-grafica">Encontres per sessió</h2>
+          <div class="llenc"><canvas #perSession role="img" [attr.aria-label]="c.perSession.summary"></canvas></div>
+        </section>
+
+        <section class="grafica" aria-labelledby="titol-llocs">
+          <h2 id="titol-llocs" class="titol-grafica">Llocs més visitats</h2>
+          @if (c.locations.values.length) {
+            <div class="llenc"><canvas #locations role="img" [attr.aria-label]="c.locations.summary"></canvas></div>
+          } @else {
+            <p class="buit">Cap encontre jugat en un lloc en aquestes sessions.</p>
+          }
+        </section>
+      </div>
+    } @else {
+      <p>Carregant…</p>
+    }
+  }
+</main>

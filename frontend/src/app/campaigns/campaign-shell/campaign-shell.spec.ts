@@ -39,8 +39,17 @@ describe('CampaignShell', () => {
     isMaster.set(false);
     const { page } = await render();
 
-    expect(labels(page)).toEqual(['Diari', 'Compendi', 'Calendari', 'Mapa']);
+    expect(labels(page)).toEqual(['Diari', 'Compendi', 'Calendari', 'Mapa', 'Estadístiques']);
     expect(page.querySelector('a[href="/c/c1/compendi"]')).not.toBeNull();
+  });
+
+  it('puts «Estadístiques» only in the side menu: on mobile the bar has no room (F8)', async () => {
+    isMaster.set(false);
+    const { page } = await render();
+
+    const stats = page.querySelector('a[href="/c/c1/estadistiques"]');
+    expect(stats?.closest('li')?.classList).toContain('nomes-escriptori');
+    expect(page.querySelectorAll('li.nomes-escriptori').length).toBe(1);
   });
 
   it('adds the settings link only for the master', async () => {
