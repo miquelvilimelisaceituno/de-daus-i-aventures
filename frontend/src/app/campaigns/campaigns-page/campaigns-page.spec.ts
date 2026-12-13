@@ -128,6 +128,16 @@ describe('CampaignsPage', () => {
       expect(titles()).toEqual(['El final infinit']);
     });
 
+    it('shows the campaign image only on the cards that have one (D64)', async () => {
+      await flushList([{ ...MASTER, imageUrl: 'https://exemple.cat/logo.png' }, PLAYER]);
+
+      const [master, player] = [...page.querySelectorAll('.targeta')];
+      const image = master.querySelector('img.imatge')!;
+      expect(image.getAttribute('src')).toBe('https://exemple.cat/logo.png');
+      expect(image.getAttribute('alt')).toBe('');
+      expect(player.querySelector('img')).toBeNull();
+    });
+
     it('links each card to its campaign', async () => {
       await flushList([MASTER]);
 

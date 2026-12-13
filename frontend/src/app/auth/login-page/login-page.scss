@@ -4,10 +4,23 @@
 .pagina {
   max-width: 400px;
   margin: 0 auto;
-  padding: var(--esp-8) var(--marge-lateral);
+  padding: var(--esp-6) var(--marge-lateral) var(--esp-8);
 
   @include des-de($bp-tauleta) {
     padding-top: var(--esp-12);
+  }
+}
+
+// Logo sencer de l'app (D64): aquí no hi ha capçalera. 180 px en mòbil i 240 px a partir de tauleta.
+.logo {
+  display: block;
+  width: 180px;
+  height: 180px;
+  margin: 0 auto var(--esp-6);
+
+  @include des-de($bp-tauleta) {
+    width: 240px;
+    height: 240px;
   }
 }
 

@@ -54,15 +54,18 @@
   }
 
   @if (campaigns.isLoading()) {
-    <p>Carregant…</p>
+    <app-loading />
   } @else if (campaigns.error()) {
     <p class="missatge error" role="alert">No s’han pogut carregar les campanyes.</p>
     <button appButton type="button" (click)="campaigns.reload()">Torna-ho a provar</button>
   } @else {
-    <ul class="llista">
+    <ul class="llista esglaonada">
       @for (campaign of campaigns.value(); track campaign.id) {
         <li>
-          <app-card class="targeta">
+          <app-card class="targeta targeta-clicable" [class.amb-imatge]="campaign.imageUrl">
+            @if (campaign.imageUrl) {
+              <img class="imatge" [src]="campaign.imageUrl" alt="" loading="lazy" />
+            }
             <article>
               <h2 class="nom">
                 <a class="enllac" [routerLink]="['/c', campaign.id]">{{ campaign.name }}</a>

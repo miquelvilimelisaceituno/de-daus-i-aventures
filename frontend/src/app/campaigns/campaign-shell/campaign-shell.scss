@@ -14,6 +14,10 @@ $amplada-menu: 220px;
   z-index: 10;
   background: var(--c-superficie);
   border-top: 1px solid var(--c-vora);
+  // Doble línia de pergamí (D64), com la capçalera: la línia daurada 3 px per dins de la vora.
+  box-shadow:
+    inset 0 3px 0 var(--c-superficie),
+    inset 0 4px 0 color-mix(in srgb, var(--c-or) 55%, transparent);
 }
 
 // El nom de la campanya i «Estadístiques» (F8) només hi caben al menú lateral.
@@ -66,10 +70,13 @@ $amplada-menu: 220px;
   .barra {
     position: sticky;
     top: 0;
-    min-height: calc(100vh - 57px); // alçada de la capçalera + la seva vora
     border-top: 0;
     border-right: 1px solid var(--c-vora);
+    box-shadow:
+      inset -3px 0 0 var(--c-superficie),
+      inset -4px 0 0 color-mix(in srgb, var(--c-or) 55%, transparent);
     padding: var(--esp-6) 0;
+    min-height: calc(100vh - 81px); // alçada de la capçalera (80 px, D64) + la seva vora
   }
 
   .nomes-escriptori {

@@ -202,10 +202,91 @@ describe('CampaignConfig', () => {
     });
   });
 
+  describe('campaign image (D64)', () => {
+    const IMAGE = 'https://exemple.cat/campanya.png';
+    const imageInput = () => page.querySelector<HTMLInputElement>('input[formcontrolname="imageUrl"]')!;
+    const imageForm = () => page.querySelector<HTMLFormElement>('form[aria-labelledby="titol-imatge"]')!;
+    const preview = () => page.querySelector<HTMLImageElement>('img.previsualitzacio');
+
+    async function setImage(value: string) {
+      imageInput().value = value;
+      imageInput().dispatchEvent(new Event('input'));
+      await stable();
+    }
+
+    it('fills the field and shows the current image, or leaves both empty', async () => {
+      await render({ ...CAMPAIGN, imageUrl: IMAGE });
+      expect(imageInput().value).toBe(IMAGE);
+      expect(preview()?.getAttribute('src')).toBe(IMAGE);
+
+      TestBed.resetTestingModule();
+      await render();
+      expect(imageInput().value).toBe('');
+      expect(preview()).toBeNull();
+      expect(button('Treu la imatge')).toBeUndefined();
+    });
+
+    it('saves only the campaign image and updates the campaign', async () => {
+      await render();
+      await setImage(`  ${IMAGE}  `);
+
+      imageForm().dispatchEvent(new Event('submit'));
+      await stable();
+
+      expect(service.update).toHaveBeenCalledWith('c1', { imageUrl: IMAGE });
+      expect(campaign()?.imageUrl).toBe(IMAGE);
+      expect(statuses()).toContain('Imatge desada');
+      expect(preview()?.getAttribute('src')).toBe(IMAGE);
+    });
+
+    it.each(['campanya/logo.png', 'ftp://exemple.cat/logo.png'])('does not save %s', async (value) => {
+      await render();
+      await setImage(value);
+
+      imageForm().dispatchEvent(new Event('submit'));
+      await stable();
+
+      expect(service.update).not.toHaveBeenCalled();
+      expect(page.textContent).toContain('Ha de ser una adreça completa');
+    });
+
+    it('removes the image without asking', async () => {
+      await render({ ...CAMPAIGN, imageUrl: IMAGE });
+
+      button('Treu la imatge')!.click();
+      await stable();
+
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(service.update).toHaveBeenCalledWith('c1', { imageUrl: null });
+      expect(campaign()?.imageUrl).toBeNull();
+      expect(imageInput().value).toBe('');
+    });
+
+    it('shows the API message when saving fails', async () => {
+      await render();
+      service.update.mockRejectedValueOnce(
+        new HttpErrorResponse({ status: 400, error: { error: 'Dades no vàlides' } }),
+      );
+      await setImage(IMAGE);
+
+      imageForm().dispatchEvent(new Event('submit'));
+      await stable();
+
+      expect(alerts()).toContain('Dades no vàlides');
+    });
+
+    it('is read-only in an archived campaign', async () => {
+      await render({ ...CAMPAIGN, imageUrl: IMAGE, archivedAt: '2026-12-01T00:00:00.000Z' });
+
+      expect(imageInput().disabled).toBe(true);
+      expect(button('Desa la imatge')).toBeUndefined();
+    });
+  });
+
   describe('map image (HU-61)', () => {
     const MAP = 'https://exemple.cat/mapa.jpg';
-    const mapInput = () => page.querySelector<HTMLInputElement>('input[type="url"]')!;
-    const mapForm = () => page.querySelectorAll('form')[1];
+    const mapInput = () => page.querySelector<HTMLInputElement>('input[formcontrolname="mapImageUrl"]')!;
+    const mapForm = () => page.querySelector<HTMLFormElement>('form[aria-labelledby="titol-mapa"]')!;
 
     async function setMap(value: string) {
       mapInput().value = value;

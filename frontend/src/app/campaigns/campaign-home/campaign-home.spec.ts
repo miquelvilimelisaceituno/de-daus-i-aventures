@@ -109,6 +109,18 @@ describe('CampaignHome', () => {
     expect(page.querySelector('.avis')).toBeNull();
   });
 
+  it('shows the campaign image next to the name, only when there is one (D64)', async () => {
+    const { page } = await render({ ...CAMPAIGN, imageUrl: 'https://exemple.cat/logo.png' });
+
+    const image = page.querySelector('.presentacio img')!;
+    expect(image.getAttribute('src')).toBe('https://exemple.cat/logo.png');
+    expect(image.getAttribute('alt')).toBe('');
+
+    TestBed.resetTestingModule();
+    const { page: withoutImage } = await render();
+    expect(withoutImage.querySelector('.presentacio img')).toBeNull();
+  });
+
   it('warns that an archived campaign is read-only', async () => {
     const { page } = await render({ ...CAMPAIGN, archivedAt: '2026-11-01T10:00:00.000Z' });
 

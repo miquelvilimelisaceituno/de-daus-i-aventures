@@ -14,12 +14,12 @@ import { MemberList } from '../member-list/member-list';
 const MAX_PLAYERS_MIN = 1;
 const MAX_PLAYERS_MAX = 12;
 
-/** La imatge del mapa (F6): una adreça completa, com la valida l'API (http/https, fins a 500). */
+/** La imatge del mapa (F6) i la de la campanya (D64): una adreça completa, com la valida l'API (http/https, fins a 500). */
 const MAP_URL = /^https?:\/\/\S+$/;
 const MAP_URL_MAX = 500;
 
 /**
- * Configuració del màster (/c/:id/config): codi d'invitació (HU-11), invitacions obertes i màxim de jugadors (HU-16), imatge del mapa (HU-61) i membres amb expulsar (HU-14). Una campanya arxivada és només de lectura.
+ * Configuració del màster (/c/:id/config): codi d'invitació (HU-11), invitacions obertes i màxim de jugadors (HU-16), imatge de la campanya (D64), imatge del mapa (HU-61) i membres amb expulsar (HU-14). Una campanya arxivada és només de lectura.
  */
 @Component({
   imports: [ReactiveFormsModule, Button, Card, MemberList],
@@ -51,6 +51,11 @@ export class CampaignConfig {
     ],
   });
 
+  /** La imatge de la campanya (D64): formulari a part, com el del mapa. */
+  protected readonly imageForm = this.fb.group({
+    imageUrl: ['', [Validators.maxLength(MAP_URL_MAX), Validators.pattern(MAP_URL)]],
+  });
+
   /** La imatge del mapa: un formulari a part, perquè es desa amb el seu botó (HU-61). */
   protected readonly mapForm = this.fb.group({
     mapImageUrl: ['', [Validators.maxLength(MAP_URL_MAX), Validators.pattern(MAP_URL)]],
@@ -71,6 +76,10 @@ export class CampaignConfig {
   protected readonly saving = signal(false);
   protected readonly saved = signal(false);
   protected readonly saveError = signal<string | null>(null);
+  // Imatge de la campanya
+  protected readonly savingImage = signal(false);
+  protected readonly imageSaved = signal(false);
+  protected readonly imageError = signal<string | null>(null);
     // Mapa
   protected readonly savingMap = signal(false);
   protected readonly mapSaved = signal(false);
@@ -87,10 +96,12 @@ export class CampaignConfig {
         inviteOpen: campaign.inviteOpen ?? true,
         maxPlayers: campaign.maxPlayers ?? 6,
       });
+      this.imageForm.setValue({ imageUrl: campaign.imageUrl ?? '' });
       this.mapForm.setValue({ mapImageUrl: campaign.mapImageUrl ?? '' });
     }
     if (this.context.isArchived()) {
       this.form.disable();
+      this.imageForm.disable();
       this.mapForm.disable();
     }
   }
@@ -99,6 +110,43 @@ export class CampaignConfig {
     const control = this.form.controls.maxPlayers;
     if (control.valid) return null;
     return `Ha de ser un nombre enter entre ${MAX_PLAYERS_MIN} i ${MAX_PLAYERS_MAX}`;
+  }
+
+  protected imageUrlError(): string | null {
+    if (this.imageForm.controls.imageUrl.valid) return null;
+    return `Ha de ser una adreça completa (http o https) de com a màxim ${MAP_URL_MAX} caràcters`;
+  }
+
+  /** Desa la imatge de la campanya; el camp buit la treu (null). */
+  protected saveImage(): Promise<void> {
+    const url = this.imageForm.controls.imageUrl.value.trim();
+    return this.updateImage(url || null);
+  }
+
+  /** Treu la imatge: no cal confirmar, no es perd res més. */
+  protected removeImage(): Promise<void> {
+    this.imageForm.setValue({ imageUrl: '' });
+    return this.updateImage(null);
+  }
+
+  private async updateImage(imageUrl: string | null): Promise<void> {
+    const campaign = this.context.campaign();
+    this.imageSaved.set(false);
+    this.imageError.set(null);
+    if (!campaign || this.imageForm.invalid || this.savingImage()) return;
+
+    this.savingImage.set(true);
+    try {
+      const updated = await this.campaignService.update(campaign.id, { imageUrl });
+      this.context.patch(updated);
+      this.imageForm.setValue({ imageUrl: updated.imageUrl ?? '' });
+      this.imageForm.markAsPristine();
+      this.imageSaved.set(true);
+    } catch (error) {
+      this.imageError.set(apiErrorMessage(error, 'No s’ha pogut desar la imatge. Torna-ho a provar'));
+    } finally {
+      this.savingImage.set(false);
+    }
   }
 
     protected mapUrlError(): string | null {

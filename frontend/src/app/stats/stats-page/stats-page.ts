@@ -11,6 +11,7 @@ import {
 import { CampaignContext } from '../../campaigns/campaign-context.service';
 import { SessionService } from '../../diary/session.service';
 import { Button } from '../../shared/ui/button/button';
+import { Loading } from '../../shared/ui/loading/loading';
 import { ChartFactory, DrawnChart } from '../chart-factory.service';
 import { ChartData, ChartKey, sessionsFrom, statsCharts } from '../stats-data';
 import { StatsService } from '../stats.service';
@@ -21,7 +22,7 @@ import { StatsService } from '../stats.service';
  * Chart.js amb ella, es carrega de forma diferida (com Leaflet al mapa).
  */
 @Component({
-  imports: [Button],
+  imports: [Button, Loading],
   selector: 'app-stats-page',
   styleUrl: './stats-page.scss',
   templateUrl: './stats-page.html',

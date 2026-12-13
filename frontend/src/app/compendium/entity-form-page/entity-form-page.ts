@@ -7,6 +7,7 @@ import { CampaignContext } from '../../campaigns/campaign-context.service';
 import { fieldError } from '../../shared/forms/field-error';
 import { apiErrorMessage } from '../../shared/http/api-error';
 import { Button } from '../../shared/ui/button/button';
+import { Loading } from '../../shared/ui/loading/loading';
 import { Card } from '../../shared/ui/card/card';
 import { Field } from '../../shared/ui/field/field';
 import { EntityData, ENTITY_TYPE_LABELS, ENTITY_TYPES, EntityType } from '../entity.model';
@@ -35,7 +36,7 @@ function wholePin(group: AbstractControl): ValidationErrors | null {
  */
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, Button, Card, Field],
+  imports: [ReactiveFormsModule, RouterLink, Button, Card, Field, Loading],
   selector: 'app-entity-form-page',
   styleUrl: './entity-form-page.scss',
   templateUrl: './entity-form-page.html',

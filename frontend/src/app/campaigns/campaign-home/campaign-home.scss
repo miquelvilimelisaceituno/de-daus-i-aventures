@@ -11,6 +11,34 @@
   }
 }
 
+// Imatge de la campanya (D64): a sobre del títol en mòbil, al costat a partir de tauleta.
+.presentacio {
+  margin-bottom: var(--esp-4);
+}
+
+.amb-imatge {
+  @include des-de($bp-tauleta) {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: var(--esp-6);
+    align-items: center;
+  }
+}
+
+.imatge {
+  display: block;
+  width: 140px;
+  height: 140px;
+  margin: 0 auto var(--esp-4);
+  object-fit: contain;
+
+  @include des-de($bp-tauleta) {
+    width: 160px;
+    height: 160px;
+    margin: 0;
+  }
+}
+
 .etiquetes {
   display: flex;
   gap: var(--esp-2);

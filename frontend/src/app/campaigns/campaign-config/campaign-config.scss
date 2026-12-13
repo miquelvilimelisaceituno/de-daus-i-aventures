@@ -58,6 +58,23 @@
   margin-bottom: var(--esp-2);
 }
 
+// Els camps d'adreça (imatge i mapa) ocupen tot l'ample: una URL no hi cap en 160 px.
+.camp-ample {
+  max-width: none;
+}
+
+// La imatge de la campanya que hi ha desada ara (D64).
+.previsualitzacio {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin-bottom: var(--esp-3);
+  object-fit: contain;
+  background: var(--c-fons);
+  border: 1px solid var(--c-vora);
+  border-radius: var(--radi-s);
+}
+
 .etiqueta-camp {
   font: var(--t-interficie);
 }

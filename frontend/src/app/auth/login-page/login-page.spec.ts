@@ -55,6 +55,15 @@ describe('LoginPage', () => {
     httpMock.verify();
   });
 
+  it('shows the full app logo above the title', async () => {
+    const { page } = await render();
+
+    const logo = page.querySelector<HTMLImageElement>('img.logo')!;
+    expect(logo.getAttribute('src')).toBe('marca/logo-dda.png');
+    expect(logo.getAttribute('alt')).toBe('De Daus i Aventures');
+    expect(logo.nextElementSibling?.tagName).toBe('H1');
+  });
+
   it('with an empty form, shows the errors and does not call Firebase', async () => {
     const { fixture, page } = await render();
 

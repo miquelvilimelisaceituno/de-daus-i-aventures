@@ -6,6 +6,7 @@ import { apiErrorMessage } from '../../shared/http/api-error';
 import { EncounterCard } from '../../diary/encounter-card/encounter-card';
 import { EncounterService } from '../../diary/encounter.service';
 import { Button } from '../../shared/ui/button/button';
+import { Loading } from '../../shared/ui/loading/loading';
 import { Entity, ENTITY_TYPE_LABELS } from '../entity.model';
 import { EntityService } from '../entity.service';
 
@@ -16,7 +17,7 @@ import { EntityService } from '../entity.service';
  */
 
 @Component({
-  imports: [RouterLink, Button, EncounterCard],
+  imports: [RouterLink, Button, EncounterCard, Loading],
   selector: 'app-entity-page',
   styleUrl: './entity-page.scss',
   templateUrl: './entity-page.html',
