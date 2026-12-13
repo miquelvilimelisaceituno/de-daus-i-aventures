@@ -5,34 +5,33 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--esp-4);
-  min-height: 56px;
-  padding: 0 var(--marge-lateral);
+  min-height: 64px;
+  padding: var(--esp-1) var(--marge-lateral);
   background: var(--c-superficie);
   border-bottom: 1px solid var(--c-vora);
+
+  @include des-de($bp-tauleta) {
+    min-height: 80px;
+  }
 }
 
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: var(--esp-3);
   min-height: var(--tactil-min);
-  color: var(--c-primari);
   text-decoration: none;
 }
 
-// Monograma DA en Cinzel i lacre (D24). El nom sencer només hi cap a partir de tauleta.
-.monograma {
-  font: var(--t-h2);
-  letter-spacing: 0.05em;
-}
-
-.nom {
-  display: none;
-  font: 600 1rem/1.5rem var(--f-titol);
-  color: var(--c-text);
+// Logo de l'app (D64): 56 px en mòbil i 72 px a partir de tauleta.
+// Ja porta el nom a la cinta: l'enllaç només té l'aria-label.
+.logo-img {
+  display: block;
+  width: 56px;
+  height: 56px;
 
   @include des-de($bp-tauleta) {
-    display: inline;
+    width: 72px;
+    height: 72px;
   }
 }
 

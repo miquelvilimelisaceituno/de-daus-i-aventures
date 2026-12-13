@@ -35,8 +35,19 @@ describe('Header', () => {
     await fixture.whenStable();
 
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('.logo')?.getAttribute('href')).toBe('/campanyes');
+    const logo = element.querySelector('.logo')!;
+    expect(logo.getAttribute('href')).toBe('/campanyes');
+    expect(logo.getAttribute('aria-label')).toBe('De Daus i Aventures, inici');
     expect(element.querySelector('.perfil')).toBeNull();
+  });
+
+  it('shows the app logo as a decorative image inside the link', async () => {
+    const fixture = await render();
+    await fixture.whenStable();
+
+    const img = (fixture.nativeElement as HTMLElement).querySelector<HTMLImageElement>('.logo img')!;
+    expect(img.getAttribute('src')).toBe('marca/logo-dda-capcalera.png');
+    expect(img.getAttribute('alt')).toBe('');
   });
 
   it('with a session, shows the name with the link to the profile', async () => {

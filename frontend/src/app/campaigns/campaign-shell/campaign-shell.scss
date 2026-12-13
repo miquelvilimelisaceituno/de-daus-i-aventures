@@ -70,6 +70,7 @@ $amplada-menu: 220px;
     border-top: 0;
     border-right: 1px solid var(--c-vora);
     padding: var(--esp-6) 0;
+    min-height: calc(100vh - 81px); // alçada de la capçalera (80 px, D64) + la seva vora
   }
 
   .nomes-escriptori {
