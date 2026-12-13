@@ -87,6 +87,20 @@ a {
   }
 }
 
+// Transicions entre pàgines (D64, withViewTransitions a app.config.ts): fos encadenat de 0,2 s.
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}
+
 // Ornament 2: separador de secció
 hr {
   border: 0;
