@@ -146,6 +146,16 @@ describe('CampaignHome', () => {
       expect(page.querySelector('.cronica')?.getAttribute('href')).toBe('/diari');
     });
 
+    it('links to the statistics, also on mobile (F8)', async () => {
+      const { page } = await render();
+
+      const links = [...page.querySelectorAll('.enllacos a')].map((a) => [a.textContent?.trim(), a.getAttribute('href')]);
+      expect(links).toEqual([
+        ['Tota la crònica →', '/diari'],
+        ['Estadístiques →', '/estadistiques'],
+      ]);
+    });
+
     it('shows a loading message', async () => {
       const { page } = await render(CAMPAIGN, { sessionsLoading: true });
 

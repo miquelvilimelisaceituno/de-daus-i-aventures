@@ -26,6 +26,13 @@
           <span>Mapa</span>
         </a>
       </li>
+      <!-- Només al menú lateral: a la barra del mòbil no hi cap (s'hi arriba des de l'inici). -->
+      <li class="nomes-escriptori">
+        <a class="element" routerLink="estadistiques" routerLinkActive="actiu" ariaCurrentWhenActive="page">
+          <svg lucideChartColumn></svg>
+          <span>Estadístiques</span>
+        </a>
+      </li>
       @if (context.isMaster()) {
         <li>
           <a class="element" routerLink="config" routerLinkActive="actiu" ariaCurrentWhenActive="page">

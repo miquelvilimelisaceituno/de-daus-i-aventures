@@ -16,8 +16,9 @@ $amplada-menu: 220px;
   border-top: 1px solid var(--c-vora);
 }
 
-// El nom de la campanya només hi cap al menú lateral.
-.nom-campanya {
+// El nom de la campanya i «Estadístiques» (F8) només hi caben al menú lateral.
+.nom-campanya,
+.nomes-escriptori {
   display: none;
 }
 
@@ -69,6 +70,10 @@ $amplada-menu: 220px;
     border-top: 0;
     border-right: 1px solid var(--c-vora);
     padding: var(--esp-6) 0;
+  }
+
+  .nomes-escriptori {
+    display: block;
   }
 
   .nom-campanya {
