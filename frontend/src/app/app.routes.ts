@@ -11,11 +11,13 @@ export const routes: Routes = [
     path: 'login',
     loadComponent: () => import('./auth/login-page/login-page').then((m) => m.LoginPage),
     canActivate: [guestGuard],
+    data: { capcalera: false }, // el logo gran ja és a la pàgina (D64)
   },
   {
     path: 'register',
     loadComponent: () => import('./auth/register-page/register-page').then((m) => m.RegisterPage),
     canActivate: [guestGuard],
+    data: { capcalera: false }, // el logo gran ja és a la pàgina (D64)
   },
   // Privades
   { 

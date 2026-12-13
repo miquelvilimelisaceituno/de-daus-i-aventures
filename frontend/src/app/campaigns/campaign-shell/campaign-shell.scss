@@ -66,7 +66,6 @@ $amplada-menu: 220px;
   .barra {
     position: sticky;
     top: 0;
-    min-height: calc(100vh - 57px); // alçada de la capçalera + la seva vora
     border-top: 0;
     border-right: 1px solid var(--c-vora);
     padding: var(--esp-6) 0;
