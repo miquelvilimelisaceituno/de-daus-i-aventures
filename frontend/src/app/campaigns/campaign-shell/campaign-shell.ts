@@ -3,11 +3,14 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import {  NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { LucideBookOpen, LucideCalendarDays, LucideChartColumn, LucideLibrary, LucideMap, LucideSettings } from '@lucide/angular';
+import { IdeasBubble } from '../../ideas/ideas-bubble/ideas-bubble';
+import { isIdeasPath } from '../../ideas/ideas-data';
 import { CampaignContext } from '../campaign-context.service';
 
 /**
  * Marc de /c/:id: la navegació de la campanya i, a dins, la pàgina de cada secció.
  * Mòbil: barra inferior fixa (D43). A partir de 1200 px: menú lateral (Sitemap §1), que també porta «Estadístiques» (F8): a la barra del mòbil no hi cap.
+ * Per al màster, la bombolla ✦ de les idees de la IA (F7) a totes les pàgines menys la d'idees.
  */
 @Component({
   imports: [
@@ -20,6 +23,7 @@ import { CampaignContext } from '../campaign-context.service';
     LucideMap,
     LucideChartColumn,
     LucideSettings,
+    IdeasBubble,
   ],
   selector: 'app-campaign-shell',
   styleUrl: './campaign-shell.scss',
@@ -46,4 +50,6 @@ export class CampaignShell {
     const [, c, id, section] = this.path().split('/');
     return c === 'c' && (section === undefined || section === 'diari' || section === 'encontres') && !!id;
   });
+  /** A la pàgina d'idees no cal la bombolla. */
+  protected readonly ideasActive = computed(() => isIdeasPath(this.path()));
 }

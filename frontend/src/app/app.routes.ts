@@ -126,6 +126,12 @@ export const routes: Routes = [
         path: 'estadistiques',
         loadComponent: () => import('./stats/stats-page/stats-page').then((m) => m.StatsPage),
       },
+      // Idees de la IA (F7): només el màster. S'hi arriba amb la bombolla ✦.
+      {
+        path: 'idees',
+        loadComponent: () => import('./ideas/ideas-page/ideas-page').then((m) => m.IdeasPage),
+        canActivate: [masterGuard],
+      },
       {
         path: 'config',
         loadComponent: () => import('./campaigns/campaign-config/campaign-config').then((m) => m.CampaignConfig),

@@ -1,0 +1,48 @@
+@use 'breakpoints' as *;
+
+// Botó rodó fix a baix a la dreta. Al mòbil, per sobre de la barra inferior (64 px).
+// z-index per sobre dels panells de Leaflet (fins a 1000), perquè al mapa no quedi amagat.
+.bombolla {
+  position: fixed;
+  right: var(--esp-4);
+  bottom: calc(64px + var(--esp-4));
+  z-index: 1001;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 2px solid var(--c-or);
+  border-radius: 50%;
+  background: var(--c-primari);
+  color: #f3d98b;
+  font-size: 1.75rem;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgb(43 33 24 / 35%);
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease;
+
+  &:hover {
+    background: var(--c-primari-hover);
+    transform: scale(1.06);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--c-or);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+
+  @include des-de($bp-escriptori) {
+    right: var(--esp-6);
+    bottom: var(--esp-6);
+  }
+}
