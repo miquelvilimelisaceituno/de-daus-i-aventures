@@ -9,8 +9,12 @@ import { claudeIdeasSchema, type ClaudeIdeas } from '../schemas/ideas.schemas';
  * `jest.spyOn`, com `verifyToken` amb els tokens simulats (D21).
  */
 
-/** Tres llavors curtes caben en unes 250 tokens: 400 fa de sostre de cost (HU-71). */
-export const MAX_OUTPUT_TOKENS = 400;
+/**
+ * Sostre de la resposta (HU-71). 400 no arribava: tres llavors en català, en JSON, en fan més
+ * (a producció la resposta quedava tallada). Amb 1.024 la petició costa menys d'una dècima de
+ * cèntim més, i una resposta tallada continua sent un error.
+ */
+export const MAX_OUTPUT_TOKENS = 1024;
 /** 25 s per intent i 1 reintent: en el pitjor cas, uns 50 s (HU-72). */
 export const TIMEOUT_MS = 25_000;
 export const MAX_RETRIES = 1;
