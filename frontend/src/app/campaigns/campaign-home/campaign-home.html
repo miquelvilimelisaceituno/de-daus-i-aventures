@@ -27,7 +27,7 @@
     <section class="diari" aria-labelledby="titol-diari">
       <h2 id="titol-diari" class="titol-seccio">Diari</h2>
       @if (sessions.isLoading()) {
-        <p>Carregant…</p>
+        <app-loading />
       } @else if (sessions.error()) {
         <p class="missatge error" role="alert">No s’ha pogut carregar el diari.</p>
         <button appButton variant="secundari" type="button" (click)="sessions.reload()">Torna-ho a provar</button>

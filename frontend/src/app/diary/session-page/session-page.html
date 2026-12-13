@@ -2,7 +2,7 @@
   <a class="tornar" routerLink="..">← Diari</a>
 
   @if (session.isLoading()) {
-    <p>Carregant…</p>
+    <app-loading />
   } @else if (notFound()) {
     <h1 class="titol-pagina">No trobada</h1>
     <p>Aquesta sessió no existeix.</p>

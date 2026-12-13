@@ -5,7 +5,7 @@
     <p class="missatge error" role="alert">No s’han pogut carregar les sessions.</p>
     <button appButton variant="secundari" type="button" (click)="sessions.reload()">Torna-ho a provar</button>
   } @else if (sessions.isLoading() && !sessions.value().length) {
-    <p>Carregant…</p>
+    <app-loading />
   } @else if (!sessions.value().length) {
     <p class="buit">Encara no hi ha cap sessió: les gràfiques sortiran quan n’hi hagi.</p>
   } @else {
@@ -61,7 +61,7 @@
         </section>
       </div>
     } @else {
-      <p>Carregant…</p>
+      <app-loading />
     }
   }
 </main>

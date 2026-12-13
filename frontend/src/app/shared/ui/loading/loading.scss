@@ -1,0 +1,46 @@
+:host {
+  display: block;
+  margin: 0 0 var(--esp-4);
+}
+
+.carregant {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-3);
+  color: var(--c-text-sec);
+  font: var(--t-interficie);
+}
+
+.d20 {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  animation: girar 1.2s linear infinite;
+}
+
+.cara {
+  fill: var(--c-superficie);
+  stroke: var(--c-primari);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.arestes {
+  fill: none;
+  stroke: var(--c-primari);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Sense moviment: el d20 queda quiet i el text continua dient que es carrega.
+@media (prefers-reduced-motion: reduce) {
+  .d20 {
+    animation: none;
+  }
+}

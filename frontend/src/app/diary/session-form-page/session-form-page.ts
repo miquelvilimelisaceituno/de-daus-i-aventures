@@ -7,6 +7,7 @@ import { fromDateTimeLocal, toDateTimeLocal } from '../../shared/dates/date-time
 import { fieldError } from '../../shared/forms/field-error';
 import { apiErrorMessage } from '../../shared/http/api-error';
 import { Button } from '../../shared/ui/button/button';
+import { Loading } from '../../shared/ui/loading/loading';
 import { Card } from '../../shared/ui/card/card';
 import { Field } from '../../shared/ui/field/field';
 import { SessionData } from '../session.model';
@@ -30,7 +31,7 @@ function endsAfterStarts(group: AbstractControl): ValidationErrors | null {
  */
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, Button, Card, Field],
+  imports: [ReactiveFormsModule, RouterLink, Button, Card, Field, Loading],
   selector: 'app-session-form-page',
   styleUrl: './session-form-page.scss',
   templateUrl: './session-form-page.html',

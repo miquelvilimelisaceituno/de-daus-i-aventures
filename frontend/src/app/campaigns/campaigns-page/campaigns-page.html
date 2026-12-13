@@ -54,7 +54,7 @@
   }
 
   @if (campaigns.isLoading()) {
-    <p>Carregant…</p>
+    <app-loading />
   } @else if (campaigns.error()) {
     <p class="missatge error" role="alert">No s’han pogut carregar les campanyes.</p>
     <button appButton type="button" (click)="campaigns.reload()">Torna-ho a provar</button>

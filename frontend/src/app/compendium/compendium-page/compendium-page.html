@@ -36,7 +36,7 @@
   </div>
 
   @if (entities.isLoading()) {
-    <p>Carregant…</p>
+    <app-loading />
   } @else if (entities.error()) {
     <p class="missatge error" role="alert">No s’ha pogut carregar el compendi.</p>
     <button appButton type="button" (click)="entities.reload()">Torna-ho a provar</button>

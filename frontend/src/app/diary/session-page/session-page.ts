@@ -5,6 +5,7 @@ import { CampaignContext } from '../../campaigns/campaign-context.service';
 import { formatDateTime, formatTime } from '../../shared/dates/date-time';
 import { apiErrorMessage } from '../../shared/http/api-error';
 import { Button } from '../../shared/ui/button/button';
+import { Loading } from '../../shared/ui/loading/loading';
 import { Session, SESSION_STATUS_LABELS } from '../session.model';
 import { SessionService } from '../session.service';
 import { SessionEncounters } from '../session-encounters/session-encounters';
@@ -16,7 +17,7 @@ import { SessionEncounters } from '../session-encounters/session-encounters';
  */
 
 @Component({
-  imports: [RouterLink, Button, SessionEncounters],
+  imports: [RouterLink, Button, SessionEncounters, Loading],
   selector: 'app-session-page',
   styleUrl: './session-page.scss',
   templateUrl: './session-page.html',

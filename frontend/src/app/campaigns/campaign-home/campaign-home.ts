@@ -3,6 +3,7 @@ import { Router, RouterLink} from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
 import { apiErrorMessage } from '../../shared/http/api-error';
 import { Button } from '../../shared/ui/button/button';
+import { Loading } from '../../shared/ui/loading/loading';
 import { ROLE_LABELS } from '../campaign.model';
 import { CampaignContext } from '../campaign-context.service';
 import { CampaignService } from '../campaign.service';
@@ -15,7 +16,7 @@ import { formatDateTime } from '../../shared/dates/date-time';
  * Inici de la campanya (/c/:id) = diari (Sitemap): la propera sessió, l'última jugada amb l'enllaç a tota la crònica, i el grup.
  */
 @Component({
-  imports: [RouterLink, Button, MemberList],
+  imports: [RouterLink, Button, MemberList, Loading],
   selector: 'app-campaign-home',
   styleUrl: './campaign-home.scss',
   templateUrl: './campaign-home.html',
