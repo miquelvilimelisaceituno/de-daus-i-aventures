@@ -1,0 +1,90 @@
+@use 'breakpoints' as *;
+
+.pagina {
+  max-width: var(--amplada-max);
+  margin: 0 auto;
+  padding: var(--esp-8) var(--marge-lateral);
+}
+
+.titol-pagina {
+  margin: 0 0 var(--esp-4);
+}
+
+// L'interval: un desplegable per línia al mòbil; dos per línia a partir de tauleta.
+.filtres {
+  display: grid;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-4);
+
+  @include des-de($bp-tauleta) {
+    grid-template-columns: 1fr 1fr;
+    max-width: 720px;
+  }
+}
+
+.camp {
+  display: grid;
+  gap: var(--esp-1);
+
+  select {
+    min-height: var(--tactil-min);
+    padding: var(--esp-2) var(--esp-3);
+    border: 1px solid var(--c-vora-camp);
+    border-radius: var(--radi-m);
+    background: var(--c-superficie);
+    color: var(--c-text);
+    font: var(--t-cos);
+  }
+}
+
+.etiqueta-camp {
+  font: var(--t-interficie);
+}
+
+.nota {
+  margin: 0 0 var(--esp-4);
+  color: var(--c-text-sec);
+  font: var(--t-petit);
+}
+
+// Les gràfiques: una per línia al mòbil; dues per línia a partir de tauleta.
+.grafiques {
+  display: grid;
+  gap: var(--esp-4);
+
+  @include des-de($bp-tauleta) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.grafica {
+  padding: var(--esp-4);
+  border: 1px solid var(--c-vora);
+  border-radius: var(--radi-m);
+  background: var(--c-superficie);
+}
+
+.titol-grafica {
+  margin: 0 0 var(--esp-3);
+  font: var(--t-h3);
+}
+
+// Chart.js ocupa tot el contenidor (maintainAspectRatio: false): l'alçada la posa aquí.
+.llenc {
+  position: relative;
+  height: 240px;
+}
+
+.buit {
+  color: var(--c-text-sec);
+  font-style: italic;
+}
+
+.missatge {
+  margin: 0 0 var(--esp-3);
+  font: var(--t-petit);
+}
+
+.error {
+  color: var(--c-error);
+}

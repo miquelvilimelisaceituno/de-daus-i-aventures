@@ -121,6 +121,11 @@ export const routes: Routes = [
         path: 'mapa',
         loadComponent: () => import('./map/map-page/map-page').then((m) => m.MapPage),
       },
+      // Estadístiques (F8): Chart.js es carrega amb la pàgina.
+      {
+        path: 'estadistiques',
+        loadComponent: () => import('./stats/stats-page/stats-page').then((m) => m.StatsPage),
+      },
       {
         path: 'config',
         loadComponent: () => import('./campaigns/campaign-config/campaign-config').then((m) => m.CampaignConfig),
