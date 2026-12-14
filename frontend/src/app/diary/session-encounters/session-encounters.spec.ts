@@ -92,7 +92,8 @@ describe('SessionEncounters', () => {
     const { page } = render({ canManage: false });
 
     expect(page.querySelectorAll('button').length).toBe(0);
-    expect(page.querySelector('a[href*="/encontres/"]')).toBeNull();
+    // El títol de cada encontre sí que enllaça a la seva pàgina; el que no hi ha és «Edita» ni «Nou encontre».
+    expect(page.querySelector('a[href*="/editar"], a[href*="/encontres/nou"]')).toBeNull();
   });
 
   it('marks a planned encounter as played and the other way round', async () => {

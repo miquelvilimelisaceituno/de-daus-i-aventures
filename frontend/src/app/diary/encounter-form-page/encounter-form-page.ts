@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -15,6 +15,7 @@ import { Loading } from '../../shared/ui/loading/loading';
 import { Card } from '../../shared/ui/card/card';
 import { Field } from '../../shared/ui/field/field';
 import { SessionService } from '../session.service';
+import { focusFirstInvalid } from '../../shared/forms/focus-first-invalid';
 
 /** Mateixes regles que POST i PATCH /api/campaigns/:cid/encounters. */
 const TITLE_MAX = 120;
@@ -24,7 +25,15 @@ const DESCRIPTION_MAX = 5000;
 interface EntityOption {
   id: string;
   label: string;
+  type: EncounterEntity['type'];
 }
+
+/** Per filtrar: sense majúscules, accents ni punt volat, com la cerca del compendi (D51). */
+export const searchKey = (text: string) =>
+  text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/·/g, '').toLowerCase().trim();
+
+/** Els tipus que es poden triar per filtrar els participants. */
+export type ParticipantKind = 'all' | 'npc' | 'faction';
 
 const optionLabel = (entity: { name: string; isSecret?: boolean; archivedAt: string | null }) =>
   entity.name + (entity.isSecret ? ' (secreta)' : '') + (entity.archivedAt ? ' (arxivada)' : '');
@@ -46,6 +55,7 @@ const optionLabel = (entity: { name: string; isSecret?: boolean; archivedAt: str
   templateUrl: './encounter-form-page.html',
 })
 export class EncounterFormPage implements OnInit {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly context = inject(CampaignContext);
   private readonly encounterService = inject(EncounterService);
   private readonly router = inject(Router);
@@ -91,6 +101,33 @@ export class EncounterFormPage implements OnInit {
     ),
   );
 
+  // Filtres dels desplegables (prova final, 14/12): amb 87 entitats, trobar-ne una era lent.
+  protected readonly locationFilter = signal('');
+  protected readonly participantFilter = signal('');
+  protected readonly participantKind = signal<ParticipantKind>('all');
+  protected readonly participantKinds: { value: ParticipantKind; label: string }[] = [
+    { value: 'all', label: 'Tots' },
+    { value: 'npc', label: 'PNJ' },
+    { value: 'faction', label: 'Faccions' },
+  ];
+
+  /** Els llocs que passen el filtre; el triat sempre hi és, perquè el <select> no quedi buit. */
+  protected readonly visibleLocations = computed(() => {
+    const query = searchKey(this.locationFilter());
+    const selected = this.locationId();
+    return this.locationOptions().filter((o) => o.id === selected || searchKey(o.label).includes(query));
+  });
+
+  /** Els participants que passen el filtre de text i de tipus; els marcats sempre es veuen. */
+  protected readonly visibleParticipants = computed(() => {
+    const query = searchKey(this.participantFilter());
+    const kind = this.participantKind();
+    const checked = this.participantIds();
+    return this.participantOptions().filter(
+      (o) => checked.includes(o.id) || ((kind === 'all' || o.type === kind) && searchKey(o.label).includes(query)),
+    );
+  });
+
   protected readonly form = inject(FormBuilder).nonNullable.group({
     title: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(TITLE_MAX)]],
     type: ['' as EncounterType | '', Validators.required],
@@ -105,6 +142,9 @@ export class EncounterFormPage implements OnInit {
   protected readonly mapImageUrl = computed(() => this.context.campaign()?.mapImageUrl ?? null);
   private readonly locationId = toSignal(this.form.controls.locationId.valueChanges, {
     initialValue: this.form.controls.locationId.value,
+  });
+  private readonly participantIds = toSignal(this.form.controls.participantIds.valueChanges, {
+    initialValue: this.form.controls.participantIds.value,
   });
   /** El lloc triat, tal com és al compendi (amb la seva posició al mapa, si en té). */
   protected readonly location = computed(
@@ -207,6 +247,7 @@ export class EncounterFormPage implements OnInit {
     this.submitted.set(true);
     this.formError.set(null);
     const campaignId = this.campaignId();
+    if (this.form.invalid) focusFirstInvalid(this.host.nativeElement);
     if (!campaignId || this.form.invalid || this.pending()) return;
 
     const value = this.form.getRawValue();
@@ -245,6 +286,6 @@ export class EncounterFormPage implements OnInit {
   /** Les opcions del selector més les que l'encontre ja tenia (encara que ara estiguin arxivades). */
   private withOriginal(options: EncounterEntity[], original: EncounterEntity[]): EntityOption[] {
     const missing = original.filter((o) => !options.some((e) => e.id === o.id));
-    return [...options, ...missing].map((e) => ({ id: e.id, label: optionLabel(e) }));
+    return [...options, ...missing].map((e) => ({ id: e.id, label: optionLabel(e), type: e.type }));
   }
 }

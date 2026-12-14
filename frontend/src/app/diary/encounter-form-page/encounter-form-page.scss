@@ -92,3 +92,56 @@ form {
     font: var(--t-petit);
   }
 }
+// Filtres dels desplegables de lloc i participants (prova final, 14/12).
+.filtre {
+  width: 100%;
+  min-height: var(--tactil-min);
+  margin-bottom: var(--esp-2);
+  padding: var(--esp-2) var(--esp-3);
+  border: 1px solid var(--c-vora-camp);
+  border-radius: var(--radi-s);
+  background: var(--c-superficie);
+  color: var(--c-text);
+  font: var(--t-interficie);
+}
+
+.filtres-participants {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-4);
+  margin-bottom: var(--esp-2);
+
+  .filtre {
+    flex: 1 1 220px;
+    width: auto;
+    margin-bottom: 0;
+  }
+}
+
+.tipus {
+  display: flex;
+  gap: var(--esp-1);
+}
+
+.tipus-boto {
+  min-height: var(--tactil-min);
+  padding: 0 var(--esp-3);
+  border: 1px solid var(--c-vora-camp);
+  border-radius: var(--radi-s);
+  background: var(--c-superficie);
+  color: var(--c-text);
+  font: var(--t-interficie);
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    border-color: var(--c-primari);
+    background: var(--c-primari);
+    color: var(--c-superficie);
+  }
+}
+
+.ajuda {
+  color: var(--c-text-sec);
+  font: var(--t-petit);
+}

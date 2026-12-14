@@ -20,6 +20,17 @@
 
 .titol {
   margin: 0 0 var(--esp-1);
+
+  // El títol enllaça a la pàgina de l'encontre: es llegeix com a títol, no com un enllaç de text.
+  a {
+    color: inherit;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-underline-offset: 3px;
+
+    &:hover {
+      color: var(--c-primari);
+    }
+  }
 }
 
 .etiquetes {

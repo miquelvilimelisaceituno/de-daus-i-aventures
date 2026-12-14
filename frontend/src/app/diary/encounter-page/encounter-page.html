@@ -1,0 +1,23 @@
+<section class="pagina">
+  @if (encounter.isLoading()) {
+    <app-loading />
+  } @else if (notFound()) {
+    <a class="tornar" routerLink="..">← Encontres</a>
+    <h1 class="titol-pagina">No trobat</h1>
+    <p>Aquest encontre no existeix.</p>
+  } @else if (encounter.error()) {
+    <a class="tornar" routerLink="..">← Encontres</a>
+    <p class="missatge error" role="alert">No s’ha pogut carregar l’encontre.</p>
+    <button appButton type="button" (click)="encounter.reload()">Torna-ho a provar</button>
+  } @else if (encounter.value(); as e) {
+    <a class="tornar" [routerLink]="['../../diari', e.sessionId]">← Sessió {{ e.session.number }} · {{ e.session.title }}</a>
+    <h1 class="titol-pagina">{{ e.title }}</h1>
+    <app-encounter-card [encounter]="e" [showSession]="true" [linkTitle]="false">
+      @if (canManage()) {
+        <div class="accions">
+          <a appButton variant="secundari" [routerLink]="['editar']">Edita</a>
+        </div>
+      }
+    </app-encounter-card>
+  }
+</section>
