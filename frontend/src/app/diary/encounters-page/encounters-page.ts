@@ -9,12 +9,6 @@ import { EncounterStatus, EncounterType, ENCOUNTER_STATUS_LABELS, ENCOUNTER_TYPE
 import { EncounterService } from '../encounter.service';
 import { SessionService } from '../session.service';
 
-/**
- * Tots els encontres de la campanya amb filtres (/c/:id/encontres, HU-24): tipus, sessió, lloc
- * i participant; el màster, també l'estat. L'API només dona al jugador els jugats i, als
- * selectors, només hi ha les entitats que ja coneix.
- */
-
 @Component({
   imports: [RouterLink, Button, EncounterCard, Loading],
   selector: 'app-encounters-page',
@@ -28,7 +22,6 @@ export class EncountersPage {
   protected readonly types = ENCOUNTER_TYPES;
   protected readonly statusLabels = ENCOUNTER_STATUS_LABELS;
 
-  // Filtres. Buit ('' o undefined) vol dir «tots».
   protected readonly type = signal<EncounterType | undefined>(undefined);
   protected readonly sessionId = signal('');
   protected readonly locationId = signal('');

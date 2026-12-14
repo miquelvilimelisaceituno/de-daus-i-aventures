@@ -13,9 +13,6 @@ import {
 } from '../src/services/ideas.service';
 import { resetDb } from './helpers/db';
 
-// F7 · Idees de la IA (HU-70, HU-71, HU-72): POST /api/campaigns/:cid/ideas.
-// Claude no es crida mai: claude.generateIdeas se substitueix amb jest.spyOn (com D21).
-
 const app = createApp();
 const as = (uid: string) => ({ Authorization: `Bearer test:${uid}` });
 
@@ -93,7 +90,6 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-/** El que ha rebut el doble de Claude a l'última crida. */
 const sentPrompt = (): IdeasPrompt => generate.mock.calls.at(-1)![0];
 
 describe('POST /api/campaigns/:cid/ideas', () => {

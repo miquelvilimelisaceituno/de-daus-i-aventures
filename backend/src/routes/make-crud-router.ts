@@ -9,12 +9,6 @@ interface CrudHandlers {
   remove: RequestHandler;
 }
 
-/**
- * Les 5 rutes estàndard d'un recurs de la campanya (CRUD §3.1). Es munta dins de
- * /api/campaigns/:cid, que ja ha passat per requireAuth i loadMembership.
- * Les escriptures exigeixen una campanya activa (409 si està arxivada).
- * Els permisos per rol els decideix la policy del recurs, dins del servei.
- */
 export function makeCrudRouter(controller: CrudHandlers) {
   const router = Router({ mergeParams: true });
   router.get('/', controller.list);

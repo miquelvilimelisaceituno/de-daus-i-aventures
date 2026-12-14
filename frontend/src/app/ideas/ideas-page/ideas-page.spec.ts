@@ -35,7 +35,6 @@ const IDEAS: Idea[] = [
   { type: 'discovery', title: 'La cripta', seed: 'Qui la va obrir?', entities: [] },
 ];
 
-/** Un IdeasService fals: last() llegeix un signal, i generate() el controla cada test. */
 function fakeIdeasService() {
   const saved = signal<Idea[]>([]);
   return {
@@ -70,7 +69,6 @@ describe('IdeasPage', () => {
     return { fixture, page, button, textarea, settle };
   }
 
-  /** Una promesa que el test resol quan vol, per veure la pàgina mentre espera. */
   function pending() {
     let resolve!: (value: Idea[]) => void;
     let reject!: (error: unknown) => void;

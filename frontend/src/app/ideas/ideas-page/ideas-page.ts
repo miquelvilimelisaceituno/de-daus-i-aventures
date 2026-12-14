@@ -15,11 +15,6 @@ import {
 } from '../ideas-data';
 import { IdeasService } from '../ideas.service';
 
-/**
- * Idees per a la propera sessió (/c/:id/idees, F7, només el màster): un text opcional i 3 llavors
- * de Claude (HU-70). Mentre espera no es pot tornar a demanar, i als 15 s avisa que pot trigar
- * (HU-72). Les idees es queden mentre l'app està oberta.
- */
 @Component({
   imports: [RouterLink, Button, LucideSparkles],
   selector: 'app-ideas-page',
@@ -56,7 +51,6 @@ export class IdeasPage {
     this.focus.set(value);
   }
 
-  /** Una sola petició alhora: el botó està desactivat mentre espera. */
   protected async ask() {
     const id = this.campaignId();
     if (!id || this.working()) return;
@@ -66,7 +60,6 @@ export class IdeasPage {
     try {
       await this.ideasService.generate(id, this.focus());
     } catch (err) {
-      // Les idees d'abans (si n'hi havia) es queden.
       this.error.set(ideasErrorMessage(err));
     } finally {
       clearTimeout(this.slowTimer);

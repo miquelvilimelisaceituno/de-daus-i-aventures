@@ -1,18 +1,7 @@
-/**
- * Carrega una campanya a través de l'API, com ho faria el màster des de l'app:
- * s'apliquen totes les regles (policies, validació, 404 → 403 → 400 → 409) i
- * no calen les credencials de la BD.
- *
- * Es pot tornar a executar: busca el que ja existeix (la campanya pel nom, les entitats
- * pel nom, les sessions pel número i els encontres pel títol) i només crea el que falta.
- * Si una sessió existent té un altre títol o una entitat té un altre tipus, s'atura:
- * vol dir que la campanya no és la del script.
- */
 import { madridToUtc } from './dates';
 import type { ClauEntitat } from './entitats';
 import type { DadesCampanya, EntitatSeed } from './tipus';
 
-/** El mínim que el script necessita de l'API. En producció és `fetch`; als tests, supertest. */
 export interface ApiClient {
   get<T>(path: string): Promise<T>;
   post<T>(path: string, body?: unknown): Promise<T>;
@@ -20,7 +9,6 @@ export interface ApiClient {
 }
 
 export interface OpcionsCarrega {
-  /** Base de les imatges: http://localhost:4200 a dda-dev, l'adreça de Vercel a producció. */
   readonly imageBaseUrl: string;
   readonly log?: (missatge: string) => void;
 }
@@ -31,7 +19,6 @@ export interface ResultatCarrega {
   readonly creats: { campanya: boolean; entitats: number; sessions: number; encontres: number };
 }
 
-// Només els camps de les respostes de l'API que fa servir el script.
 interface CampaignView {
   id: string;
   name: string;
@@ -53,7 +40,6 @@ interface EncounterView {
   title: string;
 }
 
-/** «ovino.jpg» → «https://…/campanya/ovino.jpg». L'API només accepta adreces completes. */
 export function imageUrl(base: string, file: string): string {
   return `${base.replace(/\/+$/, '')}/campanya/${file}`;
 }
@@ -65,7 +51,6 @@ export async function carregaCampanya(
 ): Promise<ResultatCarrega> {
   const creats = { campanya: false, entitats: 0, sessions: 0, encontres: 0 };
 
-  // 1. La campanya: una del màster amb aquest nom i no arxivada, o una de nova.
   const meves = await api.get<CampaignView[]>('/campaigns');
   let campanya = meves.find((c) => c.name === dades.name && c.role === 'master' && c.archivedAt === null);
   if (!campanya) {
@@ -77,7 +62,6 @@ export async function carregaCampanya(
   }
   const base = `/campaigns/${campanya.id}`;
 
-  // 2. Les entitats. Les arxivades no surten a la llista normal: es demanen a part.
   const existents = [
     ...(await api.get<EntityView[]>(`${base}/entities`)),
     ...(await api.get<EntityView[]>(`${base}/entities?archived=true`)),
@@ -111,7 +95,6 @@ export async function carregaCampanya(
     return value;
   };
 
-  // 3. Les sessions i els seus encontres, en l'ordre de les dades (la posició la posa l'API).
   const sessions = await api.get<SessionView[]>(`${base}/sessions`);
   for (const sessio of dades.sessions) {
     let ja = sessions.find((s) => s.number === sessio.number);
@@ -128,7 +111,6 @@ export async function carregaCampanya(
       });
       creats.sessions++;
     }
-    // Es crea programada; es passa a jugada abans d'afegir-hi els encontres jugats.
     if (sessio.status === 'played' && ja.status !== 'played') {
       await api.patch(`${base}/sessions/${ja.id}`, { status: 'played' });
     }
@@ -152,7 +134,6 @@ export async function carregaCampanya(
   }
   log(`Sessions: ${creats.sessions} de noves · Encontres: ${creats.encontres} de nous`);
 
-  // 4. El codi d'invitació (el genera l'API; només el veu el màster).
   const detall = await api.get<{ inviteCode: string }>(base);
   return { campaignId: campanya.id, inviteCode: detall.inviteCode, creats };
 }

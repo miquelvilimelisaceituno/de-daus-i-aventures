@@ -11,7 +11,6 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-// El parany de D46: findUnique({ where: { campaignId } }) pot retornar un jugador.
 it('returns the master even when the player is the first member', async () => {
   await prisma.user.createMany({
     data: [

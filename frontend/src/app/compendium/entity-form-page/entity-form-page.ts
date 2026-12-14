@@ -14,27 +14,17 @@ import { EntityData, ENTITY_TYPE_LABELS, ENTITY_TYPES, EntityType } from '../ent
 import { EntityService } from '../entity.service';
 import { focusFirstInvalid } from '../../shared/forms/focus-first-invalid';
 
-/** Mateixes regles que POST i PATCH /api/campaigns/:cid/entities. */
 const NAME_MAX = 80;
 const DESCRIPTION_MAX = 5000;
 const URL_MAX = 500;
 
-/** Posició al mapa (F6): percentatge de la imatge, de 0 a 100. */
 const MAP_MIN = 0;
 const MAP_MAX = 100;
 
-/** x i y del mapa van juntes: totes dues o cap (com a l'API). */
 function wholePin(group: AbstractControl): ValidationErrors | null {
   const { mapX, mapY } = group.value as { mapX: number | null; mapY: number | null };
   return (mapX === null) === (mapY === null) ? null : { mapPair: true };
 }
-
-/**
- * Un sol formulari per crear (/compendi/nova) i editar (/compendi/:entityId/editar) una
- * entitat (HU-30, CRUD §3.4). Només el màster hi arriba (masterGuard); l'API ho torna a comprovar.
- * Una localització té posició al mapa (x i y): és l'alternativa amb teclat a clicar el mapa (HU-62).
- * Des del mapa s'hi arriba amb ?tipus=location&x=…&y=…&tornar=mapa, i en desar es torna al mapa.
- */
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink, Button, Card, Field, Loading],
@@ -49,15 +39,12 @@ export class EntityFormPage implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  /** :entityId de la ruta. Sense → crear; amb → editar. */
   readonly entityId = input<string>();
-  /** Query params del mapa (HU-62): el tipus, on s'ha clicat i on s'ha de tornar. */
   readonly tipus = input<string>();
   readonly x = input<string>();
   readonly y = input<string>();
   readonly tornar = input<string>();
   protected readonly fromMap = computed(() => this.tornar() === 'mapa');
-  /** On tornen «Torna» i «Cancel·la»: al mapa si se'n ve, si no a la llista o a la fitxa. */
   protected readonly back = computed(() => (this.fromMap() ? '../../mapa' : '..'));
   protected readonly editing = computed(() => !!this.entityId());
 
@@ -71,19 +58,16 @@ export class EntityFormPage implements OnInit {
   protected readonly form = inject(FormBuilder).nonNullable.group(
     {
       type: ['' as EntityType | '', Validators.required],
-      // pattern(/\S/): un nom només amb espais és com no posar-ne cap.
       name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(NAME_MAX)]],
       description: ['', Validators.maxLength(DESCRIPTION_MAX)],
       imageUrl: ['', [Validators.pattern(/^https?:\/\/\S+$/), Validators.maxLength(URL_MAX)]],
       isSecret: [true],
-      // Posició al mapa (F6): buides = no és al mapa.
       mapX: [null as number | null, [Validators.min(MAP_MIN), Validators.max(MAP_MAX)]],
       mapY: [null as number | null, [Validators.min(MAP_MIN), Validators.max(MAP_MAX)]],
     },
     { validators: wholePin },
   );
 
-  /** El tipus triat ara mateix: la posició al mapa només es mostra per a una localització. */
   private readonly typeValue = toSignal(this.form.controls.type.valueChanges, {
     initialValue: this.form.controls.type.value,
   });
@@ -101,7 +85,6 @@ export class EntityFormPage implements OnInit {
     if (!id) return this.prefillFromMap();
     if (!campaignId) return;
 
-    // Editar: omplim el formulari amb l'entitat tal com és ara.
     this.loading.set(true);
     try {
       const entity = await this.entityService.get(campaignId, id);
@@ -125,7 +108,6 @@ export class EntityFormPage implements OnInit {
     }
   }
 
-  /** Crear des del mapa (HU-62): el tipus i la posició on s'ha clicat. Valors estranys s'ignoren. */
   private prefillFromMap(): void {
     const type = this.tipus();
     if (type && (ENTITY_TYPES as string[]).includes(type)) {
@@ -173,7 +155,6 @@ export class EntityFormPage implements OnInit {
   protected async submit(): Promise<void> {
     this.submitted.set(true);
     this.formError.set(null);
-    // Si ja no és una localització, la posició no es veu: no pot ser el motiu de no poder desar.
     if (!this.isLocation()) this.form.patchValue({ mapX: null, mapY: null });
     const campaignId = this.context.campaign()?.id;
     if (this.form.invalid) focusFirstInvalid(this.host.nativeElement);
@@ -183,11 +164,9 @@ export class EntityFormPage implements OnInit {
     const data: EntityData = {
       type: value.type as EntityType,
       name: value.name.trim(),
-      // Un camp buit vol dir «sense»: s'envia null perquè l'API l'esborri.
       description: value.description.trim() || null,
       imageUrl: value.imageUrl.trim() || null,
       isSecret: value.isSecret,
-      // Només una localització va al mapa: per a la resta, null (també treu el pin si en tenia).
       mapX: value.type === 'location' ? value.mapX : null,
       mapY: value.type === 'location' ? value.mapY : null,
     };

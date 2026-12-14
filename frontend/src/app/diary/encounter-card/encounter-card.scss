@@ -2,7 +2,6 @@
   display: block;
 }
 
-// Un encontre planificat només el veu el màster: es distingeix amb la vora discontínua.
 .planificat {
   border-style: dashed;
 }
@@ -21,7 +20,6 @@
 .titol {
   margin: 0 0 var(--esp-1);
 
-  // El títol enllaça a la pàgina de l'encontre: es llegeix com a títol, no com un enllaç de text.
   a {
     color: inherit;
     text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
@@ -66,7 +64,6 @@
   color: var(--c-text-sec);
 }
 
-// Només per al màster: una entitat que els jugadors encara no veuen.
 .secreta {
   font-style: italic;
 
@@ -76,7 +73,6 @@
   }
 }
 
-// Respecta els salts de línia que escriu el màster.
 .descripcio {
   margin: var(--esp-2) 0 0;
   white-space: pre-line;

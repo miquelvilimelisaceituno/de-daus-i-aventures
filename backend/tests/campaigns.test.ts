@@ -6,7 +6,6 @@ import { resetDb } from './helpers/db';
 
 const app = createApp();
 
-// D21: amb NODE_ENV=test, "test:<uid>" és un token vàlid per a aquest uid.
 const as = (uid: string) => ({ Authorization: `Bearer test:${uid}` });
 
 const INVITE_CODE = /^[A-HJKMNP-Z2-9]{8}$/;
@@ -19,7 +18,6 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-/** Crea una campanya amb el màster i, opcionalment, jugadors. */
 async function campaignWith(name: string, inviteCode: string, master: string, players: string[] = []) {
   return prisma.campaign.create({
     data: {

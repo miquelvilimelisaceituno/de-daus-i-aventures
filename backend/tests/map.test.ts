@@ -8,18 +8,13 @@ import { MAP_PAIR } from '../src/schemas/entities.schemas';
 import { ONLY_LOCATIONS_ON_MAP } from '../src/services/entities.service';
 import { resetDb } from './helpers/db';
 
-// F6 · Mapa (HU-60–65, D59): les coordenades dels llocs i la imatge del mapa.
-// No hi ha rutes noves: són camps de les entitats i de la campanya.
-
 const app = createApp();
 
-// D21: amb NODE_ENV=test, "test:<uid>" és un token vàlid per a aquest uid.
 const as = (uid: string) => ({ Authorization: `Bearer test:${uid}` });
 
 let cid: string;
 const entitiesUrl = (path = '') => `/api/campaigns/${cid}/entities${path}`;
 
-/** Les dades es preparen amb Prisma; l'API només es fa servir per a l'acció que es prova. */
 function entity(
   name: string,
   type: EntityType,

@@ -32,7 +32,6 @@ describe('EncounterService', () => {
 
   afterEach(() => http.verify());
 
-  // Per provar un httpResource: TestBed.tick() i esperar una volta del bucle d'esdeveniments.
   const flushEffects = () => TestBed.tick();
   const nextTurn = () => new Promise((resolve) => setTimeout(resolve));
 

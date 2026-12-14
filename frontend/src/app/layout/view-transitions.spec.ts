@@ -1,7 +1,6 @@
 import { ActivatedRouteSnapshot, ViewTransitionInfo } from '@angular/router';
 import { pagePath, skipSamePageTransition } from './view-transitions';
 
-/** Un arbre de rutes fals: cada element és un nivell amb els seus segments. */
 function snapshot(...levels: string[][]): ActivatedRouteSnapshot {
   const routes = levels.map((paths) => ({ url: paths.map((path) => ({ path })) }) as unknown as ActivatedRouteSnapshot);
   routes.forEach((route, i) => {

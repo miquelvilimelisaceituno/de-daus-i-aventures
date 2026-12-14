@@ -14,7 +14,6 @@ export const appConfig: ApplicationConfig = {
       withViewTransitions({ onViewTransitionCreated: skipSamePageTransition })),
     provideHttpClient(withInterceptors([authInterceptor])),
     provideFirebaseAuth(),
-    // Crea l'AuthService en arrencar: escolta Firebase i sincronitza el perfil des del primer moment.
     provideAppInitializer(() => void inject(AuthService)),
   ],
 };

@@ -1,19 +1,14 @@
-// Els estils de FullCalendar van aquí (per això el budget anyComponentStyle és de 20 kB) i,
-// perquè arribin a les cel·les que crea FullCalendar, el component no encapsula els estils.
 @use '@fullcalendar/angular/skeleton.css';
 @use '@fullcalendar/angular/themes/classic/theme.css';
 @use '@fullcalendar/angular/themes/classic/palette.css';
 
-// Sense encapsulació, aquests estils són globals i es queden al <head> quan se surt de la pàgina:
-// tot va dins d'app-calendar-page perquè .pagina, .missatge… de les altres pàgines no canviïn.
 app-calendar-page {
-  // Els colors «grimori» (D23) sobre les variables del tema clàssic de FullCalendar.
   --fc-classic-background: var(--c-superficie);
   --fc-classic-foreground: var(--c-text);
   --fc-classic-muted-foreground: var(--c-text-sec);
   --fc-classic-border: var(--c-vora);
   --fc-classic-strong-border: var(--c-vora-camp);
-  --fc-classic-today: color-mix(in srgb, var(--c-or) 35%, transparent); // amb l'or de D64, el 18 % no es veia
+  --fc-classic-today: color-mix(in srgb, var(--c-or) 35%, transparent);
   --fc-classic-highlight: color-mix(in srgb, var(--c-primari) 10%, transparent);
   --fc-classic-primary: var(--c-primari);
   --fc-classic-button: var(--c-primari);
@@ -26,16 +21,10 @@ app-calendar-page {
     font: var(--t-petit);
   }
 
-  // Les sessions: programada en oxblood, jugada en verd i cancel·lada grisa i ratllada (HU-53).
-  // FullCalendar 7 posa a cada esdeveniment style="--fc-event-color: var(--fc-classic-event)":
-  // el color s'ha de donar a --fc-classic-event (amb --fc-event-color sortien tots blaus, D64).
   .sessio {
     cursor: pointer;
   }
 
-  // El text d'una sessió (hora i títol) s'havia tallat amb «…» dins de la casella del dia
-  // (prova final, 14/12): ara salta de línia i es veu sencer. FullCalendar 7 posa
-  // white-space: nowrap i overflow: hidden amb classes generades, per això s'apunta a l'estructura.
   .sessio {
     align-items: flex-start;
     height: auto;
@@ -75,7 +64,6 @@ app-calendar-page {
   }
 
   .panell {
-    // Amb la capçalera fixa de l'escriptori, que el panell no hi quedi a sota en portar-l'hi.
     scroll-margin-top: 96px;
     margin-bottom: var(--esp-6);
     padding: var(--esp-4);

@@ -10,8 +10,6 @@ import { SessionService } from '../../diary/session.service';
 import { fakeResource } from '../../diary/testing/fake-resource';
 import { CalendarPage } from './calendar-page';
 
-// Les sessions cauen al mes actual, que és el que obre el calendari. Hora local: el mateix
-// resultat a la CI (UTC) que a Madrid.
 const now = new Date();
 const day = (d: number) => new Date(now.getFullYear(), now.getMonth(), d, 19, 0).toISOString();
 
@@ -71,7 +69,6 @@ describe('CalendarPage', () => {
     fixture.debugElement.query(By.directive(FullCalendarComponent)).componentInstance;
   const view = (fixture: Awaited<ReturnType<typeof render>>) => calendar(fixture).getApi().view.type;
 
-  /** Clicar una sessió del calendari, com ho faria FullCalendar. */
   async function open(fixture: Awaited<ReturnType<typeof render>>, id: string) {
     calendar(fixture).options!.eventClick!({ event: { id }, jsEvent: { preventDefault: vi.fn() } } as unknown as EventClickInfo);
     await fixture.whenStable();
@@ -82,7 +79,6 @@ describe('CalendarPage', () => {
   const press = (panel: HTMLElement | null, text: string) =>
     [...(panel?.querySelectorAll<HTMLElement>('button') ?? [])].find((b) => b.textContent?.trim() === text)!.click();
 
-  /** El que FullCalendar passa a eventDrop quan s'arrossega una sessió (no es pot arrossegar a jsdom). */
   function drop(id: string, start: Date, end: Date | null = null) {
     const revert = vi.fn();
     return { info: { event: { id, start, end }, revert } as unknown as EventDropInfo, revert };
@@ -106,7 +102,6 @@ describe('CalendarPage', () => {
 
     [...page(fixture).querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Última sessió jugada')!.click();
 
-    // El recurs de prova torna les tres sessions: la més tardana és la 3.
     expect(gotoDate).toHaveBeenCalledWith(day(19));
   });
 

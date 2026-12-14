@@ -16,11 +16,6 @@ import { ChartFactory, DrawnChart } from '../chart-factory.service';
 import { ChartData, ChartKey, sessionsFrom, statsCharts } from '../stats-data';
 import { StatsService } from '../stats.service';
 
-/**
- * Estadístiques de la campanya (/c/:id/estadistiques, F8): quatre gràfiques amb els recomptes de
- * l'API (HU-80) i l'interval de sessions que les canvia totes alhora (HU-81). Tota la pàgina, i
- * Chart.js amb ella, es carrega de forma diferida (com Leaflet al mapa).
- */
 @Component({
   imports: [Button, Loading],
   selector: 'app-stats-page',
@@ -33,13 +28,10 @@ export class StatsPage {
 
   private readonly campaignId = () => this.context.campaign()?.id;
 
-  /** Totes les sessions, per als desplegables (i per saber si encara no n'hi ha cap). */
   protected readonly sessions = inject(SessionService).list(this.campaignId);
 
-  /** L'interval (HU-81): null vol dir «sense límit». */
   protected readonly fromSession = signal<number | null>(null);
   protected readonly toSession = signal<number | null>(null);
-  /** «A la sessió» només ofereix les sessions iguals o posteriors a «De la sessió». */
   protected readonly endOptions = computed(() =>
     sessionsFrom(this.sessions.value(), this.fromSession()),
   );
@@ -53,7 +45,6 @@ export class StatsPage {
     return stats ? statsCharts(stats) : null;
   });
 
-  // Les consultes de la vista han de ser camps de la classe (Angular les analitza en compilar).
   private readonly sessionsCanvas = viewChild<ElementRef<HTMLCanvasElement>>('sessions');
   private readonly typesCanvas = viewChild<ElementRef<HTMLCanvasElement>>('types');
   private readonly perSessionCanvas = viewChild<ElementRef<HTMLCanvasElement>>('perSession');
@@ -67,7 +58,6 @@ export class StatsPage {
   private readonly drawn = new Map<ChartKey, DrawnChart>();
 
   constructor() {
-    // Després de pintar, cada gràfica es torna a dibuixar quan canvien les dades (o el seu canvas).
     afterRenderEffect(() => {
       const charts = this.charts();
       for (const key of Object.keys(this.canvases) as ChartKey[]) {
@@ -83,7 +73,6 @@ export class StatsPage {
     if (canvas && data) this.drawn.set(key, this.factory.draw(canvas, data));
   }
 
-  /** Un desplegable: "" vol dir «sense límit». */
   private static number(value: string): number | null {
     return value ? Number(value) : null;
   }
@@ -91,7 +80,6 @@ export class StatsPage {
   protected setFrom(value: string) {
     const from = StatsPage.number(value);
     this.fromSession.set(from);
-    // Si el final queda abans de l'inici, torna a «fins a l'última».
     const to = this.toSession();
     if (from !== null && to !== null && to < from) this.toSession.set(null);
   }

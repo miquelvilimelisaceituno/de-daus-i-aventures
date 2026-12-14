@@ -14,7 +14,6 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      // La capçalera fa servir l'AuthService: cal el gateway fals i l'HttpClient de proves.
       providers: [
         provideRouter([
           { path: 'pagina', component: EmptyPage },

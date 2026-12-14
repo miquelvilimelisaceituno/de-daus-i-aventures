@@ -9,9 +9,7 @@ import { resetDb } from '../helpers/db';
 const feature = loadFeature(path.join(__dirname, '../../../features/membres.feature'));
 const app = createApp();
 
-// Als escenaris els usuaris tenen nom («Laia»); el seu uid de prova és el nom en minúscules.
 const uid = (name: string) => name.toLowerCase();
-// D21: amb NODE_ENV=test, "test:<uid>" és un token vàlid per a aquest uid.
 const as = (name: string) => ({ Authorization: `Bearer test:${uid(name)}` });
 
 defineFeature(feature, (test) => {
@@ -33,8 +31,6 @@ defineFeature(feature, (test) => {
   const leave = (name: string) =>
     request(app).delete(`/api/campaigns/${cid}/members/${uid(name)}`).set(as(name));
 
-  // Passos que comparteixen els escenaris ----------------------------------------
-
   const background = (given: DefineStepFunction, and: DefineStepFunction) => {
     given(
       /^la campanya "(.*)" amb el màster "(.*)" i el codi "(.*)"$/,
@@ -47,7 +43,6 @@ defineFeature(feature, (test) => {
       },
     );
 
-    // Els jugadors entren amb el codi, com ho farien de veritat.
     and(/^els jugadors "(.*)" i "(.*)"$/, async (first: string, second: string) => {
       for (const name of [first, second]) {
         await prisma.user.create({ data: { id: uid(name), name } });
@@ -83,8 +78,6 @@ defineFeature(feature, (test) => {
       expect(res.status).toBeGreaterThanOrEqual(400);
       expect(res.body.error).toBe(message);
     });
-
-  // Escenaris --------------------------------------------------------------------
 
   test('Una jugadora surt de la campanya', ({ given, and, when, then }) => {
     background(given, and);

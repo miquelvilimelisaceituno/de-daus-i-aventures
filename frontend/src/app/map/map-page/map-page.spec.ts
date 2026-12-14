@@ -14,7 +14,6 @@ import { MapPage } from './map-page';
 
 const MAP = 'https://exemple.cat/mapa.jpg';
 
-/** Deixa acabar les promeses de l'API (les accions del màster no les espera whenStable). */
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve));
 
 const location = (
@@ -274,7 +273,6 @@ describe('MapPage', () => {
     type Internals = { mapClicked(latlng: L.LatLng, size: object): void; layers: L.LayerGroup };
     const SIZE = { width: 1200, height: 600 };
     const internals = (fixture: Fixture) => fixture.componentInstance as unknown as Internals;
-    /** Un clic al mapa, com el que Leaflet passa al component. [450, 600] és x 50 %, y 25 %. */
     async function clickMap(fixture: Fixture, lat = 450, lng = 600) {
       internals(fixture).mapClicked(L.latLng(lat, lng), SIZE);
       await settle();

@@ -1,7 +1,5 @@
 @use 'breakpoints' as *;
 
-// Botó rodó fix a baix a la dreta. Al mòbil, per sobre de la barra inferior (64 px).
-// z-index per sobre dels panells de Leaflet (fins a 1000), perquè al mapa no quedi amagat.
 .bombolla {
   position: fixed;
   right: var(--esp-4);
@@ -18,7 +16,7 @@
   font-size: 1.75rem;
   line-height: 1;
   text-decoration: none;
-  box-shadow: 0 2px 8px rgb(43 29 20 / 35%); // espresso
+  box-shadow: 0 2px 8px rgb(43 29 20 / 35%);
   transition:
     transform 0.15s ease,
     background-color 0.15s ease;

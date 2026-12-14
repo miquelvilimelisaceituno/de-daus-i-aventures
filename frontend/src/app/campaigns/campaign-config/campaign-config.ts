@@ -11,17 +11,12 @@ import { CampaignService } from '../campaign.service';
 import { MemberList } from '../member-list/member-list';
 import { ConfirmService } from '../../shared/ui/confirm-dialog/confirm.service';
 
-/** Mateixes regles que PATCH /api/campaigns/:cid. */
 const MAX_PLAYERS_MIN = 1;
 const MAX_PLAYERS_MAX = 12;
 
-/** La imatge del mapa (F6) i la de la campanya (D64): una adreça completa, com la valida l'API (http/https, fins a 500). */
 const MAP_URL = /^https?:\/\/\S+$/;
 const MAP_URL_MAX = 500;
 
-/**
- * Configuració del màster (/c/:id/config): codi d'invitació (HU-11), invitacions obertes i màxim de jugadors (HU-16), imatge de la campanya (D64), imatge del mapa (HU-61) i membres amb expulsar (HU-14). Una campanya arxivada és només de lectura.
- */
 @Component({
   imports: [ReactiveFormsModule, Button, Card, MemberList],
   selector: 'app-campaign-config',
@@ -53,40 +48,31 @@ export class CampaignConfig {
     ],
   });
 
-  /** La imatge de la campanya (D64): formulari a part, com el del mapa. */
   protected readonly imageForm = this.fb.group({
     imageUrl: ['', [Validators.maxLength(MAP_URL_MAX), Validators.pattern(MAP_URL)]],
   });
 
-  /** La imatge del mapa: un formulari a part, perquè es desa amb el seu botó (HU-61). */
   protected readonly mapForm = this.fb.group({
     mapImageUrl: ['', [Validators.maxLength(MAP_URL_MAX), Validators.pattern(MAP_URL)]],
   });
 
-  /** El màxim que hi ha escrit ara mateix (signal), per avisar abans de desar. */
   private readonly maxPlayersValue = toSignal(this.form.controls.maxPlayers.valueChanges, {
     initialValue: this.form.controls.maxPlayers.value,
   });
-  /** Hi ha més jugadors que el màxim: ningú no és expulsat, però no hi pot entrar ningú més. */
   protected readonly overLimit = computed(() => this.playerCount() > this.maxPlayersValue());
 
-  // Codi d'invitació
   protected readonly regenerating = signal(false);
   protected readonly copied = signal(false);
   protected readonly codeError = signal<string | null>(null);
-  // Invitacions
   protected readonly saving = signal(false);
   protected readonly saved = signal(false);
   protected readonly saveError = signal<string | null>(null);
-  // Imatge de la campanya
   protected readonly savingImage = signal(false);
   protected readonly imageSaved = signal(false);
   protected readonly imageError = signal<string | null>(null);
-    // Mapa
   protected readonly savingMap = signal(false);
   protected readonly mapSaved = signal(false);
   protected readonly mapError = signal<string | null>(null);
-  // Membres
   protected readonly archiving = signal(false);
   protected readonly archiveError = signal<string | null>(null);
 
@@ -94,7 +80,6 @@ export class CampaignConfig {
   protected readonly membersError = signal<string | null>(null);
 
   constructor() {
-    // El masterGuard ja ha carregat la campanya: omplim el formulari amb la configuració actual.
     const campaign = this.context.campaign();
     if (campaign) {
       this.form.setValue({
@@ -105,20 +90,16 @@ export class CampaignConfig {
       this.mapForm.setValue({ mapImageUrl: campaign.mapImageUrl ?? '' });
     }
     this.lockForms(this.context.isArchived());
-    // La casella «Invitacions obertes» es desa sola en canviar-la (prova final, 14/12).
     this.form.controls.inviteOpen.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => void this.save());
   }
 
-  /** Una campanya arxivada és només de lectura: els formularis es desactiven. */
   private lockForms(archived: boolean) {
     for (const form of [this.form, this.imageForm, this.mapForm]) {
-      // Sense events: activar o desactivar no és un canvi del màster i no s'ha de desar.
       if (archived) form.disable({ emitEvent: false });
       else form.enable({ emitEvent: false });
     }
   }
 
-  /** Arxivar o desarxivar la campanya (HU-17). Arxivar demana confirmació. */
   protected async toggleArchived(): Promise<void> {
     const campaign = this.context.campaign();
     if (!campaign || this.archiving()) return;
@@ -159,13 +140,11 @@ export class CampaignConfig {
     return `Ha de ser una adreça completa (http o https) de com a màxim ${MAP_URL_MAX} caràcters`;
   }
 
-  /** Desa la imatge de la campanya; el camp buit la treu (null). */
   protected saveImage(): Promise<void> {
     const url = this.imageForm.controls.imageUrl.value.trim();
     return this.updateImage(url || null);
   }
 
-  /** Treu la imatge: no cal confirmar, no es perd res més. */
   protected removeImage(): Promise<void> {
     this.imageForm.setValue({ imageUrl: '' });
     return this.updateImage(null);
@@ -197,16 +176,13 @@ export class CampaignConfig {
     return `Ha de ser una adreça completa (http o https) de com a màxim ${MAP_URL_MAX} caràcters`;
   }
 
-  /** Desa la imatge del mapa; el camp buit la treu (null). */
   protected saveMap(): Promise<void> {
     const url = this.mapForm.controls.mapImageUrl.value.trim();
     return this.updateMap(url || null);
   }
 
-  /** Treu el mapa: els pins dels llocs no es perden, i tornen a sortir amb una imatge nova. */
   protected async removeMap(): Promise<void> {
     if (!(await this.confirmService.ask('Vols treure el mapa? Els llocs conserven la seva posició.', 'Treu el mapa'))) return;
-    // El que hi hagi escrit al camp no compta: potser és una adreça a mig escriure.
     this.mapForm.setValue({ mapImageUrl: '' });
     return this.updateMap(null);
   }
@@ -289,7 +265,6 @@ export class CampaignConfig {
       await this.campaignService.removeMember(campaign.id, member.userId);
       this.members.reload();
     } catch (error) {
-      // 404: ja no és membre (ha sortit o l'ha expulsat una altra pestanya). La llista estava desfasada.
       if (error instanceof HttpErrorResponse && error.status === 404) {
         this.membersError.set(`${member.name} ja no forma part de la campanya.`);
         this.members.reload();

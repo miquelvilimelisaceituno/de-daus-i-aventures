@@ -15,7 +15,6 @@ import { resetDb } from './helpers/db';
 
 const app = createApp();
 
-// D21: amb NODE_ENV=test, "test:<uid>" és un token vàlid per a aquest uid.
 const as = (uid: string) => ({ Authorization: `Bearer test:${uid}` });
 
 let cid: string;
@@ -23,8 +22,6 @@ const url = (path = '') => `/api/campaigns/${cid}/encounters${path}`;
 const orderUrl = (sessionId: string) => `/api/campaigns/${cid}/sessions/${sessionId}/encounters/order`;
 const titles = (body: { title: string }[]) => body.map((e) => e.title);
 const names = (entities: { name: string }[]) => entities.map((e) => e.name);
-
-// Les dades es preparen amb Prisma; l'API només es fa servir per a l'acció que es prova.
 
 function session(number: number, status: SessionStatus = 'scheduled', campaignId = cid) {
   return prisma.session.create({
@@ -85,7 +82,6 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-/** Una altra campanya, amb la seva sessió i les seves entitats (D30). */
 async function otherCampaign() {
   const other = await prisma.campaign.create({
     data: { name: 'Una altra', inviteCode: 'ALTRA222', memberships: { create: [{ userId: 'anna', role: 'master' }] } },
@@ -123,7 +119,6 @@ describe('POST /api/campaigns/:cid/encounters (HU-21)', () => {
       status: 'planned',
       location: { id: bridge.id, name: 'El pont de Ponent', type: 'location', isSecret: false },
     });
-    // En ordre de nom, i un id repetit només una vegada.
     expect(names(res.body.participants)).toEqual(['Brugal el Vell', 'La Mà Negra']);
   });
 
@@ -360,7 +355,6 @@ describe('PATCH /api/campaigns/:cid/encounters/:id (HU-22, HU-25)', () => {
     const brugal = await entity('npc', 'Brugal el Vell');
     const hand = await entity('faction', 'La Mà Negra');
     const created = await encounter(s1.id, 'Emboscada', { locationId: bridge.id, participantIds: [brugal.id] });
-    // Arxivats després de fer servir-los: l'encontre els pot conservar.
     await prisma.entity.updateMany({ where: { id: { in: [bridge.id, brugal.id] } }, data: { archivedAt: new Date() } });
 
     const kept = await request(app)
@@ -472,7 +466,6 @@ describe('PATCH /api/campaigns/:cid/sessions/:id/encounters/order (HU-22)', () =
       expect(res.body.error).toBe(INVALID_ORDER);
     }
     expect((await request(app).patch(orderUrl(s1.id)).set(as('miquel')).send({ ids: [] })).status).toBe(400);
-    // L'ordre no ha canviat.
     expect((await prisma.encounter.findUniqueOrThrow({ where: { id: b.id } })).position).toBe(2);
   });
 

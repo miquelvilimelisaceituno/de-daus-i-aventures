@@ -7,12 +7,6 @@ import { Loading } from '../../shared/ui/loading/loading';
 import { EncounterCard } from '../encounter-card/encounter-card';
 import { EncounterService } from '../encounter.service';
 
-/**
- * Un encontre (/c/:id/encontres/:encounterId): la seva targeta sola, amb l'enllaç a la sessió i,
- * per al màster, «Edita» (prova final, 14/12). S'hi arriba clicant el títol d'un encontre a la
- * sessió, a /encontres, a les aparicions d'una entitat o al popup del mapa.
- * Un jugador que obre un encontre planificat rep «no trobat», com amb l'API (D3).
- */
 @Component({
   imports: [RouterLink, Button, Loading, EncounterCard],
   selector: 'app-encounter-page',
@@ -23,7 +17,6 @@ export class EncounterPage {
   protected readonly context = inject(CampaignContext);
   private readonly encounterService = inject(EncounterService);
 
-  /** :encounterId de la ruta (withComponentInputBinding). */
   readonly encounterId = input.required<string>();
 
   protected readonly encounter = resource({

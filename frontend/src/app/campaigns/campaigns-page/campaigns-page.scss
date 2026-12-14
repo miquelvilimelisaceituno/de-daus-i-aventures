@@ -39,12 +39,10 @@
   font: var(--t-h2);
 }
 
-// Tota la targeta és clicable: l'enllaç del títol l'estén amb ::after.
 .targeta {
   position: relative;
 }
 
-// Amb imatge de la campanya (D64): la imatge a l'esquerra i el text al costat.
 .amb-imatge {
   display: grid;
   grid-template-columns: 72px 1fr;

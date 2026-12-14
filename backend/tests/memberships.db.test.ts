@@ -2,9 +2,6 @@ import { afterAll, beforeEach, describe, expect, it } from '@jest/globals';
 import { prisma } from '../src/db/prisma';
 import { resetDb } from './helpers/db';
 
-// Restriccions de la taula memberships que garanteix la BD (D30, D31).
-// No passen per l'API: comproven el model de dades directament amb Prisma.
-
 let campaignId: string;
 
 beforeEach(async () => {

@@ -13,7 +13,6 @@ const VELL_PORT: Entity = { ...ALEX, id: 'e3', type: 'location', name: 'Vell Por
 const wait = (ms = 0) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 describe('CompendiumPage', () => {
-  /** Els filtres que la pàgina passa al servei: es llegeixen com ho faria httpResource. */
   let filters: () => EntityFilters;
   let campaignId: () => string | undefined;
   let entities: ReturnType<typeof signal<Entity[]>>;

@@ -26,7 +26,7 @@
 .codi {
   font: var(--t-h2);
   letter-spacing: 0.15em;
-  user-select: all; // un clic selecciona tot el codi, per si el porta-retalls falla
+  user-select: all;
 }
 
 .accions {
@@ -50,7 +50,6 @@
   }
 }
 
-// Mateix aspecte que el component Field (Guia d'estil: input).
 .camp {
   display: grid;
   gap: var(--esp-1);
@@ -58,12 +57,10 @@
   margin-bottom: var(--esp-2);
 }
 
-// Els camps d'adreça (imatge i mapa) ocupen tot l'ample: una URL no hi cap en 160 px.
 .camp-ample {
   max-width: none;
 }
 
-// La imatge de la campanya que hi ha desada ara (D64).
 .previsualitzacio {
   display: block;
   width: 96px;

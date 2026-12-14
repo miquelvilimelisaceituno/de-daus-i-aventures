@@ -7,7 +7,6 @@ import { Session } from '../session.model';
 import { SessionService } from '../session.service';
 import { SessionFormPage, addHours } from './session-form-page';
 
-// Dates construïdes amb l'hora local: els tests donen igual a la CI (UTC) que a Madrid.
 const STARTS = new Date(2026, 10, 28, 18, 0);
 const ENDS = new Date(2026, 10, 28, 22, 0);
 
@@ -62,7 +61,6 @@ describe('SessionFormPage', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  /** Els quatre app-field, per ordre: número, títol, inici i fi. */
   const inputs = (page: HTMLElement) => {
     const [number, title, startsAt, endsAt] = page.querySelectorAll<HTMLInputElement>('app-field input');
     return { number, title, startsAt, endsAt };

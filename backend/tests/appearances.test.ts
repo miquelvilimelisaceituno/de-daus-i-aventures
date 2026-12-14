@@ -7,11 +7,8 @@ import type { EncounterStatus, EntityType } from '../src/generated/prisma/enums'
 import { HAS_APPEARANCES, TYPE_HAS_APPEARANCES } from '../src/services/entities.service';
 import { resetDb } from './helpers/db';
 
-// Aparicions d'una entitat al diari (HU-34) i el que en depèn al compendi (HU-35, D53).
-
 const app = createApp();
 
-// D21: amb NODE_ENV=test, "test:<uid>" és un token vàlid per a aquest uid.
 const as = (uid: string) => ({ Authorization: `Bearer test:${uid}` });
 
 let cid: string;
@@ -19,13 +16,10 @@ let sessionIds: string[];
 const url = (path = '') => `/api/campaigns/${cid}/entities${path}`;
 const titles = (body: { title: string }[]) => body.map((e) => e.title);
 
-// Les dades es preparen amb Prisma; l'API només es fa servir per a l'acció que es prova.
-
 function entity(type: EntityType, name: string, isSecret = false) {
   return prisma.entity.create({ data: { campaignId: cid, type, name, searchName: searchKey(name), isSecret } });
 }
 
-/** Un encontre de la sessió 1 o 2, amb el lloc i els participants. */
 function encounter(
   session: 1 | 2,
   position: number,
@@ -218,7 +212,6 @@ describe('Two requests at the same time (the FK of the database → 409, not 500
   it('a delete that arrives while an encounter with the entity is being saved → 409', async () => {
     const brugal = await entity('npc', 'Brugal el Vell');
 
-    // Una altra petició desa un encontre amb el Brugal, però encara no ha acabat (transacció oberta).
     let finish!: () => void;
     const finished = new Promise<void>((resolve) => (finish = resolve));
     let saved!: () => void;
@@ -242,9 +235,6 @@ describe('Two requests at the same time (the FK of the database → 409, not 500
     );
     await savedOnce;
 
-    // El DELETE encara no veu l'encontre: la comprovació passa i es queda esperant la fila.
-    // 1 s de marge perquè hi arribi també a la CI, on cada consulta a Neon triga ~0,1 s. Si hi
-    // arribés tard, veuria l'encontre i el resultat seria el mateix 409, pel camí normal.
     const deleting = request(app).delete(url(`/${brugal.id}`)).set(as('miquel')).then((res) => res);
     await wait(1000);
     finish();

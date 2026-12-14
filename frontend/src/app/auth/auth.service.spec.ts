@@ -10,7 +10,6 @@ import { FakeAuthGateway } from './testing/fake-auth-gateway';
 const ME = `${environment.apiUrl}/me`;
 const PROFILE: Profile = { id: 'uid-1', name: 'Miquel', avatarUrl: null, isAdmin: false };
 
-// Espera que s'executin les promeses pendents (notificacions de Firebase, respostes HTTP).
 const settle = () => new Promise<void>((resolve) => setTimeout(resolve));
 
 describe('AuthService', () => {

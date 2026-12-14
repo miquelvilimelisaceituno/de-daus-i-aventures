@@ -113,7 +113,6 @@ describe('DiaryPage', () => {
   });
 
   it('links to the encounter list of the campaign, for everyone (HU-24)', async () => {
-    // Amb les rutes de veritat: «../encontres» surt de /c/c1/diari.
     const empty = { value: signal([]), isLoading: signal(false), error: signal(undefined), reload: vi.fn() };
     TestBed.configureTestingModule({
       providers: [

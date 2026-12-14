@@ -9,9 +9,7 @@ import { resetDb } from '../helpers/db';
 const feature = loadFeature(path.join(__dirname, '../../../features/arxivar.feature'));
 const app = createApp();
 
-// Als escenaris els usuaris tenen nom («Laia»); el seu uid de prova és el nom en minúscules.
 const uid = (name: string) => name.toLowerCase();
-// D21: amb NODE_ENV=test, "test:<uid>" és un token vàlid per a aquest uid.
 const as = (name: string) => ({ Authorization: `Bearer test:${uid(name)}` });
 
 defineFeature(feature, (test) => {
@@ -28,8 +26,6 @@ defineFeature(feature, (test) => {
 
   const createEntity = (name: string) =>
     request(app).post(`/api/campaigns/${cid}/entities`).set(as(name)).send({ type: 'npc', name: 'PNJ de prova' });
-
-  // Passos que comparteixen els escenaris ----------------------------------------
 
   const background = (given: DefineStepFunction) => {
     given(
@@ -67,8 +63,6 @@ defineFeature(feature, (test) => {
     then(/^la resposta té el codi (\d+)$/, (code: string) => {
       expect(res.status).toBe(Number(code));
     });
-
-  // Escenaris ---------------------------------------------------------------------
 
   test('El màster arxiva la campanya', ({ given, when, then, and }) => {
     background(given);

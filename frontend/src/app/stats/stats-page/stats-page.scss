@@ -10,7 +10,6 @@
   margin: 0 0 var(--esp-4);
 }
 
-// L'interval: un desplegable per línia al mòbil; dos per línia a partir de tauleta.
 .filtres {
   display: grid;
   gap: var(--esp-3);
@@ -47,7 +46,6 @@
   font: var(--t-petit);
 }
 
-// Les gràfiques: una per línia al mòbil; dues per línia a partir de tauleta.
 .grafiques {
   display: grid;
   gap: var(--esp-4);
@@ -69,7 +67,6 @@
   font: var(--t-h3);
 }
 
-// Chart.js ocupa tot el contenidor (maintainAspectRatio: false): l'alçada la posa aquí.
 .llenc {
   position: relative;
   height: 240px;
