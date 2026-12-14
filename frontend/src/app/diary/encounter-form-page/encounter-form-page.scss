@@ -78,7 +78,6 @@ form {
   gap: var(--esp-3);
 }
 
-// Minimapa del lloc (HU-65).
 .mapa-lloc {
   display: grid;
   gap: var(--esp-2);
@@ -92,7 +91,6 @@ form {
     font: var(--t-petit);
   }
 }
-// Filtres dels desplegables de lloc i participants (prova final, 14/12).
 .filtre {
   width: 100%;
   min-height: var(--tactil-min);

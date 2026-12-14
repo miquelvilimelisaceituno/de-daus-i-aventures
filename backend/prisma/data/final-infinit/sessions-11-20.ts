@@ -1,8 +1,3 @@
-/**
- * Sessions 11–20 d'«El final infinit» (10/01/2025 – 27/06/2025): l'arribada a la Crida a l'Orgull,
- * la biblioteca de la butxaca dimensional, la infiltració a la fortalesa del Starosta i la caiguda d'Aral.
- * Resums escrits amb paraules pròpies; el dia in-game, al començament (F2b fora).
- */
 import type { SessioSeed } from './tipus';
 
 export const SESSIONS_11_20: readonly SessioSeed[] = [

@@ -8,7 +8,6 @@ import { AuthService } from '../auth.service';
 import { safeReturnUrl } from '../return-url';
 import { focusFirstInvalid } from '../../shared/forms/focus-first-invalid';
 
-/** Mateixes regles que l'API (nom: 1–40 caràcters, D44) i que Firebase (contrasenya: 6 com a mínim). */
 const NAME_MAX = 40;
 const PASSWORD_MIN = 6;
 
@@ -64,7 +63,6 @@ export class RegisterPage {
   protected async submit(): Promise<void> {
     this.submitted.set(true);
     this.formError.set(null);
-    // Un nom només d'espais passaria «required»: es comprova després de treure'ls.
     const name = this.form.controls.name;
     if (name.value.trim() === '') name.setValue('');
     if (this.form.invalid) focusFirstInvalid(this.host.nativeElement);

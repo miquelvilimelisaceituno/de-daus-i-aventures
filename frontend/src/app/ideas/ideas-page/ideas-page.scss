@@ -77,7 +77,6 @@
   margin-bottom: var(--esp-4);
 }
 
-// L'espurna del botó batega mentre Claude pensa (si l'usuari no ha demanat menys moviment).
 .treballant svg {
   animation: bategar 1.2s ease-in-out infinite;
 
@@ -108,7 +107,6 @@
   color: var(--c-error);
 }
 
-// Les tres idees: una per línia al mòbil; tres per línia a l'escriptori.
 .idees {
   display: grid;
   gap: var(--esp-4);
@@ -121,7 +119,6 @@
   }
 }
 
-// Targeta amb una franja del color del tipus d'encontre (com a les estadístiques).
 .idea {
   padding: var(--esp-4);
   border: 1px solid var(--c-vora);

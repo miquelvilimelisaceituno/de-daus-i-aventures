@@ -4,9 +4,6 @@ import type { Db } from '../db/types';
 import type { Prisma } from '../generated/prisma/client';
 import type { CreateEntity, EntityFilters, UpdateEntity } from '../schemas/entities.schemas';
 
-// Accés a la taula entities. Només Prisma: cap regla de negoci.
-// Totes les consultes porten campaignId: una entitat d'una altra campanya no existeix.
-
 const ENTITY_SELECT = {
   id: true,
   type: true,
@@ -23,10 +20,8 @@ const ENTITY_SELECT = {
 
 export type EntityRow = Prisma.EntityGetPayload<{ select: typeof ENTITY_SELECT }>;
 
-/** Què ha d'amagar la llista a qui la demana (ho decideix la policy). */
 export interface EntityScope {
   revealedOnly: boolean;
-  /** El compendi de les arxivades: només el màster. */
   allowArchived: boolean;
 }
 
@@ -56,7 +51,6 @@ export function create(campaignId: string, data: CreateEntity, db: Db = prisma) 
   });
 }
 
-/** També per revelar, amagar i arxivar: són canvis d'un camp. */
 export function update(
   campaignId: string,
   id: string,
@@ -74,12 +68,10 @@ export async function remove(campaignId: string, id: string, db: Db = prisma) {
   await db.entity.delete({ where: { id_campaignId: { id, campaignId } } });
 }
 
-/** Les entitats d'aquesta campanya amb aquests ids (les d'una altra campanya no hi surten). */
 export function findByIds(campaignId: string, ids: string[], db: Db = prisma) {
   return db.entity.findMany({ where: { campaignId, id: { in: ids } }, select: ENTITY_SELECT });
 }
 
-/** Surt al diari: és el lloc o un participant d'algun encontre, jugat o planificat (HU-35). */
 export async function hasAppearances(campaignId: string, id: string, db: Db = prisma) {
   const count = await db.encounter.count({
     where: { campaignId, OR: [{ locationId: id }, { participants: { some: { entityId: id } } }] },
@@ -87,9 +79,6 @@ export async function hasAppearances(campaignId: string, id: string, db: Db = pr
   return count > 0;
 }
 
-/**
- * Elimina l'entitat només si no surt al diari, en una sola consulta (com removeUnlessPlayed a les sessions). Retorna false si no s'ha esborrat.
- */
 export async function removeUnlessUsed(campaignId: string, id: string, db: Db = prisma) {
   const { count } = await db.entity.deleteMany({
     where: { id, campaignId, locationOf: { none: {} }, participations: { none: {} } },

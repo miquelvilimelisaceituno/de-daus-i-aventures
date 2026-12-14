@@ -1,13 +1,6 @@
-/**
- * Compendi d'«El final infinit»: PNJ, llocs i faccions, amb descripcions pròpies.
- * Els personatges jugadors (Moka, Malva, Altair, Athenea i Kala) no són entitats:
- * surten als resums. Secretes (🔒): la capitana, el soldat drow, la veu del desert,
- * la capella del Sotobscur i les dues faccions goblin. La resta, revelades.
- */
 import type { EntitatSeed } from './tipus';
 
 export const ENTITATS = {
-  // ─── PNJ · Rivendoll ───────────────────────────────────────────────
   timaeus: {
     type: 'npc',
     name: 'Timaeus Leonas',
@@ -80,7 +73,6 @@ export const ENTITATS = {
     secret: false,
   },
 
-  // ─── PNJ · La presó i els somnis ───────────────────────────────────
   capitana: {
     type: 'npc',
     name: 'Capitana «Orintia»',
@@ -106,7 +98,6 @@ export const ENTITATS = {
     secret: true,
   },
 
-  // ─── PNJ · Monstres i visions ──────────────────────────────────────
   bestia: {
     type: 'npc',
     name: 'La Bèstia',
@@ -156,7 +147,6 @@ export const ENTITATS = {
     secret: false,
   },
 
-  // ─── PNJ · Fades ───────────────────────────────────────────────────
   amaranth: {
     type: 'npc',
     name: 'Amaranth',
@@ -174,7 +164,6 @@ export const ENTITATS = {
     secret: false,
   },
 
-  // ─── PNJ · La Crida a l'Orgull ─────────────────────────────────────
   usula: {
     type: 'npc',
     name: 'Úsula Estrellardent',
@@ -280,7 +269,6 @@ export const ENTITATS = {
     secret: false,
   },
 
-  // ─── PNJ · El camí cap a Zadash ────────────────────────────────────
   feige: {
     type: 'npc',
     name: 'Feige',
@@ -357,7 +345,6 @@ export const ENTITATS = {
     secret: false,
   },
 
-  // ─── PNJ · Només citats ────────────────────────────────────────────
   pumat_sol: {
     type: 'npc',
     name: 'Pumat Sol',
@@ -382,7 +369,6 @@ export const ENTITATS = {
     secret: false,
   },
 
-  // ─── Llocs ─────────────────────────────────────────────────────────
   muntanyes_sirios: {
     type: 'location',
     name: 'Muntanyes Sirios',
@@ -612,7 +598,6 @@ export const ENTITATS = {
     secret: false,
   },
 
-  // ─── Faccions ──────────────────────────────────────────────────────
   imperi: {
     type: 'faction',
     name: "L'Imperi de Dwendal",
@@ -699,10 +684,8 @@ export const ENTITATS = {
 
 export type ClauEntitat = keyof typeof ENTITATS;
 
-/** Claus de les entitats de tipus `location` (l'únic que pot ser el lloc d'un encontre). */
 export type ClauLloc = {
   [K in ClauEntitat]: (typeof ENTITATS)[K]['type'] extends 'location' ? K : never;
 }[ClauEntitat];
 
-/** Claus de PNJ i faccions (els únics que poden ser participants). */
 export type ClauParticipant = Exclude<ClauEntitat, ClauLloc>;

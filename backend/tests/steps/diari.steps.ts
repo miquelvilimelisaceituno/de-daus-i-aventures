@@ -9,9 +9,7 @@ import { resetDb } from '../helpers/db';
 const feature = loadFeature(path.join(__dirname, '../../../features/diari.feature'));
 const app = createApp();
 
-// Als escenaris els usuaris tenen nom («Pau»); el seu uid de prova és el nom en minúscules.
 const uid = (name: string) => name.toLowerCase();
-// D21: amb NODE_ENV=test, "test:<uid>" és un token vàlid per a aquest uid.
 const as = (name: string) => ({ Authorization: `Bearer test:${uid(name)}` });
 
 const STATUS = { planificat: 'planned', jugat: 'played' } as const;
@@ -35,9 +33,6 @@ defineFeature(feature, (test) => {
   const idOf = async (title: string) =>
     (await prisma.encounter.findFirstOrThrow({ where: { campaignId: cid, title } })).id;
   const titles = () => res.body.map((e: { title: string }) => e.title);
-
-  // Passos que comparteixen els escenaris ----------------------------------------
-  // Les dades es preparen amb Prisma: l'API només es fa servir per a l'acció que es prova.
 
   const background = (given: DefineStepFunction, and: DefineStepFunction) => {
     given(
@@ -84,7 +79,6 @@ defineFeature(feature, (test) => {
     );
   };
 
-  /** Obrir una sessió: la fitxa demana els seus encontres (D53). */
   const opensSession = (step: DefineStepFunction) =>
     step(/^el "(.*)" obre la sessió (\d+)$/, async (who: string, number: string) => {
       res = await request(app).get(url(`?sessionId=${sessionIds[Number(number)]}`)).set(as(who));
@@ -95,8 +89,6 @@ defineFeature(feature, (test) => {
     then(/^veu l'encontre "(.*)"$/, (title: string) => {
       expect(titles()).toEqual([title]);
     });
-
-  // Escenaris -------------------------------------------------------------------
 
   test('El màster veu els encontres planificats', ({ given, and, when, then }) => {
     background(given, and);

@@ -1,4 +1,3 @@
-// Input de la Guia d'estil: fons superfície, vora vora-camp, alçada 44, radi 2.
 :host {
   display: block;
   margin-bottom: var(--esp-4);
@@ -18,7 +17,6 @@
   color: var(--c-text);
   border: 1px solid var(--c-vora-camp);
   border-radius: var(--radi-s);
-  // 16 px com a mínim: amb menys, Safari d'iOS fa zoom en tocar el camp.
   font: var(--t-cos);
 
   &:hover {
@@ -30,7 +28,6 @@
     color: var(--c-text-sec);
   }
 
-  // Amb error: vora de 2 px. Es treu 1 px del padding perquè el text no es mogui.
   &.amb-error {
     border: 2px solid var(--c-error);
     padding: 0 calc(var(--esp-3) - 1px);

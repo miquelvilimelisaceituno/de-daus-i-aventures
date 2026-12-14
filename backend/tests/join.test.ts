@@ -6,7 +6,6 @@ import { resetDb } from './helpers/db';
 
 const app = createApp();
 
-// D21: amb NODE_ENV=test, "test:<uid>" és un token vàlid per a aquest uid.
 const as = (uid: string) => ({ Authorization: `Bearer test:${uid}` });
 const join = (uid: string, code: string) =>
   request(app).post('/api/campaigns/join').set(as(uid)).send({ code });

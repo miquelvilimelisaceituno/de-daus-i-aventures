@@ -1,11 +1,6 @@
 import { signal } from '@angular/core';
 import { Encounter } from '../encounter.model';
 
-/**
- * Doble d'un httpResource per als tests de les pàgines: el valor és un signal que la pàgina pot
- * llegir i canviar (set/update), i isLoading i error es controlen des del test. Sense `vi`:
- * aquesta carpeta també la compila tsconfig.app.json. Les crides a reload() es compten a `reloads`.
- */
 export function fakeResource<T>(initial: T, { isLoading = false, error = undefined as unknown } = {}) {
   const value = signal(initial);
   const reloads = signal(0);
@@ -20,7 +15,6 @@ export function fakeResource<T>(initial: T, { isLoading = false, error = undefin
   };
 }
 
-/** Encontres d'exemple: la sessió 3 «El pont de Ponent». */
 export const EMBOSCADA: Encounter = {
   id: 'en1',
   sessionId: 's3',

@@ -9,8 +9,6 @@ import { makeCrudService, type CrudService, type Policy } from './crud.service';
 import { entitiesService } from './entities.service';
 import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from './errors';
 
-// Lògica dels encontres (F2): HU-21, HU-22, HU-24 i moure'ls d'una sessió cancel·lada (HU-25).
-
 export const SESSION_NOT_FOUND = 'La sessió no existeix';
 export const SESSION_CANCELLED = 'La sessió està cancel·lada: tria una altra sessió';
 export const INVALID_LOCATION = 'El lloc ha de ser una localització de la campanya, no arxivada';
@@ -19,11 +17,6 @@ export const INVALID_ORDER = "L'ordre ha d'incloure tots els encontres de la ses
 
 const isMaster = (me: CampaignMember) => me.role === 'master';
 
-/**
- * Qui pot fer què amb un encontre (MVP §5.5, CRUD §3.6).
- * - El màster ho veu i ho gestiona tot.
- * - El jugador només veu els jugats; un de planificat no existeix (404), tampoc als filtres.
- */
 export const encounterPolicy: Policy<EncounterRow, EncounterScope> = {
   listScope: (me) => ({ playedOnly: !isMaster(me), revealedOnly: !isMaster(me) }),
   canRead: (me, encounter) => isMaster(me) || encounter.status === 'played',
@@ -36,12 +29,6 @@ const crud = makeCrudService(encountersRepository, encounterPolicy);
 
 type References = Pick<UpdateEncounter, 'sessionId' | 'locationId' | 'participantIds'>;
 
-/**
- * Comprova la sessió, el lloc i els participants abans d'escriure, per donar un 400 clar
- * (la BD també ho impedeix amb les FK compostes, D30, però amb un 500).
- * Amb `current` (editar), el que l'encontre ja tenia es pot conservar encara que ara estigui
- * arxivat (HU-35): només es comprova el que canvia. Ordre: 400 → 409.
- */
 async function checkReferences(me: CampaignMember, data: References, current?: EncounterRow) {
   const { campaignId } = me;
 
@@ -66,15 +53,10 @@ async function checkReferences(me: CampaignMember, data: References, current?: E
     }
   }
 
-  // Decisió A: a una sessió cancel·lada no s'hi afegeix res; només se'n poden treure encontres.
   if (session?.status === 'cancelled') throw new ConflictError(SESSION_CANCELLED);
   return movesSession;
 }
 
-/**
- * Les 5 operacions de makeCrudService, amb les regles pròpies dels encontres.
- * Mateix ordre: existeix (404) → el pots tocar (403) → dades vàlides (400) → estat (409).
- */
 export const encountersService: CrudService<EncounterRow, CreateEncounter, UpdateEncounter, EncounterFilters> = {
   ...crud,
 
@@ -90,16 +72,11 @@ export const encountersService: CrudService<EncounterRow, CreateEncounter, Updat
     if (!encounterPolicy.canUpdate(me, encounter)) throw new ForbiddenError();
     const data = input();
     const moved = await checkReferences(me, data, encounter);
-    // Mogut a una altra sessió: hi entra l'últim.
     const position = moved ? await encountersRepository.nextPosition(me.campaignId, data.sessionId!) : undefined;
     return encountersRepository.update(me.campaignId, id, { ...data, position });
   },
 };
 
-/**
- * PATCH .../sessions/:id/encounters/order: posa els encontres de la sessió en l'ordre dels ids.
- * Han de ser exactament els de la sessió; si no, 400. Tot dins d'una transacció.
- */
 export async function reorder(me: CampaignMember, sessionId: string, input: () => string[]) {
   const session = await sessionsRepository.findById(me.campaignId, sessionId);
   if (!session) throw new NotFoundError();
@@ -115,11 +92,6 @@ export async function reorder(me: CampaignMember, sessionId: string, input: () =
   });
 }
 
-/**
- * GET .../entities/:id/appearances (HU-34). Primer l'entitat: una secreta no existeix per al
- * jugador (404). Després, els encontres amb la mateixa visibilitat que la llista: el jugador
- * només veu els jugats.
- */
 export async function appearances(me: CampaignMember, entityId: string) {
   await entitiesService.get(me, entityId);
   return encountersRepository.findAppearances(me.campaignId, entityId, encounterPolicy.listScope(me));

@@ -26,7 +26,6 @@
           <span>Mapa</span>
         </a>
       </li>
-      <!-- Només al menú lateral: a la barra del mòbil no hi cap (s'hi arriba des de l'inici). -->
       <li class="nomes-escriptori">
         <a class="element" routerLink="estadistiques" routerLinkActive="actiu" ariaCurrentWhenActive="page">
           <svg lucideChartColumn></svg>
@@ -47,7 +46,6 @@
   <div class="contingut">
     <router-outlet />
   </div>
-  <!-- Idees de la IA (F7): només el màster, i no a la mateixa pàgina d'idees. -->
   @if (context.isMaster() && !ideasActive()) {
     <app-ideas-bubble />
   }

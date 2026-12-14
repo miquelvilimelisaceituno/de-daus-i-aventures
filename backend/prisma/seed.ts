@@ -1,17 +1,3 @@
-/**
- * Script de dades reals d'«El final infinit» (substitueix el seed de prova).
- * Carrega la campanya a través de l'API amb el compte del màster: vegeu data/final-infinit/carrega.ts.
- *
- *   npm run db:seed
- *
- * Variables d'entorn (al .env del backend o a la mateixa ordre):
- *   SEED_API_URL          http://localhost:3000/api (dda-dev) o https://dda-api-i5cj.onrender.com/api
- *   SEED_IMAGE_BASE_URL   http://localhost:4200 o https://de-daus-i-aventures.vercel.app
- *   SEED_MASTER_UID       uid de Firebase del màster (ha d'haver entrat a l'app d'aquell entorn)
- *   FIREBASE_WEB_API_KEY  la apiKey pública de Firebase (la del frontend)
- *   FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY  (les del backend)
- * Només per provar en local amb el backend en mode test: SEED_ID_TOKEN=test:<uid> (D21).
- */
 import { config } from 'dotenv';
 import { carregaCampanya, type ApiClient } from './data/final-infinit/carrega';
 import { DADES } from './data/final-infinit';
@@ -24,10 +10,6 @@ function required(name: string): string {
   return value;
 }
 
-/**
- * Token del màster sense demanar-ne la contrasenya: firebase-admin crea un token
- * personalitzat per al seu uid i Firebase el canvia per un token d'identitat (1 h).
- */
 async function masterIdToken(): Promise<string> {
   if (process.env.SEED_ID_TOKEN) return process.env.SEED_ID_TOKEN;
 
@@ -54,7 +36,6 @@ async function masterIdToken(): Promise<string> {
   return ((await res.json()) as { idToken: string }).idToken;
 }
 
-/** Client de l'API amb fetch. Render (pla gratuït) pot trigar fins a un minut a despertar-se. */
 function fetchClient(apiUrl: string, token: string): ApiClient {
   async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
     const res = await fetch(`${apiUrl.replace(/\/+$/, '')}${path}`, {
@@ -81,7 +62,6 @@ async function main() {
   const imageBaseUrl = required('SEED_IMAGE_BASE_URL');
   const api = fetchClient(apiUrl, await masterIdToken());
 
-  // El màster ha de tenir perfil en aquesta API (taula users, D44).
   const me = await api.get<{ name: string }>('/me').catch(() => {
     throw new Error("El màster no té perfil en aquesta API: entra primer a l'app d'aquest entorn amb el seu compte");
   });

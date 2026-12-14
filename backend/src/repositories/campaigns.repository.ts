@@ -2,10 +2,6 @@ import { prisma } from '../db/prisma';
 import type { Db } from '../db/types';
 import type { Prisma } from '../generated/prisma/client';
 
-// Accés a la taula campaigns. Només Prisma: cap regla de negoci.
-// Cada funció accepta `db` (per defecte, prisma) per poder-se fer servir dins d'una transacció.
-
-// Llista blanca de camps de la campanya que surten a «Les meves campanyes» (D33).
 export const CAMPAIGN_SELECT = {
   id: true,
   name: true,
@@ -15,7 +11,6 @@ export const CAMPAIGN_SELECT = {
   archivedAt: true,
 } as const satisfies Prisma.CampaignSelect;
 
-// Detall (/api/campaigns/:cid): també la configuració de les invitacions i també la imatge del mapa (F6).
 export const CAMPAIGN_DETAIL_SELECT = {
   ...CAMPAIGN_SELECT,
   mapImageUrl: true,
@@ -35,10 +30,6 @@ export interface CampaignData {
   maxPlayers?: number;
 }
 
-/**
- * Crea la campanya i la pertinença de màster en una sola escriptura niuada:
- * si falla la pertinença, la campanya tampoc es crea.
- */
 export function createWithMaster(
   userId: string,
   data: CampaignData & { name: string },
@@ -59,7 +50,6 @@ export function update(id: string, data: CampaignData, db: Db = prisma) {
   return db.campaign.update({ where: { id }, data, select: CAMPAIGN_DETAIL_SELECT });
 }
 
-/** Arxivar (una data) o desarxivar (null) la campanya. */
 export function setArchivedAt(id: string, archivedAt: Date | null, db: Db = prisma) {
   return db.campaign.update({ where: { id }, data: { archivedAt }, select: CAMPAIGN_DETAIL_SELECT });
 }
@@ -68,7 +58,6 @@ export function updateInviteCode(id: string, inviteCode: string, db: Db = prisma
   return db.campaign.update({ where: { id }, data: { inviteCode }, select: { inviteCode: true } });
 }
 
-/** Fila tal com la retorna la consulta SQL (noms de columna, no de Prisma). */
 interface LockedCampaignRow {
   id: string;
   invite_open: boolean;
@@ -76,11 +65,6 @@ interface LockedCampaignRow {
   archived_at: Date | null;
 }
 
-/**
- * Busca la campanya pel codi i la bloqueja (FOR UPDATE) fins al final de la transacció.
- * Només té sentit dins d'una transacció (`db` = tx). SQL directe perquè Prisma no sap
- * escriure FOR UPDATE; el codi va com a paràmetre, sense risc d'injecció SQL.
- */
 export async function lockByInviteCode(code: string, db: Db) {
   const [row] = await db.$queryRaw<LockedCampaignRow[]>`
     SELECT id, invite_open, max_players, archived_at

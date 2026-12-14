@@ -2,12 +2,6 @@ import { Component, forwardRef, input, signal, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { UniqueIdService } from '../../unique-id.service';  
 
-/**
- * Camp de formulari de la Guia d'estil: etiqueta, input i missatge d'error.
- * Funciona amb formularis reactius:
- * <app-field label="Email" type="email" formControlName="email" [error]="emailError()" />
- */
-
 @Component({
   imports: [],
   selector: 'app-field',
@@ -19,7 +13,6 @@ export class Field implements ControlValueAccessor {
   readonly label = input.required<string>();
   readonly type = input<'text' | 'email' | 'password' | 'number' | 'datetime-local'>('text');
   readonly autocomplete = input('off');
-  /** Missatge d'error ja traduït. Null o buit → sense error. */
   readonly error = input<string | null>(null);
 
   protected readonly id = inject(UniqueIdService).next('camp');
@@ -30,7 +23,6 @@ export class Field implements ControlValueAccessor {
   private onChange: (value: string) => void = () => {};
   protected onTouched: () => void = () => {};
 
-  // ControlValueAccessor: com parla el formulari amb aquest component.
   writeValue(value: string | null): void {
     this.value.set(value ?? '');
   }

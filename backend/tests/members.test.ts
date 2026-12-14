@@ -6,7 +6,6 @@ import { resetDb } from './helpers/db';
 
 const app = createApp();
 
-// D21: amb NODE_ENV=test, "test:<uid>" és un token vàlid per a aquest uid.
 const as = (uid: string) => ({ Authorization: `Bearer test:${uid}` });
 
 let cid: string;
@@ -26,7 +25,6 @@ beforeEach(async () => {
       { id: 'anna', name: 'Anna' },
     ],
   });
-  // El màster s'afegeix l'últim per comprovar que surt primer igualment.
   const campaign = await prisma.campaign.create({
     data: { name: 'El final infinit', inviteCode: 'DRAC2024' },
   });

@@ -15,22 +15,15 @@ import * as L from 'leaflet';
 import { ImageSize, toLatLng, toPercent } from '../map-data';
 import { MapImageLoader } from '../map-image.service';
 
-/** Una posició al mapa, en percentatge de la imatge (com a l'API). */
 export interface MapPin {
   mapX: number;
   mapY: number;
 }
 
-/**
- * Minimapa per marcar on és un lloc (HU-65): la imatge de la campanya amb un sol pin. Si és editable,
- * clicar-lo hi posa el pin i emet la posició; si no, només el mostra. El formulari d'encontre el
- * carrega amb @defer: Leaflet només es baixa quan cal.
- */
 @Component({
   selector: 'app-pin-picker',
   styleUrl: './pin-picker.scss',
   templateUrl: './pin-picker.html',
-  // El pin el crea Leaflet: sense encapsulació perquè els estils hi arribin (com a la pàgina del mapa).
   encapsulation: ViewEncapsulation.None,
 })
 export class PinPicker {
@@ -39,7 +32,6 @@ export class PinPicker {
   readonly imageUrl = input.required<string>();
   readonly pin = input<MapPin | null>(null);
   readonly editable = input(false);
-  /** El nom del lloc, per a la descripció accessible del minimapa. */
   readonly name = input('');
   readonly picked = output<MapPin>();
 
@@ -70,7 +62,6 @@ export class PinPicker {
       if (size) this.createMap(this.container().nativeElement, this.imageUrl(), size);
     });
 
-    // El pin: es torna a dibuixar quan canvia.
     effect(() => {
       const pin = this.pin();
       const size = this.size();
@@ -109,7 +100,6 @@ export class PinPicker {
     this.map = map;
   }
 
-  /** Clicar el minimapa: només si és editable. */
   clicked(latlng: L.LatLng, size: ImageSize) {
     if (!this.editable()) return;
     this.picked.emit(toPercent(latlng.lat, latlng.lng, size));

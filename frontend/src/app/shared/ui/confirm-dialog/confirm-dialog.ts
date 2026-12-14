@@ -2,10 +2,6 @@ import { Component, ElementRef, OnDestroy, inject, signal, viewChild } from '@an
 import { Button } from '../button/button';
 import { ConfirmHost, ConfirmService } from './confirm.service';
 
-/**
- * El diàleg de confirmació de l'app: un <dialog> modal amb la pregunta i dos botons.
- * Escape o «Cancel·la» responen que no. Només n'hi ha un, a l'App (app.html).
- */
 @Component({
   imports: [Button],
   selector: 'app-confirm-dialog',
@@ -30,7 +26,6 @@ export class ConfirmDialog implements ConfirmHost, OnDestroy {
   }
 
   open(message: string, confirmLabel: string): Promise<boolean> {
-    // Si ja n'hi havia una d'oberta, aquella respon que no.
     this.answer(false);
     this.message.set(message);
     this.confirmLabel.set(confirmLabel);

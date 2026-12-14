@@ -13,7 +13,6 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-/** Generador de prova: retorna els codis en ordre. */
 function codes(...values: string[]) {
   return () => values.shift() ?? 'ULTIM234';
 }

@@ -1,5 +1,4 @@
 export const environment = {
-  // URL del backend a Render.
   apiUrl: 'https://dda-api-i5cj.onrender.com/api',
   firebase: {
     apiKey: 'AIzaSyBO8wMyhYk4od0cD5Bjmpw4TDGNDMzcGz4',

@@ -3,9 +3,6 @@ import * as statsRepository from '../repositories/stats.repository';
 import type { StatsFilters } from '../schemas/stats.schemas';
 import type { CampaignMember } from './campaign-member';
 
-// Estadístiques de la campanya (F8): HU-80 i HU-81.
-// Només compten els encontres jugats, per a tothom (decisió de l'usuari, 12/12).
-
 export const TOP_LOCATIONS = 5;
 
 const SESSION_STATUSES = ['scheduled', 'played', 'cancelled'] as const satisfies readonly SessionStatus[];
@@ -18,11 +15,9 @@ export interface Stats {
   topLocations: { id: string; name: string; count: number }[];
 }
 
-/** Un objecte amb totes les claus a 0: així les gràfiques sempre tenen les mateixes barres. */
 const zeros = <K extends string>(keys: readonly K[]) =>
   Object.fromEntries(keys.map((key) => [key, 0])) as Record<K, number>;
 
-/** Les dades que llegeix el servei, tal com surten dels repositoris. */
 export interface StatsRows {
   sessions: { id: string; number: number; title: string; status: SessionStatus }[];
   bySessionAndType: { sessionId: string; type: EncounterType; _count: { _all: number } }[];
@@ -30,7 +25,6 @@ export interface StatsRows {
   names: { id: string; name: string }[];
 }
 
-/** Munta la resposta a partir dels recomptes. Funció pura: es prova sense BD. */
 export function buildStats({ sessions, bySessionAndType, byLocation, names }: StatsRows): Stats {
   const sessionsByStatus = zeros(SESSION_STATUSES);
   for (const session of sessions) sessionsByStatus[session.status] += 1;
@@ -59,7 +53,6 @@ export function buildStats({ sessions, bySessionAndType, byLocation, names }: St
   };
 }
 
-/** GET .../stats: qualsevol membre. El jugador no rep cap lloc secret (D3). */
 export async function getStats(me: CampaignMember, filters: StatsFilters): Promise<Stats> {
   const revealedOnly = me.role !== 'master';
   const sessions = await statsRepository.findSessions(me.campaignId, filters);

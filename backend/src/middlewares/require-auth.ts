@@ -1,7 +1,6 @@
 import type { Request, RequestHandler } from 'express';
 import { verifyToken, type AuthUser } from '../auth/verify-token';
 
-// Afegeix req.auth al tipus Request d'Express.
 declare global {
   namespace Express {
     interface Request {
@@ -10,7 +9,6 @@ declare global {
   }
 }
 
-/** Exigeix "Authorization: Bearer <token>". Si falta o no és vàlid → 401. */
 export const requireAuth: RequestHandler = async (req, res, next) => {
   const header = req.headers.authorization;
   const token = header?.startsWith('Bearer ') ? header.slice(7).trim() : '';
@@ -30,7 +28,6 @@ export const requireAuth: RequestHandler = async (req, res, next) => {
   next();
 };
 
-/** L'usuari autenticat. Només es pot cridar en rutes que passen per requireAuth. */
 export function currentUser(req: Request): AuthUser {
   if (!req.auth) throw new Error('Falta requireAuth en aquesta ruta');
   return req.auth;

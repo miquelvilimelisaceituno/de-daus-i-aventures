@@ -50,7 +50,6 @@
   object-fit: cover;
 }
 
-// Respecta els salts de línia que escriu el màster.
 .descripcio {
   white-space: pre-line;
 }
@@ -93,8 +92,6 @@
   font-style: italic;
 }
 
-// L'error d'una acció (com «Arxiva-la en lloc d'eliminar-la») no tenia estil i passava
-// desapercebut (prova final, 14/12): ara és un avís vermell al costat dels botons.
 .missatge.error {
   margin: var(--esp-4) 0 0;
   padding: var(--esp-3) var(--esp-4);

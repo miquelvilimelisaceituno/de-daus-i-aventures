@@ -1,14 +1,8 @@
 import type { EncounterType, EntityType } from '../generated/prisma/enums';
 import type { IdeasPrompt } from './claude-client';
 
-// Muntatge del prompt de les idees (F7, HU-71). Funció pura: es prova sense BD ni Claude.
-// No hi va mai cap id, cap membre ni cap nom o correu d'usuari (D57).
-
-/** Descripció de cada entitat, com a màxim (HU-71). */
 export const ENTITY_DESCRIPTION_MAX = 300;
-/** Només les últimes sessions jugades porten la descripció dels encontres (HU-71). */
 export const SESSIONS_WITH_DESCRIPTIONS = 3;
-/** Mida màxima del text de la campanya: unes 15.000 tokens, sempre al tram barat (HU-71). */
 export const MAX_CONTEXT_CHARS = 60_000;
 
 export interface StoryEncounter {
@@ -65,10 +59,6 @@ function encounterLines(encounter: StoryEncounter, withDescription: boolean): st
   return lines;
 }
 
-/**
- * El text de la campanya. `describedFrom`: les sessions amb número igual o més gran porten la
- * descripció dels seus encontres.
- */
 function storyText(story: Story, focus: string | undefined, describedFrom: number): string {
   const lines = [`# Campanya «${story.campaignName}»`, '', '## Sessions jugades'];
   if (story.played.length === 0) lines.push('Encara no s\'ha jugat cap sessió.');
@@ -102,15 +92,9 @@ function storyText(story: Story, focus: string | undefined, describedFrom: numbe
   return lines.join('\n');
 }
 
-/**
- * Munta el prompt. Si el text passa de MAX_CONTEXT_CHARS, primer es treuen les descripcions
- * dels encontres, de la sessió més antiga a la més nova; si encara no hi cap, es talla.
- * El text del màster va al final perquè no es perdi mai.
- */
 export function buildIdeasPrompt(story: Story, focus?: string): IdeasPrompt {
   const numbers = story.played.map((s) => s.number);
   const recent = numbers.slice(-SESSIONS_WITH_DESCRIPTIONS);
-  // Llindars possibles: primer les 3 últimes amb descripció; després 2, 1 i cap.
   const thresholds = [...recent, Number.POSITIVE_INFINITY];
 
   let user = '';

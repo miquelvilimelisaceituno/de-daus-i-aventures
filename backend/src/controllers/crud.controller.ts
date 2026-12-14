@@ -5,9 +5,6 @@ import type { CampaignMember } from '../services/campaign-member';
 import type { CrudService } from '../services/crud.service';
 import { NotFoundError } from '../services/errors';
 
-// Controlador comú de les 5 rutes CRUD d'un recurs de la campanya (CRUD §3.1).
-// Valida la query i el cos amb els esquemes del recurs i respon amb la seva vista.
-
 export interface CrudSchemas<Create, Update, Filters> {
   create: z.ZodType<Create>;
   update: z.ZodType<Update>;
@@ -16,7 +13,6 @@ export interface CrudSchemas<Create, Update, Filters> {
 
 type View<Row> = (me: CampaignMember, row: Row) => unknown;
 
-/** L'id de la URL. Si no és un UUID (universally unique identifier), el recurs no pot existir → 404 (no un 500 de PostgreSQL). */
 export function resourceId(req: Request): string {
   const parsed = z.uuid().safeParse(req.params.id);
   if (!parsed.success) throw new NotFoundError();

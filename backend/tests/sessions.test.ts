@@ -7,14 +7,12 @@ import { resetDb } from './helpers/db';
 
 const app = createApp();
 
-// D21: amb NODE_ENV=test, "test:<uid>" és un token vàlid per a aquest uid.
 const as = (uid: string) => ({ Authorization: `Bearer test:${uid}` });
 
 let cid: string;
 const url = (path = '') => `/api/campaigns/${cid}/sessions${path}`;
 const numbers = (body: { number: number }[]) => body.map((s) => s.number);
 
-/** Les dades es preparen amb Prisma; l'API només es fa servir per a l'acció que es prova. */
 function session(number: number, extra: { status?: SessionStatus; startsAt?: Date; endsAt?: Date } = {}) {
   return prisma.session.create({
     data: {
@@ -27,7 +25,6 @@ function session(number: number, extra: { status?: SessionStatus; startsAt?: Dat
   });
 }
 
-/** Un encontre de la sessió, per provar la regla d'eliminar. */
 function encounter(sessionId: string, status: 'planned' | 'played') {
   return prisma.encounter.create({
     data: { campaignId: cid, sessionId, position: 1, title: 'Emboscada al pont', type: 'combat', status },
@@ -91,7 +88,6 @@ describe('POST /api/campaigns/:cid/sessions (HU-20)', () => {
 
     expect(res.status).toBe(201);
     expect(res.body.number).toBe(1);
-    // Es desa en UTC (D29).
     expect(res.body.startsAt).toBe('2026-11-28T16:00:00.000Z');
   });
 
@@ -208,9 +204,9 @@ describe('GET /api/campaigns/:cid/sessions (HU-23)', () => {
   });
 
   it('filters by a date range [from, to) for the calendar', async () => {
-    await session(1); // 01/11
-    await session(15); // 15/11
-    await session(30); // 30/11
+    await session(1);
+    await session(15);
+    await session(30);
 
     const res = await request(app)
       .get(url('?from=2026-11-01T17:00:00.000Z&to=2026-11-30T17:00:00.000Z'))

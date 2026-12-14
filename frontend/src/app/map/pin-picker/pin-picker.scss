@@ -1,7 +1,5 @@
-// Els estils de Leaflet: el minimapa es carrega amb @defer, i aquests estils amb ell.
 @use 'leaflet/dist/leaflet.css';
 
-// Sense encapsulació: tot dins d'app-pin-picker perquè no toqui res més.
 app-pin-picker {
   display: block;
 

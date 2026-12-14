@@ -9,9 +9,7 @@ import { resetDb } from '../helpers/db';
 const feature = loadFeature(path.join(__dirname, '../../../features/unir-se.feature'));
 const app = createApp();
 
-// Als escenaris els usuaris tenen nom («Laia»); el seu uid de prova és el nom en minúscules.
 const uid = (name: string) => name.toLowerCase();
-// D21: amb NODE_ENV=test, "test:<uid>" és un token vàlid per a aquest uid.
 const as = (name: string) => ({ Authorization: `Bearer test:${uid(name)}` });
 const ROLES: Record<string, string> = { Jugador: 'player', Màster: 'master' };
 
@@ -30,8 +28,6 @@ defineFeature(feature, (test) => {
 
   const join = (name: string, code: string) =>
     request(app).post('/api/campaigns/join').set(as(name)).send({ code });
-
-  // Passos que comparteixen tots els escenaris -----------------------------------
 
   const background = (given: DefineStepFunction, and: DefineStepFunction) => {
     given(
@@ -71,8 +67,6 @@ defineFeature(feature, (test) => {
       expect(res.status).toBeGreaterThanOrEqual(400);
       expect(res.body.error).toBe(message);
     });
-
-  // Escenaris --------------------------------------------------------------------
 
   test('Codi vàlid', ({ given, and, when, then }) => {
     background(given, and);

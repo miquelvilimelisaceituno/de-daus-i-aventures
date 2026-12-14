@@ -33,7 +33,7 @@ describe('LoginPage', () => {
     const fixture = TestBed.createComponent(LoginPage);
     if (returnUrl) fixture.componentRef.setInput('returnUrl', returnUrl);
     await fixture.whenStable();
-    await settle(); // l'AuthService rep "sense sessió" del gateway
+    await settle();
 
     const page = fixture.nativeElement as HTMLElement;
     const [email, password] = Array.from(page.querySelectorAll('input'));

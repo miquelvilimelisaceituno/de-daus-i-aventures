@@ -19,7 +19,6 @@ export class LoginPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  /** ?returnUrl=... de l'adreça (withComponentInputBinding). El posaran els guards. */
   readonly returnUrl = input<string>();
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
@@ -29,7 +28,6 @@ export class LoginPage {
 
   protected readonly pending = signal(false);
   protected readonly submitted = signal(false);
-  /** Error de Firebase (credencials, xarxa...), ja traduït. */
   protected readonly formError = signal<string | null>(null);
 
   protected emailError(): string | null {
@@ -64,7 +62,6 @@ export class LoginPage {
     }
   }
 
-  // Els errors es mostren quan l'usuari ha sortit del camp o ha intentat enviar.
   private showErrors(control: AbstractControl): boolean {
     return control.invalid && (control.touched || this.submitted());
   }

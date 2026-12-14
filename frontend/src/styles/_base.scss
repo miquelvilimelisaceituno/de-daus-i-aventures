@@ -6,8 +6,6 @@
 
 body {
   margin: 0;
-  // Textura de paper molt subtil (D64): public/marca/paper.svg, soroll al 5 % d'opacitat.
-  // No canvia el contrast del text (es calcula sobre --c-fons).
   background-color: var(--c-fons);
   background-image: url('/marca/paper.svg');
   color: var(--c-text);
@@ -33,14 +31,11 @@ a {
   &:hover { color: var(--c-primari-hover); }
 }
 
-// Focus de teclat: mai s'amaga (Guia d'estil)
 :focus-visible {
   outline: 2px solid var(--c-primari);
   outline-offset: 2px;
 }
 
-// Filigrana daurada (D64): public/marca/filigrana.svg fet servir com a màscara, perquè el color
-// sigui el token --c-or. La fan servir el títol de pàgina (ornament 1) i el separador (ornament 2).
 $filigrana: url('/marca/filigrana.svg');
 
 @mixin filigrana($amplada) {
@@ -51,7 +46,6 @@ $filigrana: url('/marca/filigrana.svg');
   mask: $filigrana center / contain no-repeat;
 }
 
-// Ornament 1: filigrana de 120 px sota el títol de pàgina
 .titol-pagina {
   position: relative;
   padding-bottom: var(--esp-6);
@@ -65,8 +59,6 @@ $filigrana: url('/marca/filigrana.svg');
   }
 }
 
-// Targetes que porten a una altra pàgina (D64): en passar-hi per sobre, o amb el focus a
-// l'enllaç, s'aixequen 2 px i la vora es torna daurada. Sense moviment: només la vora.
 .targeta-clicable {
   transition:
     transform 0.15s ease,
@@ -88,7 +80,6 @@ $filigrana: url('/marca/filigrana.svg');
   }
 }
 
-// Transicions entre pàgines (D64, withViewTransitions a app.config.ts): fos encadenat de 0,2 s.
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.2s;
@@ -102,9 +93,6 @@ $filigrana: url('/marca/filigrana.svg');
   }
 }
 
-// Llistes de targetes (D64): cada element apareix amb un fos i pujant 8 px, 40 ms després de
-// l'anterior; a partir del 9è, tots alhora. «backwards» només aplica l'estat inicial durant
-// l'espera: en acabar, no queda cap transform que tapi el de .targeta-clicable.
 .esglaonada > * {
   animation: apareix 0.25s ease backwards;
 }
@@ -132,13 +120,11 @@ $filigrana: url('/marca/filigrana.svg');
   }
 }
 
-// Ornament 2: separador de secció, una línia fina amb la filigrana al centre (D64)
 hr {
   position: relative;
   height: 16px;
   margin: var(--esp-6) 0;
   border: 0;
-  // La línia s’atura 62 px abans del centre a cada costat, on va la filigrana.
   background: linear-gradient(
       to right,
       var(--c-or) calc(50% - 62px),
@@ -156,7 +142,6 @@ hr {
   }
 }
 
-// Text només per a lectors de pantalla (botons amb només una icona)
 .sr-only {
   position: absolute;
   width: 1px;

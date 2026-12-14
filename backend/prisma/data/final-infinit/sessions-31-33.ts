@@ -1,8 +1,3 @@
-/**
- * Sessions 31–33 d'«El final infinit» (03/04/2026 – 15/05/2026): els nomorts del camí, el monstre alat
- * dels Caçadors del Ferro i l'arribada a Yrrossa.
- * Resums escrits amb paraules pròpies; el dia in-game, al començament (F2b fora).
- */
 import type { SessioSeed } from './tipus';
 
 export const SESSIONS_31_33: readonly SessioSeed[] = [

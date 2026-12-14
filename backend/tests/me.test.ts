@@ -6,7 +6,6 @@ import { resetDb } from './helpers/db';
 
 const app = createApp();
 
-// D21: con NODE_ENV=test, "test:<uid>" es un token válido para ese uid.
 const as = (uid: string) => ({ Authorization: `Bearer test:${uid}` });
 
 beforeEach(async () => {

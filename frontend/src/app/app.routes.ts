@@ -6,20 +6,18 @@ import { masterGuard } from './campaigns/master-guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'campanyes', pathMatch: 'full' },
-  // Només per a qui no ha iniciat sessió
   {
     path: 'login',
     loadComponent: () => import('./auth/login-page/login-page').then((m) => m.LoginPage),
     canActivate: [guestGuard],
-    data: { capcalera: false }, // el logo gran ja és a la pàgina (D64)
+    data: { capcalera: false },
   },
   {
     path: 'register',
     loadComponent: () => import('./auth/register-page/register-page').then((m) => m.RegisterPage),
     canActivate: [guestGuard],
-    data: { capcalera: false }, // el logo gran ja és a la pàgina (D64)
+    data: { capcalera: false },
   },
-  // Privades
   { 
     path: 'campanyes',
     loadComponent: () => import('./campaigns/campaigns-page/campaigns-page').then((m) => m.CampaignsPage),
@@ -30,7 +28,6 @@ export const routes: Routes = [
     loadComponent: () => import('./auth/profile-page/profile-page').then((m) => m.ProfilePage),
     canActivate: [authGuard],
   },
-  // Dins d'una campanya (només membres actius). 
   {
     path: 'c/:id',
     canActivate: [authGuard, campaignMemberGuard],
@@ -40,7 +37,6 @@ export const routes: Routes = [
         path: '',
         loadComponent: () => import('./campaigns/campaign-home/campaign-home').then((m) => m.CampaignHome),
       },
-      // Compendi (F3). «nova» va abans de «:entityId»: si no, es prendria per un id.
       {
         path: 'compendi',
         children: [
@@ -67,7 +63,6 @@ export const routes: Routes = [
           },
         ],
       },
-            // Diari (F2). «nova» va abans de «:sessionId»: si no, es prendria per un id.
       {
         path: 'diari',
         children: [
@@ -93,7 +88,6 @@ export const routes: Routes = [
           },
         ],
       },
-      // Encontres (F2): la llista amb filtres i un sol formulari per crear-los i editar-los.
       {
         path: 'encontres',
         children: [
@@ -113,7 +107,6 @@ export const routes: Routes = [
               import('./diary/encounter-form-page/encounter-form-page').then((m) => m.EncounterFormPage),
             canActivate: [masterGuard],
           },
-          // Un encontre sol (prova final, 14/12): «nou» i «:encounterId/editar» ja han passat abans.
           {
             path: ':encounterId',
             loadComponent: () => import('./diary/encounter-page/encounter-page').then((m) => m.EncounterPage),
@@ -128,12 +121,10 @@ export const routes: Routes = [
         path: 'mapa',
         loadComponent: () => import('./map/map-page/map-page').then((m) => m.MapPage),
       },
-      // Estadístiques (F8): Chart.js es carrega amb la pàgina.
       {
         path: 'estadistiques',
         loadComponent: () => import('./stats/stats-page/stats-page').then((m) => m.StatsPage),
       },
-      // Idees de la IA (F7): només el màster. S'hi arriba amb la bombolla ✦.
       {
         path: 'idees',
         loadComponent: () => import('./ideas/ideas-page/ideas-page').then((m) => m.IdeasPage),

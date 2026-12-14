@@ -35,7 +35,6 @@ const entity = (id: string, type: Entity['type'], name: string, isSecret = false
   isSecret,
   archivedAt: null,
 });
-// El que retorna la llista del compendi al màster: sense les arxivades.
 const ENTITIES = [
   entity('e1', 'location', 'El pont de Ponent'),
   entity('e2', 'npc', 'Brugal el Vell'),
@@ -78,7 +77,6 @@ describe('EncounterFormPage', () => {
           provide: EntityService,
           useValue: { list: vi.fn().mockReturnValue(fakeResource(entities)), update: entityUpdate },
         },
-        // Als tests (jsdom) les imatges no es carreguen: el minimapa rep una mida inventada.
         { provide: MapImageLoader, useValue: { size: () => Promise.resolve({ width: 1200, height: 600 }) } },
       ],
     });
@@ -94,7 +92,6 @@ describe('EncounterFormPage', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  /** Els selectors, per ordre: tipus, sessió, estat i lloc. */
   const selects = (page: HTMLElement) => {
     const [type, sessionId, status, locationId] = page.querySelectorAll('select');
     return { type, sessionId, status, locationId };
@@ -158,7 +155,7 @@ describe('EncounterFormPage', () => {
       choose(selects(page).locationId, 'e1');
       checkboxes(page)[1].click();
       checkboxes(page)[0].click();
-      checkboxes(page)[1].click(); // el treu
+      checkboxes(page)[1].click();
       const textarea = page.querySelector('textarea')!;
       textarea.value = '  ';
       textarea.dispatchEvent(new Event('input'));

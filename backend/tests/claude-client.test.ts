@@ -7,8 +7,6 @@ import {
   MAX_OUTPUT_TOKENS,
 } from '../src/ai/claude-client';
 
-// F7 · Client de Claude (HU-71, HU-72). Sense xarxa: l'API real no es crida mai als tests.
-
 type MessagesApi = Pick<Anthropic['messages'], 'parse'>;
 
 const validIdeas = {
@@ -19,7 +17,6 @@ const validIdeas = {
   ],
 };
 
-/** Un `messages.parse` fals que respon el que li diem i recorda amb què l'han cridat. */
 function fakeMessages(response: { stop_reason: string; parsed_output: unknown }) {
   const parse = jest.fn(async (_params: unknown) => response);
   return { messages: { parse } as unknown as MessagesApi, parse };

@@ -3,24 +3,10 @@ import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { env } from '../config/env';
 import { claudeIdeasSchema, type ClaudeIdeas } from '../schemas/ideas.schemas';
 
-/**
- * Client de Claude (F7, D62). És l'únic fitxer que importa el SDK d'Anthropic.
- * Als tests no es crida mai l'API real: `claude.generateIdeas` se substitueix amb
- * `jest.spyOn`, com `verifyToken` amb els tokens simulats (D21).
- */
-
-/**
- * Sostre de la resposta (HU-71). 400 no arribava: tres llavors en català, en JSON, en fan més
- * (a producció la resposta quedava tallada). 1.024 tampoc no arribava sempre amb les dades
- * reals (prova final del 14/12: `stop_reason: max_tokens`). Amb 2.048 la petició continua
- * costant fraccions de cèntim, i una resposta tallada continua sent un error.
- */
 export const MAX_OUTPUT_TOKENS = 2048;
-/** 25 s per intent i 1 reintent: en el pitjor cas, uns 50 s (HU-72). */
 export const TIMEOUT_MS = 25_000;
 export const MAX_RETRIES = 1;
 
-/** El prompt ja muntat: instruccions (system) i dades de la campanya (user). */
 export interface IdeasPrompt {
   system: string;
   user: string;
@@ -28,22 +14,16 @@ export interface IdeasPrompt {
 
 export type GenerateIdeas = (prompt: IdeasPrompt) => Promise<ClaudeIdeas>;
 
-/** Falta ANTHROPIC_API_KEY: el servei ho converteix en un 503 (HU-72). */
 export class AiNotConfiguredError extends Error {
   constructor() {
     super('ANTHROPIC_API_KEY no està definida');
   }
 }
 
-/** Format de sortida estructurada: Claude respon un JSON amb aquesta forma. */
 export const ideasOutputFormat = zodOutputFormat(claudeIdeasSchema);
 
 type MessagesApi = Pick<Anthropic['messages'], 'parse'>;
 
-/**
- * Crida Claude i retorna les idees ja validades amb Zod. Qualsevol problema (error de l'API,
- * temps esgotat, resposta tallada o JSON que no passa l'esquema) acaba en una excepció.
- */
 export function createClaudeGenerator(messages: MessagesApi, model: string): GenerateIdeas {
   return async ({ system, user }) => {
     const message = await messages.parse({
@@ -79,7 +59,6 @@ function defaultGenerator(): GenerateIdeas {
   return createClaudeGenerator(client.messages, env.ANTHROPIC_MODEL);
 }
 
-/** Un objecte (i no una funció exportada) perquè els tests puguin fer jest.spyOn(claude, ...). */
 export const claude: { generateIdeas: GenerateIdeas } = {
   generateIdeas: defaultGenerator(),
 };

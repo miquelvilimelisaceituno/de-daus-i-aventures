@@ -1,8 +1,6 @@
-// Missatges per als errors de Firebase Auth que pot veure l'usuari al login i al registre.
 const WRONG_CREDENTIALS = 'Email o contrasenya incorrectes';
 
 const MESSAGES: Record<string, string> = {
-  // HU-02: no es diu si falla l'email o la contrasenya.
   'auth/invalid-credential': WRONG_CREDENTIALS,
   'auth/user-not-found': WRONG_CREDENTIALS,
   'auth/wrong-password': WRONG_CREDENTIALS,
@@ -16,7 +14,6 @@ const MESSAGES: Record<string, string> = {
 
 export const GENERIC_AUTH_ERROR = 'No s’ha pogut completar. Torna-ho a provar';
 
-/** Converteix un error de Firebase Auth en un missatge per a l'usuari. */
 export function authErrorMessage(err: unknown): string {
   const code = typeof err === 'object' && err !== null && 'code' in err ? String(err.code) : '';
   return MESSAGES[code] ?? GENERIC_AUTH_ERROR;

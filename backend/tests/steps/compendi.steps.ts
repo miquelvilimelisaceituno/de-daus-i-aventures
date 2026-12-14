@@ -10,9 +10,7 @@ import { resetDb } from '../helpers/db';
 const feature = loadFeature(path.join(__dirname, '../../../features/compendi.feature'));
 const app = createApp();
 
-// Als escenaris els usuaris tenen nom («Laia»); el seu uid de prova és el nom en minúscules.
 const uid = (name: string) => name.toLowerCase();
-// D21: amb NODE_ENV=test, "test:<uid>" és un token vàlid per a aquest uid.
 const as = (name: string) => ({ Authorization: `Bearer test:${uid(name)}` });
 
 defineFeature(feature, (test) => {
@@ -34,9 +32,6 @@ defineFeature(feature, (test) => {
     const list = await request(app).get(url()).set(as(name)).expect(200);
     return list.body.map((e: { name: string }) => e.name).join(', ');
   };
-
-  // Passos que comparteixen els escenaris ----------------------------------------
-  // Les dades es preparen amb Prisma: l'API només es fa servir per a l'acció que es prova.
 
   const background = (given: DefineStepFunction, and: DefineStepFunction) => {
     given(
@@ -91,8 +86,6 @@ defineFeature(feature, (test) => {
     when(/^la "(.*)" cerca "(.*)"$/, async (who: string, text: string) => {
       res = await request(app).get(url(`?q=${encodeURIComponent(text)}`)).set(as(who));
     });
-
-  // Escenaris -------------------------------------------------------------------
 
   test('Una entitat nova és secreta per defecte', ({ given, and, when, then }) => {
     background(given, and);

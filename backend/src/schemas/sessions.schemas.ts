@@ -12,15 +12,10 @@ const titleSchema = z
   .min(1, 'El títol és obligatori')
   .max(120, 'El títol pot tenir com a màxim 120 caràcters');
 const summarySchema = z.string().trim().max(5000).nullable().optional();
-/** Data i hora ISO 8601 amb zona («2026-11-28T17:00:00.000Z»). Es desa en UTC (D29). */
 const dateTimeSchema = z.iso
   .datetime({ offset: true, error: 'Data i hora no vàlides' })
   .transform((value) => new Date(value));
 
-/**
- * POST .../sessions (HU-20). Sempre es crea programada.
- * Sense número, el repositori posa l'últim + 1.
- */
 export const createSessionSchema = z
   .strictObject({
     number: numberSchema.optional(),
@@ -34,11 +29,6 @@ export const createSessionSchema = z
     path: ['endsAt'],
   });
 
-/**
- * PATCH .../sessions/:id. Tot opcional. L'estat només passa entre programada i jugada:
- * cancel·lar té la seva ruta (POST .../:id/cancel) i tornar a programar és status: 'scheduled'.
- * Que endsAt sigui posterior a startsAt ho comprova el servei, perquè pot arribar només un dels dos.
- */
 export const updateSessionSchema = z.strictObject({
   number: numberSchema.optional(),
   title: titleSchema.optional(),
@@ -48,7 +38,6 @@ export const updateSessionSchema = z.strictObject({
   status: z.enum(['scheduled', 'played'], 'Tria un estat: programada o jugada').optional(),
 });
 
-/** GET .../sessions?status=&from=&to= (el calendari de F5 fa servir from i to). */
 export const sessionFiltersSchema = z.object({
   status: z.enum(SESSION_STATUSES).optional(),
   from: dateTimeSchema.optional(),

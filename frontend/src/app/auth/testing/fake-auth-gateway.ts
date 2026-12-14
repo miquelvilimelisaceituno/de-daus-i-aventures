@@ -1,17 +1,14 @@
 import { AuthGateway, AuthUserInfo } from '../auth-gateway';
 
-/** AuthGateway per als tests: sense Firebase ni xarxa. */
 export class FakeAuthGateway implements AuthGateway {
     user: AuthUserInfo | null = null;
   token: string | null = null;
-  /** Si té valor, signIn i register el llancen (simula un error de Firebase). */
   failWith: unknown = null;
   readonly calls: string[] = [];
   private listener: ((user: AuthUserInfo | null) => void) | null = null;
 
   onAuthStateChanged(callback: (user: AuthUserInfo | null) => void): () => void {
     this.listener = callback;
-    // Com Firebase: la primera notificació arriba després, no dins de la crida.
     queueMicrotask(() => this.listener?.(this.user));
     return () => (this.listener = null);
   }
@@ -37,7 +34,6 @@ export class FakeAuthGateway implements AuthGateway {
     return this.token;
   }
 
-  /** Simula que Firebase notifica un canvi d'usuari. */
   emit(user: AuthUserInfo | null, token: string | null = null): void {
     this.user = user;
     this.token = token;

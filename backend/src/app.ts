@@ -21,15 +21,10 @@ export function createApp() {
   app.use('/api/campaigns', campaignsRouter);
   app.use('/api/me', meRouter);
 
-  // Qualsevol ruta que no existeix
   app.use((_req, res) => {
     res.status(404).json({ error: 'No trobat' });
   });
 
-  // Errors. Express 5 hi envia també els errors dels controladors async.
-  // - ZodError: un controlador ha validat un cos no vàlid → 400 { error, fields, general } (D44).
-  // - HttpError: un servei ha aplicat una regla de negoci → el seu codi.
-  // - La resta són errors no controlats → 500.
   const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     if (err instanceof z.ZodError) {
       sendValidationError(res, err);

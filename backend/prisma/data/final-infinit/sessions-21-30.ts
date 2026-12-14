@@ -1,9 +1,3 @@
-/**
- * Sessions 21–30 d'«El final infinit» (11/07/2025 – 20/03/2026): la baixada al Sotobscur per sota de
- * les granges de cucs, el rescat de Veta Swati, el títol d'Honrats del clan Estrellardent i el camí cap
- * al cap de gegant, on Malva desapareix.
- * Resums escrits amb paraules pròpies; el dia in-game, al començament (F2b fora).
- */
 import type { SessioSeed } from './tipus';
 
 export const SESSIONS_21_30: readonly SessioSeed[] = [

@@ -13,9 +13,6 @@ import { SessionService } from '../../diary/session.service';
 import { formatDateTime } from '../../shared/dates/date-time';
 import { ConfirmService } from '../../shared/ui/confirm-dialog/confirm.service';
 
-/**
- * Inici de la campanya (/c/:id) = diari (Sitemap): la propera sessió, l'última jugada amb l'enllaç a tota la crònica, i el grup.
- */
 @Component({
   imports: [RouterLink, Button, MemberList, Loading],
   selector: 'app-campaign-home',
@@ -36,7 +33,6 @@ export class CampaignHome {
   protected readonly sessions = this.sessionService.list(() => this.context.campaign()?.id);
   protected readonly formatDateTime = formatDateTime;
 
-    /** La programada que comença abans (encara que ja hagi passat l'hora: el màster no l'ha marcada). */
   protected readonly nextSession = computed(() =>
     this.sessions
       .value()
@@ -44,7 +40,6 @@ export class CampaignHome {
       .reduce<Session | undefined>((first, s) => (!first || s.startsAt < first.startsAt ? s : first), undefined),
   );
 
-  /** La jugada amb el número més alt: les sessions arriben en ordre de número. */
   protected readonly lastPlayed = computed(() =>
     this.sessions
       .value()
@@ -55,7 +50,6 @@ export class CampaignHome {
   protected readonly leaving = signal(false);
   protected readonly leaveError = signal<string | null>(null);
 
-  /** Sortir de la campanya (HU-15). Només els jugadors: el màster no pot sortir (MVP §5.2). */
   protected async leave(): Promise<void> {
     const campaign = this.context.campaign();
     const me = this.auth.profile();

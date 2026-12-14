@@ -10,9 +10,6 @@ import { createEncounterSchema } from '../src/schemas/encounters.schemas';
 import { createEntitySchema } from '../src/schemas/entities.schemas';
 import { createSessionSchema } from '../src/schemas/sessions.schemas';
 
-// Dades reals d'«El final infinit» (prisma/data/final-infinit): es validen amb els mateixos
-// esquemes que l'API, sense BD, perquè un error a les dades falli a la CI i no en executar el script.
-
 const IMAGES_DIR = resolve(__dirname, '../../frontend/public/campanya');
 const FAKE_ID = '00000000-0000-4000-8000-000000000000';
 const entitats = Object.entries(ENTITATS) as [ClauEntitat, (typeof ENTITATS)[ClauEntitat]][];

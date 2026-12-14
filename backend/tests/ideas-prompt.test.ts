@@ -8,8 +8,6 @@ import {
   type StoryEncounter,
 } from '../src/ai/ideas-prompt';
 
-// F7 · Muntatge del prompt de les idees (HU-71). Funció pura: sense BD ni Claude.
-
 const encounter = (title: string, extra: Partial<StoryEncounter> = {}): StoryEncounter => ({
   title,
   type: 'combat',
