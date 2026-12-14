@@ -36,6 +36,10 @@ const masterOnly = [requireRole('master'), requireActiveCampaign];
 campaignRouter.get('/', campaignsController.getDetail);
 campaignRouter.patch('/', ...masterOnly, campaignsController.update);
 campaignRouter.post('/invite-code', ...masterOnly, campaignsController.regenerateInviteCode);
+// Arxivar (HU-17): només una campanya activa (409 si ja ho està). Desarxivar: només el rol,
+// perquè una campanya arxivada no passaria requireActiveCampaign.
+campaignRouter.post('/archive', ...masterOnly, campaignsController.archive);
+campaignRouter.post('/unarchive', requireRole('master'), campaignsController.unarchive);
 campaignRouter.get('/members', membersController.list);
 campaignRouter.delete('/members/:userId', membersController.remove);
 // Estadístiques (F8): només lectura, també en una campanya arxivada.

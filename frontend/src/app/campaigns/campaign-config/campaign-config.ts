@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { apiErrorMessage } from '../../shared/http/api-error';
 import { Button } from '../../shared/ui/button/button';
@@ -9,6 +9,7 @@ import { Member } from '../campaign.model';
 import { CampaignContext } from '../campaign-context.service';
 import { CampaignService } from '../campaign.service';
 import { MemberList } from '../member-list/member-list';
+import { ConfirmService } from '../../shared/ui/confirm-dialog/confirm.service';
 
 /** Mateixes regles que PATCH /api/campaigns/:cid. */
 const MAX_PLAYERS_MIN = 1;
@@ -28,6 +29,7 @@ const MAP_URL_MAX = 500;
   templateUrl: './campaign-config.html',
 })
 export class CampaignConfig {
+  private readonly confirmService = inject(ConfirmService);
   protected readonly context = inject(CampaignContext);
   private readonly campaignService = inject(CampaignService);
 
@@ -85,6 +87,9 @@ export class CampaignConfig {
   protected readonly mapSaved = signal(false);
   protected readonly mapError = signal<string | null>(null);
   // Membres
+  protected readonly archiving = signal(false);
+  protected readonly archiveError = signal<string | null>(null);
+
   protected readonly expelling = signal(false);
   protected readonly membersError = signal<string | null>(null);
 
@@ -99,10 +104,47 @@ export class CampaignConfig {
       this.imageForm.setValue({ imageUrl: campaign.imageUrl ?? '' });
       this.mapForm.setValue({ mapImageUrl: campaign.mapImageUrl ?? '' });
     }
-    if (this.context.isArchived()) {
-      this.form.disable();
-      this.imageForm.disable();
-      this.mapForm.disable();
+    this.lockForms(this.context.isArchived());
+    // La casella «Invitacions obertes» es desa sola en canviar-la (prova final, 14/12).
+    this.form.controls.inviteOpen.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => void this.save());
+  }
+
+  /** Una campanya arxivada és només de lectura: els formularis es desactiven. */
+  private lockForms(archived: boolean) {
+    for (const form of [this.form, this.imageForm, this.mapForm]) {
+      // Sense events: activar o desactivar no és un canvi del màster i no s'ha de desar.
+      if (archived) form.disable({ emitEvent: false });
+      else form.enable({ emitEvent: false });
+    }
+  }
+
+  /** Arxivar o desarxivar la campanya (HU-17). Arxivar demana confirmació. */
+  protected async toggleArchived(): Promise<void> {
+    const campaign = this.context.campaign();
+    if (!campaign || this.archiving()) return;
+    const archived = this.context.isArchived();
+    if (
+      !archived &&
+      !(await this.confirmService.ask(
+        'Vols arxivar la campanya? Quedarà només de lectura per a tothom i no s’hi podrà unir ningú. La podràs desarxivar.',
+        'Arxiva',
+      ))
+    ) {
+      return;
+    }
+
+    this.archiving.set(true);
+    this.archiveError.set(null);
+    try {
+      const updated = archived
+        ? await this.campaignService.unarchive(campaign.id)
+        : await this.campaignService.archive(campaign.id);
+      this.context.patch(updated);
+      this.lockForms(this.context.isArchived());
+    } catch (error) {
+      this.archiveError.set(apiErrorMessage(error, 'No s’ha pogut canviar. Torna-ho a provar'));
+    } finally {
+      this.archiving.set(false);
     }
   }
 
@@ -162,8 +204,8 @@ export class CampaignConfig {
   }
 
   /** Treu el mapa: els pins dels llocs no es perden, i tornen a sortir amb una imatge nova. */
-  protected removeMap(): Promise<void> | void {
-    if (!confirm('Vols treure el mapa? Els llocs conserven la seva posició.')) return;
+  protected async removeMap(): Promise<void> {
+    if (!(await this.confirmService.ask('Vols treure el mapa? Els llocs conserven la seva posició.', 'Treu el mapa'))) return;
     // El que hi hagi escrit al camp no compta: potser és una adreça a mig escriure.
     this.mapForm.setValue({ mapImageUrl: '' });
     return this.updateMap(null);
@@ -202,7 +244,7 @@ export class CampaignConfig {
   protected async regenerateCode(): Promise<void> {
     const campaign = this.context.campaign();
     if (!campaign || this.regenerating()) return;
-    if (!confirm('El codi actual deixarà de funcionar a l’instant. Vols generar-ne un de nou?')) return;
+    if (!(await this.confirmService.ask('El codi actual deixarà de funcionar a l’instant. Vols generar-ne un de nou?', 'Genera’n un de nou'))) return;
 
     this.regenerating.set(true);
     this.codeError.set(null);
@@ -239,7 +281,7 @@ export class CampaignConfig {
   protected async expel(member: Member): Promise<void> {
     const campaign = this.context.campaign();
     if (!campaign || this.expelling()) return;
-    if (!confirm(`Segur que vols expulsar ${member.name}? Perdrà l’accés a la campanya a l’instant.`)) return;
+    if (!(await this.confirmService.ask(`Segur que vols expulsar ${member.name}? Perdrà l’accés a la campanya a l’instant.`, 'Expulsa'))) return;
 
     this.expelling.set(true);
     this.membersError.set(null);

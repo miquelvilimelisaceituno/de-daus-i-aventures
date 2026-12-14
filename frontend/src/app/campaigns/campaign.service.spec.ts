@@ -110,6 +110,20 @@ describe('CampaignService', () => {
     await expect(code).resolves.toBe('NOU12345');
   });
 
+  it('archives and unarchives a campaign with POST /api/campaigns/:id/archive and /unarchive (HU-17)', async () => {
+    const archived = service.archive('c1');
+    const archiveReq = httpMock.expectOne(`${URL}/c1/archive`);
+    expect(archiveReq.request.method).toBe('POST');
+    archiveReq.flush({ ...CAMPAIGN, archivedAt: '2026-12-14T16:00:00.000Z' });
+    expect((await archived).archivedAt).toBe('2026-12-14T16:00:00.000Z');
+
+    const unarchived = service.unarchive('c1');
+    const unarchiveReq = httpMock.expectOne(`${URL}/c1/unarchive`);
+    expect(unarchiveReq.request.method).toBe('POST');
+    unarchiveReq.flush({ ...CAMPAIGN, archivedAt: null });
+    expect((await unarchived).archivedAt).toBeNull();
+  });
+
   it('removes a member with DELETE /api/campaigns/:id/members/:userId', async () => {
     const removed = service.removeMember('c1', 'u2');
 

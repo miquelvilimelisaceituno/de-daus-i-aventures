@@ -43,6 +43,7 @@
         <h2 id="titol-invitacions" class="titol-seccio">Invitacions</h2>
 
         <label class="opcio">
+          <!-- La casella es desa sola en canviar-la (prova final, 14/12); el màxim, amb el botó. -->
           <input type="checkbox" formControlName="inviteOpen" />
           Invitacions obertes
         </label>
@@ -78,7 +79,7 @@
 
         @if (!context.isArchived()) {
           <button appButton type="submit" [disabled]="saving()">
-            {{ saving() ? 'Desant…' : 'Desa els canvis' }}
+            {{ saving() ? 'Desant…' : 'Desa aquest màxim de jugadors' }}
           </button>
         }
       </form>
@@ -192,6 +193,35 @@
             (expel)="expel($event)"
           />
         }
+      </section>
+    </app-card>
+
+    <app-card class="seccio">
+      <section aria-labelledby="titol-arxivar">
+        <h2 id="titol-arxivar" class="titol-seccio">Arxivar la campanya</h2>
+        @if (context.isArchived()) {
+          <p class="ajuda">
+            La campanya és només de lectura. Si la desarxives, es podrà tornar a editar i, amb les invitacions obertes,
+            s’hi podrà unir gent.
+          </p>
+        } @else {
+          <p class="ajuda">
+            Per a una campanya que ja no es juga: no se’n perd res, però queda només de lectura per a tothom i no s’hi
+            pot unir ningú. Es pot desarxivar.
+          </p>
+        }
+        @if (archiveError(); as message) {
+          <p class="missatge error" role="alert">{{ message }}</p>
+        }
+        <button appButton variant="secundari" type="button" [disabled]="archiving()" (click)="toggleArchived()">
+          @if (archiving()) {
+            Desant…
+          } @else if (context.isArchived()) {
+            Desarxiva la campanya
+          } @else {
+            Arxiva la campanya
+          }
+        </button>
       </section>
     </app-card>
   </main>
