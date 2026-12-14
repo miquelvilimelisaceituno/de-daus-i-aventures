@@ -92,3 +92,16 @@
   color: var(--c-text-sec);
   font-style: italic;
 }
+
+// L'error d'una acció (com «Arxiva-la en lloc d'eliminar-la») no tenia estil i passava
+// desapercebut (prova final, 14/12): ara és un avís vermell al costat dels botons.
+.missatge.error {
+  margin: var(--esp-4) 0 0;
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--c-error);
+  border-left-width: 4px;
+  border-radius: var(--radi-s);
+  background: color-mix(in srgb, var(--c-error) 8%, var(--c-superficie));
+  color: var(--c-error);
+  font-weight: 600;
+}

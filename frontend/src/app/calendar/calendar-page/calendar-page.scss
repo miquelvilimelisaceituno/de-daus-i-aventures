@@ -33,6 +33,27 @@ app-calendar-page {
     cursor: pointer;
   }
 
+  // El text d'una sessió (hora i títol) s'havia tallat amb «…» dins de la casella del dia
+  // (prova final, 14/12): ara salta de línia i es veu sencer. FullCalendar 7 posa
+  // white-space: nowrap i overflow: hidden amb classes generades, per això s'apunta a l'estructura.
+  .sessio {
+    align-items: flex-start;
+    height: auto;
+  }
+
+  .sessio div {
+    min-width: 0;
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+
+  .sessio > div:last-child {
+    flex-wrap: wrap;
+    column-gap: var(--esp-1);
+  }
+
   .sessio-scheduled {
     --fc-classic-event: var(--c-primari);
   }
@@ -47,7 +68,15 @@ app-calendar-page {
     opacity: 0.75;
   }
 
+  .accions-capcalera {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-3);
+  }
+
   .panell {
+    // Amb la capçalera fixa de l'escriptori, que el panell no hi quedi a sota en portar-l'hi.
+    scroll-margin-top: 96px;
     margin-bottom: var(--esp-6);
     padding: var(--esp-4);
     border: 1px solid var(--c-vora);

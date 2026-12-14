@@ -87,6 +87,11 @@ app-map-page {
   // Mòbil primer: el mapa té la proporció de la imatge (aspect-ratio, a la plantilla), però mai no
   // és tan baix que no s'hi pugui fer res ni tan alt que no hi càpiguen els filtres.
   .mapa {
+    // Les capes de Leaflet tenen z-index de fins a 1000: sense aquest context propi passaven per
+    // sobre de la barra inferior del mòbil (z-index 10) en desplaçar la pàgina.
+    position: relative;
+    z-index: 0;
+    isolation: isolate;
     width: 100%;
     min-height: 300px;
     max-height: 70vh;

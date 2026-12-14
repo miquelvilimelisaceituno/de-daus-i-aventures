@@ -113,6 +113,11 @@ export const routes: Routes = [
               import('./diary/encounter-form-page/encounter-form-page').then((m) => m.EncounterFormPage),
             canActivate: [masterGuard],
           },
+          // Un encontre sol (prova final, 14/12): «nou» i «:encounterId/editar» ja han passat abans.
+          {
+            path: ':encounterId',
+            loadComponent: () => import('./diary/encounter-page/encounter-page').then((m) => m.EncounterPage),
+          },
         ],
       },
       {

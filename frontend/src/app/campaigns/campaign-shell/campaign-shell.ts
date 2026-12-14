@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {  NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { LucideBookOpen, LucideCalendarDays, LucideChartColumn, LucideLibrary, LucideMap, LucideSettings } from '@lucide/angular';
+import { LucideCalendarDays, LucideHouse, LucideChartColumn, LucideLibrary, LucideMap, LucideSettings } from '@lucide/angular';
 import { IdeasBubble } from '../../ideas/ideas-bubble/ideas-bubble';
 import { isIdeasPath } from '../../ideas/ideas-data';
 import { CampaignContext } from '../campaign-context.service';
@@ -17,7 +17,7 @@ import { CampaignContext } from '../campaign-context.service';
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
-    LucideBookOpen,
+    LucideHouse,
     LucideLibrary,
     LucideCalendarDays,
     LucideMap,
@@ -43,7 +43,7 @@ export class CampaignShell {
   );
 
   /**
-   * «Diari» queda marcat a l'inici de la campanya i a tot el que hi penja: la crònica
+   * «Inici» queda marcat a l'inici de la campanya i a tot el que hi penja: la crònica
    * (/diari/...) i els encontres (/encontres/...). routerLinkActive només en sap marcar un.
    */
   protected readonly diaryActive = computed(() => {

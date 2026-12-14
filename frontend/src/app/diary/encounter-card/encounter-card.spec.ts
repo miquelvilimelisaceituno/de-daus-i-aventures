@@ -71,6 +71,20 @@ describe('EncounterCard', () => {
     expect(hrefs(page, '.sessio a')).toEqual(['/c/c1/diari/s3']);
   });
 
+  it('links the title to the page of the encounter, unless told not to', () => {
+    expect(hrefs(render(EMBOSCADA), 'h3 a')).toEqual(['/c/c1/encontres/en1']);
+    TestBed.resetTestingModule();
+
+    configure();
+    const fixture = TestBed.createComponent(EncounterCard);
+    fixture.componentRef.setInput('encounter', EMBOSCADA);
+    fixture.componentRef.setInput('linkTitle', false);
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('h3 a')).toBeNull();
+    expect(page.querySelector('h3')?.textContent).toBe('Emboscada al pont');
+  });
+
   it('shows the actions it receives as content', () => {
     configure();
     const fixture = TestBed.createComponent(TestHost);

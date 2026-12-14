@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, inject, input, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Button } from '../../shared/ui/button/button';
@@ -6,6 +6,7 @@ import { Field } from '../../shared/ui/field/field';
 import { authErrorMessage } from '../auth-errors';
 import { AuthService } from '../auth.service';
 import { safeReturnUrl } from '../return-url';
+import { focusFirstInvalid } from '../../shared/forms/focus-first-invalid';
 
 /** Mateixes regles que l'API (nom: 1–40 caràcters, D44) i que Firebase (contrasenya: 6 com a mínim). */
 const NAME_MAX = 40;
@@ -18,6 +19,7 @@ const PASSWORD_MIN = 6;
   templateUrl: './register-page.html',
 })
 export class RegisterPage {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -65,6 +67,7 @@ export class RegisterPage {
     // Un nom només d'espais passaria «required»: es comprova després de treure'ls.
     const name = this.form.controls.name;
     if (name.value.trim() === '') name.setValue('');
+    if (this.form.invalid) focusFirstInvalid(this.host.nativeElement);
     if (this.form.invalid || this.pending()) return;
 
     const { email, password } = this.form.getRawValue();

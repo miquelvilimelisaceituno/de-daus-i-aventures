@@ -1,5 +1,17 @@
 @use 'breakpoints' as *;
 
+// A l'escriptori la capçalera queda fixa a dalt (prova final, 14/12). El sticky va a l'element
+// del component: dins seu, la .capcalera no tindria on enganxar-se.
+:host {
+  display: block;
+
+  @include des-de($bp-escriptori) {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+}
+
 .capcalera {
   display: flex;
   align-items: center;

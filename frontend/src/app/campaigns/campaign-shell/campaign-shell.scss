@@ -68,8 +68,10 @@ $amplada-menu: 220px;
   }
 
   .barra {
+    // Just sota la capçalera fixa (80 px + la vora): així el menú ocupa sempre tota l'alçada que
+    // queda i no se'n veu la part de sota tallada en desplaçar la pàgina (prova final, 14/12).
     position: sticky;
-    top: 0;
+    top: 81px;
     border-top: 0;
     border-right: 1px solid var(--c-vora);
     box-shadow:

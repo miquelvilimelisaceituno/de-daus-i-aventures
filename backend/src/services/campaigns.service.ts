@@ -53,6 +53,22 @@ export function updateCampaign(campaignId: string, data: UpdateCampaign) {
   return campaignsRepository.update(campaignId, data);
 }
 
+export const NOT_ARCHIVED = 'La campanya no està arxivada';
+
+/**
+ * Arxivar la campanya (màster, HU-17): queda només de lectura per a tothom i ningú no s'hi pot
+ * unir, però es continua veient i se'n pot sortir (D47). La ruta ja ha comprovat que no ho estava.
+ */
+export function archiveCampaign(campaignId: string, now = new Date()) {
+  return campaignsRepository.setArchivedAt(campaignId, now);
+}
+
+/** Desarxivar-la (màster, HU-17): torna a ser editable. Si no estava arxivada → 409. */
+export function unarchiveCampaign(campaignId: string, archived: boolean) {
+  if (!archived) throw new HttpError(409, NOT_ARCHIVED);
+  return campaignsRepository.setArchivedAt(campaignId, null);
+}
+
 /** Codi nou; l'antic deixa de funcionar al moment (màster, HU-11). */
 export function regenerateInviteCode(campaignId: string) {
   return withFreshInviteCode((inviteCode) => campaignsRepository.updateInviteCode(campaignId, inviteCode));

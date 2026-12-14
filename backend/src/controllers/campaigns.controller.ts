@@ -45,6 +45,18 @@ export async function update(req: Request, res: Response) {
   res.json(toCampaignDetail(await campaignsService.updateCampaign(campaignId, data), role));
 }
 
+/** POST /api/campaigns/:cid/archive → arxivar la campanya (màster, HU-17). */
+export async function archive(req: Request, res: Response) {
+  const { campaignId, role } = currentMember(req);
+  res.json(toCampaignDetail(await campaignsService.archiveCampaign(campaignId), role));
+}
+
+/** POST /api/campaigns/:cid/unarchive → tornar-la a fer editable (màster, HU-17). */
+export async function unarchive(req: Request, res: Response) {
+  const { campaignId, role, campaignArchived } = currentMember(req);
+  res.json(toCampaignDetail(await campaignsService.unarchiveCampaign(campaignId, campaignArchived), role));
+}
+
 /** POST /api/campaigns/:cid/invite-code → codi nou (màster, HU-11). */
 export async function regenerateInviteCode(req: Request, res: Response) {
   res.json(await campaignsService.regenerateInviteCode(currentMember(req).campaignId));

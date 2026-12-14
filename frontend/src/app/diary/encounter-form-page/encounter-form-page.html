@@ -53,15 +53,26 @@
           </select>
         </label>
 
-        <label class="camp">
-          <span class="etiqueta-camp">Lloc</span>
-          <select formControlName="locationId">
+        <div class="camp">
+          <label class="etiqueta-camp" for="lloc">Lloc</label>
+          <input
+            class="filtre"
+            type="search"
+            placeholder="Filtra els llocs…"
+            aria-label="Filtra els llocs"
+            [value]="locationFilter()"
+            (input)="locationFilter.set($any($event.target).value)"
+          />
+          <select id="lloc" formControlName="locationId">
             <option value="">Sense lloc</option>
-            @for (l of locationOptions(); track l.id) {
+            @for (l of visibleLocations(); track l.id) {
               <option [value]="l.id">{{ l.label }}</option>
             }
           </select>
-        </label>
+          @if (locationFilter() && visibleLocations().length === 0) {
+            <span class="ajuda">Cap lloc coincideix amb «{{ locationFilter() }}».</span>
+          }
+        </div>
 
           @if (mapImageUrl() && location(); as place) {
           <div class="camp mapa-lloc">
@@ -94,13 +105,39 @@
 
         <fieldset class="camp participants">
           <legend class="etiqueta-camp">Participants</legend>
-          @for (p of participantOptions(); track p.id) {
+          @if (participantOptions().length > 0) {
+            <div class="filtres-participants">
+              <input
+                class="filtre"
+                type="search"
+                placeholder="Filtra per nom…"
+                aria-label="Filtra els participants per nom"
+                [value]="participantFilter()"
+                (input)="participantFilter.set($any($event.target).value)"
+              />
+              <div class="tipus" role="group" aria-label="Filtra els participants per tipus">
+                @for (k of participantKinds; track k.value) {
+                  <button
+                    type="button"
+                    class="tipus-boto"
+                    [attr.aria-pressed]="participantKind() === k.value"
+                    (click)="participantKind.set(k.value)"
+                  >{{ k.label }}</button>
+                }
+              </div>
+            </div>
+          }
+          @for (p of visibleParticipants(); track p.id) {
             <label class="opcio">
               <input type="checkbox" [checked]="isParticipant(p.id)" (change)="toggleParticipant(p.id, $any($event.target).checked)" />
               {{ p.label }}
             </label>
           } @empty {
-            <p class="sense-opcions">Encara no hi ha PNJ ni faccions al compendi.</p>
+            @if (participantOptions().length > 0) {
+              <p class="sense-opcions">Cap participant coincideix amb el filtre.</p>
+            } @else {
+              <p class="sense-opcions">Encara no hi ha PNJ ni faccions al compendi.</p>
+            }
           }
         </fieldset>
 

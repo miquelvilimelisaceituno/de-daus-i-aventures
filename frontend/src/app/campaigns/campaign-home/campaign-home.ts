@@ -11,6 +11,7 @@ import { MemberList } from '../member-list/member-list';
 import { Session } from '../../diary/session.model';
 import { SessionService } from '../../diary/session.service';
 import { formatDateTime } from '../../shared/dates/date-time';
+import { ConfirmService } from '../../shared/ui/confirm-dialog/confirm.service';
 
 /**
  * Inici de la campanya (/c/:id) = diari (Sitemap): la propera sessió, l'última jugada amb l'enllaç a tota la crònica, i el grup.
@@ -22,6 +23,7 @@ import { formatDateTime } from '../../shared/dates/date-time';
   templateUrl: './campaign-home.html',
 })
 export class CampaignHome {
+  private readonly confirmService = inject(ConfirmService);
   protected readonly context = inject(CampaignContext);
   private readonly campaignService = inject(CampaignService);
   private readonly auth = inject(AuthService);
@@ -58,7 +60,7 @@ export class CampaignHome {
     const campaign = this.context.campaign();
     const me = this.auth.profile();
     if (!campaign || !me || this.leaving()) return;
-    if (!confirm(`Segur que vols sortir de «${campaign.name}»? Hi podràs tornar amb un codi vàlid.`)) return;
+    if (!(await this.confirmService.ask(`Segur que vols sortir de «${campaign.name}»? Hi podràs tornar amb un codi vàlid.`, 'Surt de la campanya'))) return;
 
     this.leaving.set(true);
     this.leaveError.set(null);

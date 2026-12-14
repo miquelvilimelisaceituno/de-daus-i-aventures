@@ -1,6 +1,6 @@
-import { Component, DOCUMENT, ViewEncapsulation, computed, inject, signal } from '@angular/core';
+import { Component, DOCUMENT, ElementRef, ViewEncapsulation, computed, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { CalendarOptions, DatesSetInfo, FullCalendarModule, EventDropInfo, DateClickInfo, EventClickInfo } from '@fullcalendar/angular';
+import { CalendarOptions, DatesSetInfo, FullCalendarComponent, FullCalendarModule, EventDropInfo, DateClickInfo, EventClickInfo } from '@fullcalendar/angular';
 import dayGridPlugin from '@fullcalendar/angular/daygrid';
 import interactionPlugin from '@fullcalendar/angular/interaction';
 import listPlugin from '@fullcalendar/angular/list';
@@ -13,6 +13,7 @@ import { formatDateTime } from '../../shared/dates/date-time';
 import { apiErrorMessage } from '../../shared/http/api-error';
 import { Button } from '../../shared/ui/button/button';
 import { filterSessions, sessionToEvent, movedDates } from '../calendar-events';
+import { ConfirmService } from '../../shared/ui/confirm-dialog/confirm.service';
 
 const STATUSES: SessionStatus[] = ['scheduled', 'played', 'cancelled'];
 
@@ -34,6 +35,7 @@ const NARROW = '(max-width: 767.98px)';
   encapsulation: ViewEncapsulation.None,
 })
 export class CalendarPage {
+  private readonly confirmService = inject(ConfirmService);
   protected readonly context = inject(CampaignContext);
   private readonly sessionService = inject(SessionService);
   private readonly router = inject(Router);
@@ -68,7 +70,25 @@ export class CalendarPage {
   protected readonly actionError = signal<string | null>(null);
   protected readonly busy = signal(false);
 
-  private readonly narrow = inject(DOCUMENT).defaultView?.matchMedia?.(NARROW).matches ?? false;
+  private readonly window = inject(DOCUMENT).defaultView;
+  private readonly narrow = this.window?.matchMedia?.(NARROW).matches ?? false;
+
+  private readonly calendar = viewChild(FullCalendarComponent);
+  private readonly panel = viewChild<ElementRef<HTMLElement>>('panell');
+
+  /**
+   * Les sessions jugades, per poder anar a l'última: les d'«El final infinit» són del 2024 i el
+   * calendari s'obre al mes actual (prova final, 14/12).
+   */
+  private readonly played = this.sessionService.list(
+    () => this.context.campaign()?.id,
+    () => ({ status: 'played' }),
+  );
+  protected readonly lastPlayed = computed(() =>
+    this.played
+      .value()
+      ?.reduce<Session | null>((last, s) => (!last || s.startsAt > last.startsAt ? s : last), null) ?? null,
+  );
 
   protected readonly options = computed<CalendarOptions>(() => ({
     plugins: [classicTheme, dayGridPlugin, listPlugin, interactionPlugin],
@@ -78,6 +98,8 @@ export class CalendarPage {
     locale: caLocale,
     // Com a la resta de l'app (D53 §7): les dates es mostren en hora de Madrid.
     timeZone: 'Europe/Madrid',
+    // «18:00» en lloc de «18h» (prova final, 14/12).
+    eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
     events: filterSessions(this.sessions.value(), this.statuses()).map((session) =>
       sessionToEvent(session, this.canEdit()),
     ),
@@ -97,23 +119,27 @@ export class CalendarPage {
     });
   }
 
+  /** Porta el calendari al mes de l'última sessió jugada. */
+  protected goToLastPlayed() {
+    const session = this.lastPlayed();
+    if (session) this.calendar()?.getApi().gotoDate(session.startsAt);
+  }
+
   protected close() {
     this.selectedId.set(null);
     this.actionError.set(null);
   }
 
-  protected cancel(session: Session) {
-    if (!confirm(`Vols cancel·lar la sessió ${session.number}? No s’esborra res i la pots tornar a programar.`)) return;
+  protected async cancel(session: Session) {
+    if (!(await this.confirmService.ask(`Vols cancel·lar la sessió ${session.number}? No s’esborra res i la pots tornar a programar.`, 'Cancel·la la sessió'))) return;
     return this.run('No s’ha pogut cancel·lar. Torna-ho a provar', async (cid) => {
       const cancelled = await this.sessionService.cancel(cid, session.id);
       this.sessions.update((list) => list.map((s) => (s.id === cancelled.id ? cancelled : s)));
     });
   }
 
-  protected remove(session: Session) {
-    if (!confirm(`Segur que vols eliminar la sessió ${session.number}? També s’eliminaran els seus encontres planificats.`)) {
-      return;
-    }
+  protected async remove(session: Session) {
+    if (!(await this.confirmService.ask(`Segur que vols eliminar la sessió ${session.number}? També s’eliminaran els seus encontres planificats.`, 'Elimina'))) return;
     return this.run('No s’ha pogut eliminar. Torna-ho a provar', async (cid) => {
       await this.sessionService.remove(cid, session.id);
       this.sessions.update((list) => list.filter((s) => s.id !== session.id));
@@ -142,6 +168,11 @@ export class CalendarPage {
     jsEvent.preventDefault();
     this.actionError.set(null);
     this.selectedId.set(event.id);
+    // El panell surt a sobre del calendari: s'hi porta la vista perquè no quedi fora de pantalla.
+    const reduce = this.window?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    setTimeout(() =>
+      this.panel()?.nativeElement.scrollIntoView?.({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }),
+    );
   }
 
     /** Clicar un dia obre el formulari de sessió nova amb aquell dia (HU-54). */

@@ -98,6 +98,30 @@ describe('CalendarPage', () => {
     expect(view(fixture)).toBe('dayGridMonth');
   });
 
+  it('«Última sessió jugada» goes to the month of the last played session', async () => {
+    const fixture = await render();
+    const [, filters] = list.mock.calls[1] as [() => string | undefined, () => SessionFilters];
+    expect(filters()).toEqual({ status: 'played' });
+    const gotoDate = vi.spyOn(calendar(fixture).getApi(), 'gotoDate');
+
+    [...page(fixture).querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Última sessió jugada')!.click();
+
+    // El recurs de prova torna les tres sessions: la més tardana és la 3.
+    expect(gotoDate).toHaveBeenCalledWith(day(19));
+  });
+
+  it('clicking a session brings the panel into view', async () => {
+    const fixture = await render();
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+
+    await open(fixture, 's1');
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(scroll).toHaveBeenCalledWith(expect.objectContaining({ block: 'start' }));
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  });
+
   it('asks for the sessions of the campaign in the visible range', async () => {
     await render();
 

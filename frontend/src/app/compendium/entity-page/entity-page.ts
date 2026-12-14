@@ -9,6 +9,7 @@ import { Button } from '../../shared/ui/button/button';
 import { Loading } from '../../shared/ui/loading/loading';
 import { Entity, ENTITY_TYPE_LABELS } from '../entity.model';
 import { EntityService } from '../entity.service';
+import { ConfirmService } from '../../shared/ui/confirm-dialog/confirm.service';
 
 /**
  * Fitxa d'una entitat (/c/:id/compendi/:entityId). Si és secreta i soc jugador, l'API respon 404
@@ -23,6 +24,7 @@ import { EntityService } from '../entity.service';
   templateUrl: './entity-page.html',
 })
 export class EntityPage {
+  private readonly confirmService = inject(ConfirmService);
   protected readonly context = inject(CampaignContext);
   private readonly entityService = inject(EntityService);
   private readonly router = inject(Router);
@@ -66,8 +68,8 @@ export class EntityPage {
     return this.run((cid) => this.entityService.reveal(cid, entity.id));
   }
 
-  protected hide(entity: Entity) {
-    if (!confirm(`«${entity.name}» deixarà de ser visible per als jugadors. Vols amagar-la?`)) return;
+  protected async hide(entity: Entity) {
+    if (!(await this.confirmService.ask(`«${entity.name}» deixarà de ser visible per als jugadors. Vols amagar-la?`, 'Amaga-la'))) return;
     return this.run((cid) => this.entityService.update(cid, entity.id, { isSecret: true }));
   }
 
@@ -82,7 +84,7 @@ export class EntityPage {
   protected async remove(entity: Entity): Promise<void> {
     const campaignId = this.context.campaign()?.id;
     if (!campaignId || this.busy()) return;
-    if (!confirm(`Segur que vols eliminar «${entity.name}»? No es pot desfer.`)) return;
+    if (!(await this.confirmService.ask(`Segur que vols eliminar «${entity.name}»? No es pot desfer.`, 'Elimina-la'))) return;
 
     this.busy.set(true);
     this.actionError.set(null);

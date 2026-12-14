@@ -35,6 +35,16 @@ export class CampaignService {
   }
 
   /** Codi d'invitació nou; l'antic deixa de funcionar a l'instant (màster, HU-11). */
+  /** Arxivar la campanya (màster, HU-17): queda només de lectura. */
+  archive(id: string): Promise<CampaignDetail> {
+    return firstValueFrom(this.http.post<CampaignDetail>(`${this.url}/${id}/archive`, {}));
+  }
+
+  /** Tornar-la a fer editable (màster, HU-17). */
+  unarchive(id: string): Promise<CampaignDetail> {
+    return firstValueFrom(this.http.post<CampaignDetail>(`${this.url}/${id}/unarchive`, {}));
+  }
+
   async regenerateInviteCode(id: string): Promise<string> {
     const { inviteCode } = await firstValueFrom(
       this.http.post<{ inviteCode: string }>(`${this.url}/${id}/invite-code`, {}),

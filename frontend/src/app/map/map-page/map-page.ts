@@ -31,6 +31,7 @@ import {
   visiblePins,
 } from '../map-data';
 import { MapImageLoader } from '../map-image.service';
+import { ConfirmService } from '../../shared/ui/confirm-dialog/confirm.service';
 
 /** Els filtres de casella, a més dels tipus d'encontre (HU-64, HU-66). */
 type Toggle = 'withoutEncounters' | 'revealed' | 'secret';
@@ -53,6 +54,7 @@ type Toggle = 'withoutEncounters' | 'revealed' | 'secret';
   encapsulation: ViewEncapsulation.None,
 })
 export class MapPage {
+  private readonly confirmService = inject(ConfirmService);
   protected readonly context = inject(CampaignContext);
   private readonly entityService = inject(EntityService);
   private readonly encounterService = inject(EncounterService);
@@ -166,7 +168,8 @@ export class MapPage {
       minZoom: -3,
       maxZoom: 2,
       zoomSnap: 0.25,
-      maxBounds: bounds.pad(0.1),
+      // Amb marge perquè un popup d'un pin de la vora de dalt pugui desplaçar el mapa i no quedi tallat.
+      maxBounds: bounds.pad(0.5),
       attributionControl: false,
     });
     L.imageOverlay(url, bounds, { alt: 'Mapa de la campanya' }).addTo(map);
@@ -215,8 +218,8 @@ export class MapPage {
   }
 
   /** Eliminar un lloc (HU-63). Si surt al diari, l'API respon 409 «arxiva-la» i es mostra. */
-  private remove(location: PinnedLocation) {
-    if (!confirm(`Segur que vols eliminar «${location.name}»? No es pot desfer.`)) return;
+  private async remove(location: PinnedLocation) {
+    if (!(await this.confirmService.ask(`Segur que vols eliminar «${location.name}»? No es pot desfer.`, 'Elimina'))) return;
     return this.run('No s’ha pogut eliminar el lloc. Torna-ho a provar', async (cid) => {
       await this.entityService.remove(cid, location.id);
       this.locations.update((list) => list.filter((entity) => entity.id !== location.id));
@@ -271,7 +274,7 @@ export class MapPage {
         draggable,
         autoPan: true,
       })
-        .bindPopup(() => this.popup(location))
+        .bindPopup(() => this.popup(location), { autoPanPadding: [24, 24] })
         .on('dragend', (event) => this.moved(event.target as L.Marker, location, size))
         .addTo(this.layers);
     }
@@ -331,7 +334,8 @@ export class MapPage {
     const item = document.createElement('li');
     const link = document.createElement('a');
     link.textContent = `${encounter.session.number}. ${encounter.title}`;
-    this.link(link, ['../diari', encounter.sessionId]);
+    // A la pàgina de l'encontre, que ja enllaça a la seva sessió (prova final, 14/12).
+    this.link(link, ['../encontres', encounter.id]);
     const type = document.createElement('span');
     type.className = 'popup-tipus';
     type.textContent = ` · ${this.typeLabels[encounter.type]}`;

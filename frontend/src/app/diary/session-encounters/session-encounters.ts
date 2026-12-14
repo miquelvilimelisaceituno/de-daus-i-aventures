@@ -7,6 +7,7 @@ import { Loading } from '../../shared/ui/loading/loading';
 import { EncounterCard } from '../encounter-card/encounter-card';
 import { Encounter } from '../encounter.model';
 import { EncounterService } from '../encounter.service';
+import { ConfirmService } from '../../shared/ui/confirm-dialog/confirm.service';
 
 /**
  * Els encontres d'una sessió, dins de la seva fitxa (HU-21, HU-22). El jugador només rep els
@@ -21,6 +22,7 @@ import { EncounterService } from '../encounter.service';
   templateUrl: './session-encounters.html',
 })
 export class SessionEncounters {
+  private readonly confirmService = inject(ConfirmService);
   readonly sessionId = input.required<string>();
   /** Màster i campanya no arxivada. */
   readonly canManage = input(false);
@@ -58,8 +60,8 @@ export class SessionEncounters {
     });
   }
 
-  protected remove(encounter: Encounter) {
-    if (!confirm(`Segur que vols eliminar l’encontre «${encounter.title}»?`)) return;
+  protected async remove(encounter: Encounter) {
+    if (!(await this.confirmService.ask(`Segur que vols eliminar l’encontre «${encounter.title}»?`, 'Elimina'))) return;
     return this.run(async (cid) => {
       await this.encounterService.remove(cid, encounter.id);
       this.encounters.update((list) => list.filter((e) => e.id !== encounter.id));

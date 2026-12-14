@@ -18,6 +18,8 @@ export class EncounterCard {
   readonly encounter = input.required<Encounter>();
   /** Fora de la fitxa de la sessió, diu de quina sessió és (amb l'enllaç). */
   readonly showSession = input(false);
+  /** El títol enllaça a la pàgina de l'encontre, menys a la mateixa pàgina (prova final, 14/12). */
+  readonly linkTitle = input(true);
 
   private readonly context = inject(CampaignContext);
   protected readonly campaignPath = computed(() => ['/c', this.context.campaign()?.id ?? '']);

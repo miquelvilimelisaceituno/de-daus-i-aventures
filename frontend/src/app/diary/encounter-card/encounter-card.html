@@ -6,7 +6,7 @@
         <a [routerLink]="[...campaignPath(), 'diari', e.sessionId]">Sessió {{ e.session.number }} · {{ e.session.title }}</a>
       </p>
     }
-    <h3 class="titol">{{ e.title }}</h3>
+    <h3 class="titol">@if (linkTitle()) {<a [routerLink]="[...campaignPath(), 'encontres', e.id]">{{ e.title }}</a>} @else {{{ e.title }}}</h3>
     <p class="etiquetes">
       <span class="etiqueta">{{ typeLabels[e.type] }}</span>
       @if (e.status === 'planned') {
