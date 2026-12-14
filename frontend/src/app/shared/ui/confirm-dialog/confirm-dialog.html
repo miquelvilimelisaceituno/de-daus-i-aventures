@@ -1,0 +1,7 @@
+<dialog #dialeg class="dialeg" aria-labelledby="dialeg-pregunta" (cancel)="$event.preventDefault(); answer(false)">
+  <p id="dialeg-pregunta" class="pregunta">{{ message() }}</p>
+  <div class="botons">
+    <button appButton variant="secundari" type="button" (click)="answer(false)">Cancel·la</button>
+    <button appButton type="button" (click)="answer(true)">{{ confirmLabel() }}</button>
+  </div>
+</dialog>

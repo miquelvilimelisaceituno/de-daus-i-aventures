@@ -11,6 +11,7 @@ import {
 } from '@angular/router';
 import { filter, map, take } from 'rxjs';
 import { Header } from './layout/header/header';
+import { ConfirmDialog } from './shared/ui/confirm-dialog/confirm-dialog';
 
 /** La capçalera es mostra excepte a les rutes amb `data: { capcalera: false }` (login i registre, D64). */
 function showsHeader(route: ActivatedRouteSnapshot): boolean {
@@ -23,7 +24,7 @@ function showsHeader(route: ActivatedRouteSnapshot): boolean {
 export const SPLASH_FADE_MS = 250;
 
 @Component({
-  imports: [RouterOutlet, Header],
+  imports: [RouterOutlet, Header, ConfirmDialog],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
