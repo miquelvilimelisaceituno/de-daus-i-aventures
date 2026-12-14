@@ -59,6 +59,11 @@ export function update(id: string, data: CampaignData, db: Db = prisma) {
   return db.campaign.update({ where: { id }, data, select: CAMPAIGN_DETAIL_SELECT });
 }
 
+/** Arxivar (una data) o desarxivar (null) la campanya. */
+export function setArchivedAt(id: string, archivedAt: Date | null, db: Db = prisma) {
+  return db.campaign.update({ where: { id }, data: { archivedAt }, select: CAMPAIGN_DETAIL_SELECT });
+}
+
 export function updateInviteCode(id: string, inviteCode: string, db: Db = prisma) {
   return db.campaign.update({ where: { id }, data: { inviteCode }, select: { inviteCode: true } });
 }

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AbstractControl, ValidationErrors, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -12,6 +12,7 @@ import { Card } from '../../shared/ui/card/card';
 import { Field } from '../../shared/ui/field/field';
 import { EntityData, ENTITY_TYPE_LABELS, ENTITY_TYPES, EntityType } from '../entity.model';
 import { EntityService } from '../entity.service';
+import { focusFirstInvalid } from '../../shared/forms/focus-first-invalid';
 
 /** Mateixes regles que POST i PATCH /api/campaigns/:cid/entities. */
 const NAME_MAX = 80;
@@ -42,6 +43,7 @@ function wholePin(group: AbstractControl): ValidationErrors | null {
   templateUrl: './entity-form-page.html',
 })
 export class EntityFormPage implements OnInit {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly context = inject(CampaignContext);
   private readonly entityService = inject(EntityService);
   private readonly router = inject(Router);
@@ -174,6 +176,7 @@ export class EntityFormPage implements OnInit {
     // Si ja no és una localització, la posició no es veu: no pot ser el motiu de no poder desar.
     if (!this.isLocation()) this.form.patchValue({ mapX: null, mapY: null });
     const campaignId = this.context.campaign()?.id;
+    if (this.form.invalid) focusFirstInvalid(this.host.nativeElement);
     if (!campaignId || this.form.invalid || this.pending()) return;
 
     const value = this.form.getRawValue();

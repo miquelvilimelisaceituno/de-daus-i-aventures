@@ -9,6 +9,7 @@ import { Loading } from '../../shared/ui/loading/loading';
 import { Session, SESSION_STATUS_LABELS } from '../session.model';
 import { SessionService } from '../session.service';
 import { SessionEncounters } from '../session-encounters/session-encounters';
+import { ConfirmService } from '../../shared/ui/confirm-dialog/confirm.service';
 
 /**
  * Una sessió (/c/:id/diari/:sessionId). El màster la pot editar, marcar com a jugada o tornar-la
@@ -23,6 +24,7 @@ import { SessionEncounters } from '../session-encounters/session-encounters';
   templateUrl: './session-page.html',
 })
 export class SessionPage {
+  private readonly confirmService = inject(ConfirmService);
   protected readonly context = inject(CampaignContext);
   private readonly sessionService = inject(SessionService);
   private readonly router = inject(Router);
@@ -63,15 +65,15 @@ export class SessionPage {
     return this.run((cid) => this.sessionService.update(cid, session.id, { status: 'scheduled' }));
   }
 
-  protected cancel(session: Session) {
-    if (!confirm(`Vols cancel·lar la sessió ${session.number}? No s’esborra res i la pots tornar a programar.`)) return;
+  protected async cancel(session: Session) {
+    if (!(await this.confirmService.ask(`Vols cancel·lar la sessió ${session.number}? No s’esborra res i la pots tornar a programar.`, 'Cancel·la la sessió'))) return;
     return this.run((cid) => this.sessionService.cancel(cid, session.id));
   }
 
   protected async remove(session: Session): Promise<void> {
     const campaignId = this.context.campaign()?.id;
     if (!campaignId || this.busy()) return;
-    if (!confirm(`Segur que vols eliminar la sessió ${session.number}? També s’eliminaran els seus encontres planificats.`)) return;
+    if (!(await this.confirmService.ask(`Segur que vols eliminar la sessió ${session.number}? També s’eliminaran els seus encontres planificats.`, 'Elimina'))) return;
 
     this.busy.set(true);
     this.actionError.set(null);

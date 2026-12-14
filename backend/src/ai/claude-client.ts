@@ -11,10 +11,11 @@ import { claudeIdeasSchema, type ClaudeIdeas } from '../schemas/ideas.schemas';
 
 /**
  * Sostre de la resposta (HU-71). 400 no arribava: tres llavors en català, en JSON, en fan més
- * (a producció la resposta quedava tallada). Amb 1.024 la petició costa menys d'una dècima de
- * cèntim més, i una resposta tallada continua sent un error.
+ * (a producció la resposta quedava tallada). 1.024 tampoc no arribava sempre amb les dades
+ * reals (prova final del 14/12: `stop_reason: max_tokens`). Amb 2.048 la petició continua
+ * costant fraccions de cèntim, i una resposta tallada continua sent un error.
  */
-export const MAX_OUTPUT_TOKENS = 1024;
+export const MAX_OUTPUT_TOKENS = 2048;
 /** 25 s per intent i 1 reintent: en el pitjor cas, uns 50 s (HU-72). */
 export const TIMEOUT_MS = 25_000;
 export const MAX_RETRIES = 1;

@@ -40,7 +40,7 @@ describe('CampaignShell', () => {
     isMaster.set(false);
     const { page } = await render();
 
-    expect(labels(page)).toEqual(['Diari', 'Compendi', 'Calendari', 'Mapa', 'Estadístiques']);
+    expect(labels(page)).toEqual(['Inici', 'Compendi', 'Calendari', 'Mapa', 'Estadístiques']);
     expect(page.querySelector('a[href="/c/c1/compendi"]')).not.toBeNull();
   });
 
@@ -70,7 +70,7 @@ describe('CampaignShell', () => {
     expect(diary.getAttribute('aria-current')).toBe('page');
   });
 
-  it('keeps «Diari» active inside the chronicle and the encounters, and not in the other sections', async () => {
+  it('keeps «Inici» active inside the chronicle and the encounters, and not in the other sections', async () => {
     isMaster.set(false);
     const { harness, page } = await render('/c/c1/diari/s3');
     const diary = () => page.querySelector('nav a')!;

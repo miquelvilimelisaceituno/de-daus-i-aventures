@@ -13,7 +13,7 @@ import { EncounterService } from '../encounter.service';
 import { Session } from '../session.model';
 import { SessionService } from '../session.service';
 import { EMBOSCADA, fakeResource } from '../testing/fake-resource';
-import { EncounterFormPage } from './encounter-form-page';
+import { EncounterFormPage, searchKey } from './encounter-form-page';
 
 const session = (id: string, number: number, status: Session['status'] = 'scheduled'): Session => ({
   id,
@@ -385,6 +385,66 @@ describe('EncounterFormPage', () => {
 
       expect(service.create).not.toHaveBeenCalled();
       expect(page.querySelector('[role="alert"]')?.textContent).toContain('Només les localitzacions');
+    });
+  });
+
+  describe('filters of the selectors (prova final)', () => {
+    const MANY = [
+      ...ENTITIES,
+      entity('e5', 'location', 'Yrrosa'),
+      entity('e6', 'npc', 'Sergent Kàlid'),
+      entity('e7', 'faction', 'El Cuc Porpra'),
+    ];
+
+    async function type(fixture: { whenStable: () => Promise<unknown>; detectChanges: () => void }, input: HTMLInputElement, text: string) {
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      await fixture.whenStable();
+    }
+
+    it('filters the locations without accents or capitals, and keeps the chosen one', async () => {
+      const { fixture, page } = await render({ entities: MANY });
+      const filter = page.querySelector<HTMLInputElement>('input[aria-label="Filtra els llocs"]')!;
+
+      await type(fixture, filter, 'yrro');
+      expect(options(selects(page).locationId)).toEqual(['Sense lloc', 'Yrrosa']);
+
+      choose(selects(page).locationId, 'e5');
+      await type(fixture, filter, 'pont');
+      expect(options(selects(page).locationId)).toEqual(['Sense lloc', 'El pont de Ponent', 'Yrrosa']);
+
+      choose(selects(page).locationId, '');
+      await type(fixture, filter, 'zzz');
+      expect(page.textContent).toContain('Cap lloc coincideix amb «zzz».');
+    });
+
+    it('filters the participants by name and by type, and always shows the checked ones', async () => {
+      const { fixture, page } = await render({ entities: MANY });
+      const filter = page.querySelector<HTMLInputElement>('input[aria-label="Filtra els participants per nom"]')!;
+      const kind = (label: string) =>
+        [...page.querySelectorAll<HTMLButtonElement>('.tipus-boto')].find((b) => b.textContent?.trim() === label)!;
+
+      kind('Faccions').click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(checkboxLabels(page)).toEqual(['La Mà Negra (secreta)', 'El Cuc Porpra']);
+      expect(kind('Faccions').getAttribute('aria-pressed')).toBe('true');
+
+      kind('Tots').click();
+      await type(fixture, filter, 'kalid');
+      expect(checkboxLabels(page)).toEqual(['Sergent Kàlid']);
+
+      checkboxes(page)[0].click();
+      await type(fixture, filter, 'cuc');
+      expect(checkboxLabels(page)).toEqual(['Sergent Kàlid', 'El Cuc Porpra']);
+
+      await type(fixture, filter, 'zzz');
+      expect(checkboxLabels(page)).toEqual(['Sergent Kàlid']);
+    });
+
+    it('searchKey ignores capitals, accents and the punt volat', () => {
+      expect(searchKey('  Col·lecció de l’Àvia ')).toBe('colleccio de l’avia');
     });
   });
 });

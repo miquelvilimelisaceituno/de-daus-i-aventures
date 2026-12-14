@@ -34,6 +34,8 @@ describe('CampaignConfig', () => {
     regenerateInviteCode: ReturnType<typeof vi.fn>;
     update: ReturnType<typeof vi.fn>;
     removeMember: ReturnType<typeof vi.fn>;
+    archive: ReturnType<typeof vi.fn>;
+    unarchive: ReturnType<typeof vi.fn>;
   };
   let reload: ReturnType<typeof vi.fn>;
   let confirmSpy: ReturnType<typeof vi.spyOn>;
@@ -46,6 +48,8 @@ describe('CampaignConfig', () => {
       regenerateInviteCode: vi.fn().mockResolvedValue('NOU12345'),
       update: vi.fn(async (_id: string, changes: Partial<CampaignDetail>) => ({ ...campaign()!, ...changes })),
       removeMember: vi.fn().mockResolvedValue(undefined),
+      archive: vi.fn(async () => ({ ...campaign()!, archivedAt: '2026-12-14T16:00:00.000Z' })),
+      unarchive: vi.fn(async () => ({ ...campaign()!, archivedAt: null })),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -156,15 +160,24 @@ describe('CampaignConfig', () => {
       expect(page.textContent).toContain('Ara hi ha 2 jugadors');
     });
 
-    it('saves the settings and updates the campaign', async () => {
+    it('saves the «invitations open» checkbox as soon as it changes', async () => {
       await render();
       openCheckbox().click();
+      await stable();
+
+      expect(service.update).toHaveBeenCalledWith('c1', { inviteOpen: true, maxPlayers: 4 });
+      expect(campaign()?.inviteOpen).toBe(true);
+      expect(statuses()).toContain('Canvis desats');
+    });
+
+    it('saves the maximum with the button and updates the campaign', async () => {
+      await render();
       await setMax('3');
 
       page.querySelector('form')!.dispatchEvent(new Event('submit'));
       await stable();
 
-      expect(service.update).toHaveBeenCalledWith('c1', { inviteOpen: true, maxPlayers: 3 });
+      expect(service.update).toHaveBeenCalledWith('c1', { inviteOpen: false, maxPlayers: 3 });
       expect(campaign()?.maxPlayers).toBe(3);
       expect(statuses()).toContain('Canvis desats');
     });
@@ -419,11 +432,61 @@ describe('CampaignConfig', () => {
 
       expect(page.querySelector('[role="note"]')?.textContent).toContain('arxivada');
       expect(button('Genera’n un de nou')).toBeUndefined();
-      expect(button('Desa els canvis')).toBeUndefined();
+      expect(button('Desa aquest màxim de jugadors')).toBeUndefined();
       expect(page.querySelector('button[aria-label^="Expulsa"]')).toBeNull();
       expect(maxInput().disabled).toBe(true);
       expect(page.querySelector<HTMLInputElement>('input[type="url"]')!.disabled).toBe(true);
       expect(button('Desa el mapa')).toBeUndefined();
+    });
+  });
+
+  describe('archive (HU-17)', () => {
+    it('archives the campaign after confirming: the forms become read-only', async () => {
+      await render();
+
+      button('Arxiva la campanya')!.click();
+      await stable();
+
+      expect(confirmSpy).toHaveBeenCalled();
+      expect(service.archive).toHaveBeenCalledWith('c1');
+      expect(campaign()?.archivedAt).not.toBeNull();
+      expect(maxInput().disabled).toBe(true);
+      expect(button('Desarxiva la campanya')).toBeDefined();
+    });
+
+    it('does nothing when the master cancels', async () => {
+      await render();
+      confirmSpy.mockReturnValue(false);
+
+      button('Arxiva la campanya')!.click();
+      await stable();
+
+      expect(service.archive).not.toHaveBeenCalled();
+    });
+
+    it('unarchives without asking, and the forms can be edited again', async () => {
+      await render({ ...CAMPAIGN, archivedAt: '2026-11-01T10:00:00.000Z' });
+
+      button('Desarxiva la campanya')!.click();
+      await stable();
+
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(service.unarchive).toHaveBeenCalledWith('c1');
+      expect(campaign()?.archivedAt).toBeNull();
+      expect(maxInput().disabled).toBe(false);
+      expect(service.update).not.toHaveBeenCalled();
+    });
+
+    it('shows the API message when it fails', async () => {
+      await render();
+      service.archive.mockRejectedValueOnce(
+        new HttpErrorResponse({ status: 409, error: { error: 'La campanya està arxivada i és només de lectura' } }),
+      );
+
+      button('Arxiva la campanya')!.click();
+      await stable();
+
+      expect(alerts()).toContain('La campanya està arxivada i és només de lectura');
     });
   });
 });

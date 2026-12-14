@@ -192,7 +192,7 @@ describe('MapPage', () => {
     expect((secret[0] as HTMLElement).title).toBe('La presó secreta');
   });
 
-  it('opening a pin shows its played encounters, with links to the session', async () => {
+  it('opening a pin shows its played encounters, with links to each encounter', async () => {
     const fixture = await render();
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
 
@@ -206,7 +206,7 @@ describe('MapPage', () => {
 
     (popup.querySelector('li a') as HTMLElement).click();
     expect(navigate).toHaveBeenCalledOnce();
-    expect(String(navigate.mock.calls[0][0])).toBe('/diari/s1');
+    expect(String(navigate.mock.calls[0][0])).toBe('/encontres/a');
   });
 
   it('a location without encounters says so in its popup', async () => {
