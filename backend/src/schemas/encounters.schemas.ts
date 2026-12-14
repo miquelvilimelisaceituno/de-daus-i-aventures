@@ -12,16 +12,11 @@ const titleSchema = z
   .max(120, 'El títol pot tenir com a màxim 120 caràcters');
 const descriptionSchema = z.string().trim().max(5000).nullable().optional();
 const idSchema = z.uuid('Identificador no vàlid');
-/** Els participants (PNJ i faccions). Un id repetit només compta una vegada. */
 const participantIdsSchema = z
   .array(idSchema)
   .max(50, 'Com a màxim 50 participants')
   .transform((ids) => [...new Set(ids)]);
 
-/**
- * POST .../encounters (HU-21). Es crea planificat si no es diu el contrari (HU-22).
- * La posició no s'envia: el repositori el posa l'últim de la sessió.
- */
 export const createEncounterSchema = z.strictObject({
   sessionId: idSchema,
   title: titleSchema,
@@ -32,10 +27,6 @@ export const createEncounterSchema = z.strictObject({
   participantIds: participantIdsSchema.optional(),
 });
 
-/**
- * PATCH .../encounters/:id. Tot opcional. Un sessionId diferent mou l'encontre a una altra sessió
- * (HU-25). Si arriba participantIds, substitueix la llista sencera.
- */
 export const updateEncounterSchema = z.strictObject({
   sessionId: idSchema.optional(),
   title: titleSchema.optional(),
@@ -46,7 +37,6 @@ export const updateEncounterSchema = z.strictObject({
   participantIds: participantIdsSchema.optional(),
 });
 
-/** GET .../encounters?type=&locationId=&participantId=&sessionId=&status= (HU-24). status: només el màster. */
 export const encounterFiltersSchema = z.object({
   sessionId: idSchema.optional(),
   type: typeSchema.optional(),
@@ -55,7 +45,6 @@ export const encounterFiltersSchema = z.object({
   status: statusSchema.optional(),
 });
 
-/** PATCH .../sessions/:id/encounters/order: tots els encontres de la sessió, en l'ordre nou. */
 export const reorderEncountersSchema = z.strictObject({
   ids: z.array(idSchema).min(1, "Indica l'ordre dels encontres"),
 });

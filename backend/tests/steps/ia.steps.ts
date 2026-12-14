@@ -12,15 +12,12 @@ import { resetDb } from '../helpers/db';
 const feature = loadFeature(path.join(__dirname, '../../../features/ia.feature'));
 const app = createApp();
 
-// Als escenaris els usuaris tenen nom («Pau»); el seu uid de prova és el nom en minúscules.
 const uid = (name: string) => name.toLowerCase();
-// D21: amb NODE_ENV=test, "test:<uid>" és un token vàlid per a aquest uid.
 const as = (name: string) => ({ Authorization: `Bearer test:${uid(name)}` });
 
 defineFeature(feature, (test) => {
   let res: Response;
   let cid: string;
-  // El doble de Claude (com verifyToken, D21): mai es crida l'API real.
   let generate: jest.SpiedFunction<typeof claude.generateIdeas>;
 
   beforeEach(async () => {
@@ -39,7 +36,6 @@ defineFeature(feature, (test) => {
   });
 
   const ideasUrl = () => `/api/campaigns/${cid}/ideas`;
-  /** El text de la campanya que ha rebut Claude a l'última crida. */
   const sent = () => generate.mock.calls.at(-1)![0].user;
 
   const createSession = (number: string, status: 'played' | 'cancelled' | 'scheduled', summary: string | null) =>
@@ -53,9 +49,6 @@ defineFeature(feature, (test) => {
         startsAt: new Date(`2026-11-0${number}T17:00:00Z`),
       },
     });
-
-  // Passos que comparteixen els escenaris ----------------------------------------
-  // Les dades es preparen amb Prisma: l'API només es fa servir per a l'acció que es prova.
 
   const background = (given: DefineStepFunction, and: DefineStepFunction) => {
     given(
@@ -152,8 +145,6 @@ defineFeature(feature, (test) => {
     step(text, () => {
       expect(res.status).toBe(code);
     });
-
-  // Escenaris -------------------------------------------------------------------
 
   test('El màster rep 3 idees', ({ given, and, when, then }) => {
     background(given, and);

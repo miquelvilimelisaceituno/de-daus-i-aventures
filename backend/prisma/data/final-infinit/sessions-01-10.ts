@@ -1,7 +1,3 @@
-/**
- * Sessions 1–10 d'«El final infinit» (19/07/2024 – 20/12/2024).
- * Resums escrits amb paraules pròpies; el dia in-game, al començament (F2b fora).
- */
 import type { SessioSeed } from './tipus';
 
 export const SESSIONS_01_10: readonly SessioSeed[] = [

@@ -95,7 +95,7 @@ describe('stats-data', () => {
     expect(chart.kind).toBe('horizontalBar');
     expect(chart.labels).toEqual(['Yrrossa', 'El pont de Ponent']);
     expect(chart.values).toEqual([7, 4]);
-    expect(chart.colors).toEqual(['--c-or-text', '--c-or-text']); // --c-or no arriba a 3:1 (D64)
+    expect(chart.colors).toEqual(['--c-or-text', '--c-or-text']);
     expect(chart.summary).toBe('Llocs més visitats. Yrrossa: 7 i El pont de Ponent: 4.');
   });
 

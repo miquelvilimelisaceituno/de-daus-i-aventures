@@ -9,7 +9,6 @@ import { resetDb } from '../helpers/db';
 const feature = loadFeature(path.join(__dirname, '../../../features/campanyes.feature'));
 const app = createApp();
 
-// D21: amb NODE_ENV=test, "test:<uid>" és un token vàlid per a aquest uid.
 const as = (uid: string) => ({ Authorization: `Bearer test:${uid}` });
 
 defineFeature(feature, (test) => {
@@ -69,7 +68,6 @@ defineFeature(feature, (test) => {
   });
 
   test('Només veu les campanyes on és membre', ({ given, and, when, then }) => {
-    // Dos «Given» amb el mateix text: el del Background i el de l'escenari.
     givenProfile(given);
     givenProfile(given);
 

@@ -9,12 +9,6 @@ import { Encounter } from '../encounter.model';
 import { EncounterService } from '../encounter.service';
 import { ConfirmService } from '../../shared/ui/confirm-dialog/confirm.service';
 
-/**
- * Els encontres d'una sessió, dins de la seva fitxa (HU-21, HU-22). El jugador només rep els
- * jugats (ho filtra l'API). El màster en pot afegir, marcar-los com a jugats o planificats,
- * canviar-ne l'ordre (↑↓), editar-los i eliminar-los.
- */
-
 @Component({
   imports: [RouterLink, Button, EncounterCard, Loading],
   selector: 'app-session-encounters',
@@ -24,9 +18,7 @@ import { ConfirmService } from '../../shared/ui/confirm-dialog/confirm.service';
 export class SessionEncounters {
   private readonly confirmService = inject(ConfirmService);
   readonly sessionId = input.required<string>();
-  /** Màster i campanya no arxivada. */
   readonly canManage = input(false);
-  /** A una sessió cancel·lada no s'hi afegeixen encontres (només se'n poden treure). */
   readonly cancelled = input(false);
 
   private readonly context = inject(CampaignContext);
@@ -49,7 +41,6 @@ export class SessionEncounters {
     });
   }
 
-  /** Puja (-1) o baixa (+1) un encontre: l'API desa l'ordre sencer i el retorna. */
   protected move(index: number, delta: -1 | 1) {
     const ids = this.encounters.value().map((e) => e.id);
     const target = index + delta;

@@ -32,13 +32,11 @@ const session = (number: number, status: Session['status'], startsAt: string): S
   endsAt: null,
   status,
 });
-// En ordre de número, com les retorna l'API.
 const SESSIONS: Session[] = [
   session(1, 'played', '2026-11-07T17:00:00.000Z'),
   session(2, 'played', '2026-11-14T17:00:00.000Z'),
   session(3, 'cancelled', '2026-11-21T17:00:00.000Z'),
   session(4, 'scheduled', '2026-12-12T17:00:00.000Z'),
-  // Corregida a mà: la 5 es juga abans que la 4.
   session(5, 'scheduled', '2026-12-05T17:00:00.000Z'),
 ];
 

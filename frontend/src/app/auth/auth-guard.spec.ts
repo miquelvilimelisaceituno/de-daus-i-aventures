@@ -53,7 +53,6 @@ describe('authGuard', () => {
     const harness = await setup();
     const navigation = harness.navigateByUrl('/c/7/diari');
 
-    // El guard espera que l'AuthService tingui el perfil.
     await new Promise<void>((resolve) => setTimeout(resolve));
     TestBed.inject(HttpTestingController).expectOne(`${environment.apiUrl}/me`).flush(PROFILE);
     await navigation;

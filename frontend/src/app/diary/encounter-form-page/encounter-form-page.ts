@@ -17,36 +17,22 @@ import { Field } from '../../shared/ui/field/field';
 import { SessionService } from '../session.service';
 import { focusFirstInvalid } from '../../shared/forms/focus-first-invalid';
 
-/** Mateixes regles que POST i PATCH /api/campaigns/:cid/encounters. */
 const TITLE_MAX = 120;
 const DESCRIPTION_MAX = 5000;
 
-/** Una opció d'un selector: l'entitat i com es mostra (el màster veu si és secreta o arxivada). */
 interface EntityOption {
   id: string;
   label: string;
   type: EncounterEntity['type'];
 }
 
-/** Per filtrar: sense majúscules, accents ni punt volat, com la cerca del compendi (D51). */
 export const searchKey = (text: string) =>
   text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/·/g, '').toLowerCase().trim();
 
-/** Els tipus que es poden triar per filtrar els participants. */
 export type ParticipantKind = 'all' | 'npc' | 'faction';
 
 const optionLabel = (entity: { name: string; isSecret?: boolean; archivedAt: string | null }) =>
   entity.name + (entity.isSecret ? ' (secreta)' : '') + (entity.archivedAt ? ' (arxivada)' : '');
-
-/**
- * Un sol formulari per crear (/encontres/nou?sessio=…) i editar (/encontres/:encounterId/editar)
- * un encontre (HU-21, HU-22, HU-25). Només el màster hi arriba (masterGuard); l'API ho torna a
- * comprovar i dona un 400 clar si el lloc o un participant no és vàlid.
- * - Lloc: localitzacions no arxivades. Participants: PNJ i faccions no arxivats (D42: sense F4).
- * - En editar, el lloc i els participants que ja tenia es mantenen encara que s'hagin arxivat.
- * - Sessió: les no cancel·lades. Canviar-la mou l'encontre al final de l'altra sessió.
- * - Mapa (HU-65): si la campanya té mapa i el lloc triat encara no hi és, un minimapa permet marcar-hi on és; la posició es desa al lloc en desar l'encontre. Si ja hi és, el minimapa només el mostra.
- */
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink, Button, Card, Field, PinPicker, Loading],
@@ -60,9 +46,7 @@ export class EncounterFormPage implements OnInit {
   private readonly encounterService = inject(EncounterService);
   private readonly router = inject(Router);
 
-  /** :encounterId de la ruta. Sense → crear; amb → editar. */
   readonly encounterId = input<string>();
-  /** ?sessio= en crear-lo des de la fitxa d'una sessió. */
   readonly sessio = input<string>();
   protected readonly editing = computed(() => !!this.encounterId());
 
@@ -73,11 +57,9 @@ export class EncounterFormPage implements OnInit {
 
   private readonly campaignId = () => this.context.campaign()?.id;
   private readonly sessions = inject(SessionService).list(this.campaignId);
-  /** Sense filtres: el màster rep totes les no arxivades, també les secretes. */
   private readonly entityService = inject(EntityService);
   private readonly entities = this.entityService.list(this.campaignId, () => ({}));
 
-  /** L'encontre tal com era en obrir el formulari (editar). */
   private readonly original = signal<{ sessionId: string; location: EncounterEntity | null; participants: EncounterEntity[] } | null>(null);
 
   protected readonly sessionOptions = computed(() =>
@@ -101,7 +83,6 @@ export class EncounterFormPage implements OnInit {
     ),
   );
 
-  // Filtres dels desplegables (prova final, 14/12): amb 87 entitats, trobar-ne una era lent.
   protected readonly locationFilter = signal('');
   protected readonly participantFilter = signal('');
   protected readonly participantKind = signal<ParticipantKind>('all');
@@ -111,14 +92,12 @@ export class EncounterFormPage implements OnInit {
     { value: 'faction', label: 'Faccions' },
   ];
 
-  /** Els llocs que passen el filtre; el triat sempre hi és, perquè el <select> no quedi buit. */
   protected readonly visibleLocations = computed(() => {
     const query = searchKey(this.locationFilter());
     const selected = this.locationId();
     return this.locationOptions().filter((o) => o.id === selected || searchKey(o.label).includes(query));
   });
 
-  /** Els participants que passen el filtre de text i de tipus; els marcats sempre es veuen. */
   protected readonly visibleParticipants = computed(() => {
     const query = searchKey(this.participantFilter());
     const kind = this.participantKind();
@@ -138,7 +117,6 @@ export class EncounterFormPage implements OnInit {
     description: ['', Validators.maxLength(DESCRIPTION_MAX)],
   });
 
-  /** La imatge del mapa de la campanya (F6); sense, no hi ha minimapa. */
   protected readonly mapImageUrl = computed(() => this.context.campaign()?.mapImageUrl ?? null);
   private readonly locationId = toSignal(this.form.controls.locationId.valueChanges, {
     initialValue: this.form.controls.locationId.value,
@@ -146,16 +124,13 @@ export class EncounterFormPage implements OnInit {
   private readonly participantIds = toSignal(this.form.controls.participantIds.valueChanges, {
     initialValue: this.form.controls.participantIds.value,
   });
-  /** El lloc triat, tal com és al compendi (amb la seva posició al mapa, si en té). */
   protected readonly location = computed(
     () => this.entities.value().find((entity) => entity.id === this.locationId()) ?? null,
   );
-  /** On és el lloc al mapa ara mateix, o null si encara no hi és. */
   protected readonly locationPin = computed<MapPin | null>(() => {
     const location = this.location();
     return location?.mapX != null && location.mapY != null ? { mapX: location.mapX, mapY: location.mapY } : null;
   });
-  /** La posició que el màster ha marcat al minimapa per al lloc triat (es desa amb l'encontre). */
   private readonly picked = signal<{ locationId: string; pin: MapPin } | null>(null);
   protected readonly newPin = computed(() => {
     const picked = this.picked();
@@ -168,7 +143,6 @@ export class EncounterFormPage implements OnInit {
   protected readonly pending = signal(false);
   protected readonly formError = signal<string | null>(null);
 
-  /** On torna «Cancel·la»: la sessió de l'encontre, si se sap; si no, la llista d'encontres. */
   protected readonly backLink = computed(() => {
     const sessionId = this.original()?.sessionId ?? this.sessio();
     return sessionId ? ['/c', this.campaignId(), 'diari', sessionId] : ['/c', this.campaignId(), 'encontres'];
@@ -207,7 +181,6 @@ export class EncounterFormPage implements OnInit {
     }
   }
 
-  /** Clicar el minimapa: la posició del lloc triat, que encara no era al mapa (HU-65). */
   protected pick(pin: MapPin): void {
     this.picked.set({ locationId: this.locationId(), pin });
   }
@@ -256,7 +229,6 @@ export class EncounterFormPage implements OnInit {
       title: value.title.trim(),
       type: value.type as EncounterType,
       status: value.status,
-      // Buit vol dir «sense lloc»: s'envia null perquè l'API el tregui.
       locationId: value.locationId || null,
       participantIds: value.participantIds,
       description: value.description.trim() || null,
@@ -264,8 +236,6 @@ export class EncounterFormPage implements OnInit {
 
     this.pending.set(true);
     try {
-      // Primer el pin del lloc (HU-65): si falla, no s'ha desat res i es pot tornar a provar sense
-      // duplicar l'encontre. Si després falla l'encontre, el lloc ja queda al mapa, que és correcte.
       const pin = this.newPin();
       if (pin && data.locationId) {
         await this.entityService.update(campaignId, data.locationId, pin);
@@ -283,7 +253,6 @@ export class EncounterFormPage implements OnInit {
     }
   }
 
-  /** Les opcions del selector més les que l'encontre ja tenia (encara que ara estiguin arxivades). */
   private withOriginal(options: EncounterEntity[], original: EncounterEntity[]): EntityOption[] {
     const missing = original.filter((o) => !options.some((e) => e.id === o.id));
     return [...options, ...missing].map((e) => ({ id: e.id, label: optionLabel(e), type: e.type }));

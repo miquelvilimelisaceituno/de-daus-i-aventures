@@ -1,7 +1,3 @@
-/**
- * Dades reals d'«El final infinit»: el que carrega `prisma/seed.ts`.
- * Cada bloc de sessions s'afegeix a SESSIONS quan s'ha revisat.
- */
 import { ENTITATS } from './entitats';
 import { SESSIONS_01_10 } from './sessions-01-10';
 import { SESSIONS_11_20 } from './sessions-11-20';

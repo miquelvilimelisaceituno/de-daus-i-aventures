@@ -1,7 +1,5 @@
 @use 'breakpoints' as *;
 
-// A l'escriptori la capçalera queda fixa a dalt (prova final, 14/12). El sticky va a l'element
-// del component: dins seu, la .capcalera no tindria on enganxar-se.
 :host {
   display: block;
 
@@ -21,7 +19,6 @@
   padding: var(--esp-1) var(--marge-lateral);
   background: var(--c-superficie);
   border-bottom: 1px solid var(--c-vora);
-  // Doble línia de pergamí (D64): una línia daurada fina 3 px per sota de la vora.
   box-shadow:
     0 3px 0 var(--c-superficie),
     0 4px 0 color-mix(in srgb, var(--c-or) 55%, transparent);
@@ -40,8 +37,6 @@
   text-decoration: none;
 }
 
-// Logo de l'app (D64): 56 px en mòbil i 72 px a partir de tauleta.
-// Ja porta el nom a la cinta: l'enllaç només té l'aria-label.
 .logo-img {
   display: block;
   width: 56px;
@@ -65,7 +60,6 @@
   color: var(--c-text-sec);
   text-decoration: none;
 
-  // Element de menú actiu (Guia d'estil): text primari i línia de 2 px a sota.
   &.actiu {
     color: var(--c-primari);
     box-shadow: inset 0 -2px 0 var(--c-primari);

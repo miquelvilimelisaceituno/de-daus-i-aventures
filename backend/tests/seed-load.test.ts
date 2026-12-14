@@ -6,9 +6,6 @@ import { carregaCampanya, type ApiClient } from '../prisma/data/final-infinit/ca
 import type { DadesCampanya } from '../prisma/data/final-infinit/tipus';
 import { resetDb } from './helpers/db';
 
-// El script de dades reals (prisma/seed.ts) carrega la campanya a través de l'API amb el màster.
-// Aquí es prova la càrrega amb un client de supertest i unes dades petites.
-
 const app = createApp();
 const as = (uid: string) => ({ Authorization: `Bearer test:${uid}` });
 
@@ -17,7 +14,6 @@ function ok(res: Response) {
   return res.body;
 }
 
-/** El mateix contracte que el client de fetch del script, però amb supertest. */
 function client(uid: string): ApiClient {
   return {
     get: async (path) => ok(await request(app).get(`/api${path}`).set(as(uid))),

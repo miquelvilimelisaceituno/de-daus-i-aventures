@@ -16,7 +16,6 @@ describe('masterGuard', () => {
     });
   });
 
-  // As in the app: /c/:id/config is a child of /c/:id, so the id is on the parent.
   function run() {
     const route = routeWith({}, routeWith({ id: 'c1' }));
     return TestBed.runInInjectionContext(() =>

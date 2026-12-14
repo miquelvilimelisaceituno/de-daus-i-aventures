@@ -13,7 +13,6 @@ const DATA: ChartData = {
 
 describe('ChartFactory', () => {
   it('creates a Chart.js chart on the canvas, with the colours of the CSS tokens', () => {
-    // jsdom no dibuixa en un canvas: Chart.js ho avisa per la consola, però la gràfica es crea igual.
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     const canvas = document.createElement('canvas');

@@ -38,7 +38,6 @@ describe('EntityPage', () => {
   } = {}) {
     appearances = vi.fn().mockReturnValue(appeared);
     service = {
-      // HttpErrorResponse no és un Error: cal comprovar-ho amb la seva pròpia classe.
       get: entity instanceof HttpErrorResponse ? vi.fn().mockRejectedValue(entity) : vi.fn().mockResolvedValue(entity),
       reveal: vi.fn().mockResolvedValue({ ...MA_NEGRA, isSecret: false }),
       update: vi.fn().mockResolvedValue({ ...MA_NEGRA, isSecret: true }),

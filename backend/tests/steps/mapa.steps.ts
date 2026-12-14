@@ -10,9 +10,7 @@ import { resetDb } from '../helpers/db';
 const feature = loadFeature(path.join(__dirname, '../../../features/mapa.feature'));
 const app = createApp();
 
-// Als escenaris els usuaris tenen nom («Pau»); el seu uid de prova és el nom en minúscules.
 const uid = (name: string) => name.toLowerCase();
-// D21: amb NODE_ENV=test, "test:<uid>" és un token vàlid per a aquest uid.
 const as = (name: string) => ({ Authorization: `Bearer test:${uid(name)}` });
 
 defineFeature(feature, (test) => {
@@ -31,9 +29,6 @@ defineFeature(feature, (test) => {
   const named = (name: string) => prisma.entity.findFirstOrThrow({ where: { campaignId: cid, name } });
   const entity = (name: string, type: 'location' | 'npc', isSecret: boolean) =>
     prisma.entity.create({ data: { campaignId: cid, type, name, searchName: searchKey(name), isSecret } });
-
-  // Passos que comparteixen els escenaris ----------------------------------------
-  // Les dades es preparen amb Prisma: l'API només es fa servir per a l'acció que es prova.
 
   const background = (given: DefineStepFunction, and: DefineStepFunction) => {
     given(
@@ -66,7 +61,6 @@ defineFeature(feature, (test) => {
     });
   };
 
-  /** Clicar o arrossegar al mapa: el frontend envia el PATCH de l'entitat amb x i y en percentatge. */
   const places = (step: DefineStepFunction) =>
     step(/^el "(.*)" (?:posa|ha posat) "(.*)" a x (.*) i y (.*)$/, async (who: string, name: string, x: string, y: string) => {
       res = await request(app)
@@ -84,8 +78,6 @@ defineFeature(feature, (test) => {
     step("rep un error de validació", () => {
       expect(res.status).toBe(400);
     });
-
-  // Escenaris -------------------------------------------------------------------
 
   test('Posar un lloc al mapa', ({ given, and, when, then }) => {
     background(given, and);

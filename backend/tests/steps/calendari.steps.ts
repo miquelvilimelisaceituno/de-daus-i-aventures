@@ -9,12 +9,9 @@ import { resetDb } from '../helpers/db';
 const feature = loadFeature(path.join(__dirname, '../../../features/calendari.feature'));
 const app = createApp();
 
-// Als escenaris els usuaris tenen nom («Pau»); el seu uid de prova és el nom en minúscules.
 const uid = (name: string) => name.toLowerCase();
-// D21: amb NODE_ENV=test, "test:<uid>" és un token vàlid per a aquest uid.
 const as = (name: string) => ({ Authorization: `Bearer test:${uid(name)}` });
 
-// Les dates dels escenaris són de desembre, quan Madrid és UTC+1 (sense horari d'estiu).
 const madrid = (day: string, time: string) => new Date(`${day}T${time}:00+01:00`);
 const madridTime = (date: Date) =>
   new Intl.DateTimeFormat('ca', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit' }).format(date);
@@ -36,9 +33,6 @@ defineFeature(feature, (test) => {
   const url = (rest = '') => `/api/campaigns/${cid}/sessions${rest}`;
   const sessionNumbered = (number: string) =>
     prisma.session.findFirstOrThrow({ where: { campaignId: cid, number: Number(number) } });
-
-  // Passos que comparteixen els escenaris ----------------------------------------
-  // Les dades es preparen amb Prisma: l'API només es fa servir per a l'acció que es prova.
 
   const background = (given: DefineStepFunction, and: DefineStepFunction) => {
     given(
@@ -90,10 +84,6 @@ defineFeature(feature, (test) => {
     and(session, createSession);
   };
 
-  /**
-   * Arrossegar una sessió a un altre dia: el frontend envia l'inici i la fi desplaçats el mateix
-   * nombre de dies, amb la mateixa hora (movedDates). Aquí es fa el mateix.
-   */
   const movesSession = (step: DefineStepFunction) =>
     step(/^el "(.*)" mou la sessió (\d+) al "(.*)"$/, async (who: string, number: string, day: string) => {
       const session = await sessionNumbered(number);
@@ -104,8 +94,6 @@ defineFeature(feature, (test) => {
         .set(as(who))
         .send({ startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() });
     });
-
-  // Escenaris -------------------------------------------------------------------
 
   test('Crear una sessió clicant un dia', ({ given, and, when, then }) => {
     background(given, and);

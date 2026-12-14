@@ -7,14 +7,7 @@ import { Card } from '../../shared/ui/card/card';
 import { ENTITY_TYPE_LABELS, ENTITY_TYPE_PLURALS, ENTITY_TYPES, EntityType } from '../entity.model';
 import { EntityService } from '../entity.service';
 
-/** Temps sense escriure abans de cercar: no es fa una petició per cada tecla. */
 export const SEARCH_DELAY_MS = 300;
-
-/**
- * Compendi de la campanya (/c/:id/compendi): llista amb cerca i filtre per tipus (HU-33).
- * El jugador només rep les entitats revelades (ho filtra l'API). El màster veu les secretes
- * marcades, pot llistar les arxivades a part i crear-ne de noves.
- */
 
 @Component({
   imports: [RouterLink, Button, Card, Loading],
@@ -30,9 +23,7 @@ export class CompendiumPage implements OnDestroy{
   protected readonly typeLabels = ENTITY_TYPE_LABELS;
   protected readonly typePlurals = ENTITY_TYPE_PLURALS;
 
-  /** El que hi ha escrit a la cerca (es mostra a l'input a l'instant). */
   protected readonly searchText = signal('');
-  /** El text que es cerca de veritat, SEARCH_DELAY_MS després de l'última tecla. */
   private readonly query = signal('');
   private searchTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -44,7 +35,6 @@ export class CompendiumPage implements OnDestroy{
     () => ({ type: this.type(), q: this.query(), archived: this.archived() }),
   );
 
-  /** Hi ha algun filtre actiu: una llista buida vol dir «Cap resultat», no «compendi buit». */
   protected readonly filtering = computed(() => !!this.query().trim() || !!this.type() || this.archived());
 
   protected onSearch(text: string): void {

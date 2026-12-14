@@ -31,12 +31,10 @@
   list-style: none;
 }
 
-// Tota la targeta és clicable: l'enllaç del títol l'estén amb ::after.
 .targeta {
   position: relative;
 }
 
-// Una cancel·lada continua a la crònica, però en segon pla.
 .cancellada {
   opacity: 0.7;
 

@@ -7,18 +7,13 @@ import type { EncounterStatus, EncounterType, SessionStatus } from '../src/gener
 import { buildStats, TOP_LOCATIONS } from '../src/services/stats.service';
 import { resetDb } from './helpers/db';
 
-// F8 · Estadístiques (HU-80, HU-81): GET /api/campaigns/:cid/stats.
-// Només compten els encontres jugats, per a tothom; el jugador no rep cap lloc secret (D3).
-
 const app = createApp();
 
-// D21: amb NODE_ENV=test, "test:<uid>" és un token vàlid per a aquest uid.
 const as = (uid: string) => ({ Authorization: `Bearer test:${uid}` });
 
 let cid: string;
 const statsUrl = (query = '') => `/api/campaigns/${cid}/stats${query}`;
 
-/** Les dades es preparen amb Prisma; l'API només es fa servir per a l'acció que es prova. */
 function session(number: number, status: SessionStatus = 'played', campaignId = cid) {
   return prisma.session.create({
     data: {

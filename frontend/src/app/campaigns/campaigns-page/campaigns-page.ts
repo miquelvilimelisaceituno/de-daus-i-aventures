@@ -10,7 +10,6 @@ import { Field } from '../../shared/ui/field/field';
 import { Campaign, ROLE_LABELS } from '../campaign.model';
 import { CampaignService } from '../campaign.service';
 
-/** Mateixes regles que POST /api/campaigns i POST /api/campaigns/join. */
 const NAME_MIN = 3;
 const NAME_MAX = 60;
 const CODE_MAX = 20;
@@ -30,7 +29,6 @@ export class CampaignsPage {
 
   protected readonly campaigns = this.campaignService.list();
 
-  /** Quin formulari està obert: cap, crear o unir-se. */
   protected readonly panel = signal<Panel>('none');
   protected readonly pending = signal(false);
   protected readonly submitted = signal(false);
@@ -61,7 +59,6 @@ export class CampaignsPage {
   }
 
   protected open(panel: Panel): void {
-    // Mentre s'envia, no es canvia de formulari: la resposta s'ha de mostrar on s'ha demanat.
     if (this.pending()) return;
     this.panel.set(this.panel() === panel ? 'none' : panel);
     this.submitted.set(false);
@@ -70,7 +67,6 @@ export class CampaignsPage {
 
   protected submitCreate(): Promise<void> {
     const { name } = this.createForm.controls;
-    // Un nom només d'espais compta com a buit; «  ab » té 2 caràcters, no 4.
     name.setValue(name.value.trim());
     return this.send(
       this.createForm.invalid,
@@ -89,10 +85,6 @@ export class CampaignsPage {
     );
   }
 
-  /**
-   * Envia un formulari: no fa res si és invàlid o si ja n'hi ha un en curs (doble clic),
-   * mostra l'error de l'API si falla i, si va bé, porta l'usuari a la campanya i recarrega la llista.
-   */
   private async send(invalid: boolean, action: () => Promise<Campaign>, fallback: string): Promise<void> {
     this.submitted.set(true);
     this.formError.set(null);

@@ -34,7 +34,6 @@ describe('SessionPage', () => {
     archivedCampaign = false,
   } = {}) {
     service = {
-      // HttpErrorResponse no és un Error: cal comprovar-ho amb la seva pròpia classe.
       get: session instanceof HttpErrorResponse ? vi.fn().mockRejectedValue(session) : vi.fn().mockResolvedValue(session),
       update: vi.fn().mockImplementation((_c: string, _id: string, changes: Partial<Session>) =>
         Promise.resolve({ ...PONT, ...changes }),
@@ -50,7 +49,6 @@ describe('SessionPage', () => {
           useValue: { campaign: signal({ id: 'c1' }), isMaster: signal(master), isArchived: signal(archivedCampaign) },
         },
         { provide: SessionService, useValue: service },
-        // Els encontres de la sessió (SessionEncounters) tenen el seu propi spec.
         { provide: EncounterService, useValue: { list: () => fakeResource([EMBOSCADA]) } },
       ],
     });

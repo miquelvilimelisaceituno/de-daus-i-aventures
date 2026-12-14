@@ -6,7 +6,6 @@ import { AUTH_GATEWAY } from './auth-gateway';
 
 const API = environment.apiUrl;
 
-/** Afegeix «Authorization: Bearer <token>» a les peticions a la nostra API, i a cap altra. */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const toApi = req.url === API || req.url.startsWith(`${API}/`);
   if (!toApi) return next(req);

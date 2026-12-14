@@ -11,22 +11,17 @@ import { resetDb } from '../helpers/db';
 const feature = loadFeature(path.join(__dirname, '../../../features/estadistiques.feature'));
 const app = createApp();
 
-// Als escenaris els usuaris tenen nom («Pau»); el seu uid de prova és el nom en minúscules.
 const uid = (name: string) => name.toLowerCase();
-// D21: amb NODE_ENV=test, "test:<uid>" és un token vàlid per a aquest uid.
 const as = (name: string) => ({ Authorization: `Bearer test:${uid(name)}` });
 
-/** Els tipus d'encontre tal com es diuen als escenaris. */
 const TYPES: Record<string, EncounterType> = {
   combat: 'combat',
   social: 'social',
   exploració: 'exploration',
   descobriment: 'discovery',
 };
-/** «un combat jugat a "Yrrossa"», «una exploració planificada a "…"»: tipus, estat i lloc. */
 const ENCOUNTER =
   /(?:un|una) (?:encontre )?(combat|social|exploració|descobriment) (jugat|jugada|planificat|planificada) a "([^"]+)"/g;
-/** «cap» → 0; «2» → 2. */
 const count = (text: string) => (text === 'cap' ? 0 : Number(text));
 
 defineFeature(feature, (test) => {
@@ -45,10 +40,6 @@ defineFeature(feature, (test) => {
   const locationId = async (name: string) =>
     (await prisma.entity.findFirstOrThrow({ where: { campaignId: cid, name } })).id;
 
-  // Passos que comparteixen els escenaris ----------------------------------------
-  // Les dades es preparen amb Prisma: l'API només es fa servir per a l'acció que es prova.
-
-  /** «la sessió 1 jugada amb un combat jugat a "Yrrossa" i un encontre social jugat a "…"». */
   const session = (step: DefineStepFunction) =>
     step(/^la sessió (\d+) (jugada|programada) amb (.*)$/, async (number: string, status: string, rest: string) => {
       const created = await prisma.session.create({
@@ -125,14 +116,12 @@ defineFeature(feature, (test) => {
       },
     );
 
-  /** «veu 2 sessions jugades i 1 de programada». */
   const sessionsByStatus = (step: DefineStepFunction) =>
     step(/^veu (\d+|cap) sessi(?:ó|ons) jugad(?:a|es) i (\d+|cap) de programada$/, (played: string, scheduled: string) => {
       expect(res.status).toBe(200);
       expect(res.body.sessionsByStatus).toEqual({ played: count(played), scheduled: count(scheduled), cancelled: 0 });
     });
 
-  /** «veu 1 combat, 1 encontre social, 1 exploració i cap descobriment». */
   const encountersByType = (step: DefineStepFunction) =>
     step(/^veu ((?:\d+|cap) .*(?:combat|social|exploració|descobriment))$/, (list: string) => {
       expect(res.status).toBe(200);
@@ -141,7 +130,6 @@ defineFeature(feature, (test) => {
       }
     });
 
-  /** «veu "Yrrossa" amb 2 encontres i "La presó secreta" amb 1 [però no "…"]». */
   const topLocations = (step: DefineStepFunction) =>
     step(/^veu (".*)$/, (text: string) => {
       expect(res.status).toBe(200);
@@ -152,8 +140,6 @@ defineFeature(feature, (test) => {
         expect(JSON.stringify(res.body)).not.toContain(hidden.replaceAll('"', ''));
       }
     });
-
-  // Escenaris -------------------------------------------------------------------
 
   test('Només compten els encontres jugats', ({ given, and, when, then }) => {
     background(given, and);

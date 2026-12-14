@@ -11,12 +11,6 @@ import { SessionService } from '../session.service';
 import { SessionEncounters } from '../session-encounters/session-encounters';
 import { ConfirmService } from '../../shared/ui/confirm-dialog/confirm.service';
 
-/**
- * Una sessió (/c/:id/diari/:sessionId). El màster la pot editar, marcar com a jugada o tornar-la
- * a programar, cancel·lar-la (HU-25) i eliminar-la si no té encontres jugats.
- * A sota, els encontres de la sessió (SessionEncounters).
- */
-
 @Component({
   imports: [RouterLink, Button, SessionEncounters, Loading],
   selector: 'app-session-page',
@@ -30,7 +24,6 @@ export class SessionPage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  /** :sessionId de la ruta (withComponentInputBinding). */
   readonly sessionId = input.required<string>();
 
   protected readonly statusLabels = SESSION_STATUS_LABELS;
@@ -50,7 +43,6 @@ export class SessionPage {
     return error instanceof HttpErrorResponse && error.status === 404;
   });
 
-  /** El màster pot fer canvis, si la campanya no està arxivada (només lectura). */
   protected readonly canManage = computed(() => this.context.isMaster() && !this.context.isArchived());
 
   protected readonly busy = signal(false);
@@ -60,7 +52,6 @@ export class SessionPage {
     return this.run((cid) => this.sessionService.update(cid, session.id, { status: 'played' }));
   }
 
-  /** Torna a programada una sessió jugada (per corregir un error) o cancel·lada. */
   protected reschedule(session: Session) {
     return this.run((cid) => this.sessionService.update(cid, session.id, { status: 'scheduled' }));
   }
@@ -87,7 +78,6 @@ export class SessionPage {
     }
   }
 
-  /** Executa una acció del màster i mostra la sessió tal com l'ha deixat l'API. */
   private async run(action: (campaignId: string) => Promise<Session>): Promise<void> {
     const campaignId = this.context.campaign()?.id;
     if (!campaignId || this.busy()) return;

@@ -31,7 +31,6 @@ const STATS: Stats = {
   topLocations: [{ id: 'l1', name: 'Yrrossa', count: 2 }],
 };
 
-/** Un httpResource d'estadístiques fals: hasValue() com el de veritat. */
 function fakeStats(
   value: Stats | undefined,
   { isLoading = false, error = undefined as unknown } = {},

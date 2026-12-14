@@ -1,6 +1,5 @@
 @use 'breakpoints' as *;
 
-// Com les altres pàgines: amplada màxima i marges (abans l'inici quedava enganxat a les vores).
 .pagina {
   max-width: 720px;
   margin: 0 auto;
@@ -11,7 +10,6 @@
   }
 }
 
-// Imatge de la campanya (D64): a sobre del títol en mòbil, al costat a partir de tauleta.
 .presentacio {
   margin-bottom: var(--esp-4);
 }

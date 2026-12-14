@@ -72,7 +72,6 @@ describe('CampaignService', () => {
     const second = service.join('BBBB2222');
 
     const [firstReq, secondReq] = httpMock.match(`${URL}/join`);
-    // The second answer arrives first: each promise still gets its own response.
     secondReq.flush({ ...CAMPAIGN, id: 'c2', role: 'player' });
     firstReq.flush({ error: 'Codi no vàlid' }, { status: 404, statusText: 'Not Found' });
 

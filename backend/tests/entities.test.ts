@@ -8,14 +8,12 @@ import { resetDb } from './helpers/db';
 
 const app = createApp();
 
-// D21: amb NODE_ENV=test, "test:<uid>" és un token vàlid per a aquest uid.
 const as = (uid: string) => ({ Authorization: `Bearer test:${uid}` });
 
 let cid: string;
 const url = (path = '') => `/api/campaigns/${cid}/entities${path}`;
 const names = (body: { name: string }[]) => body.map((e) => e.name);
 
-/** Les dades es preparen amb Prisma; l'API només es fa servir per a l'acció que es prova. */
 function entity(name: string, type: EntityType, extra: { isSecret?: boolean; archivedAt?: Date } = {}) {
   return prisma.entity.create({
     data: { campaignId: cid, type, name, searchName: searchKey(name), isSecret: false, ...extra },
@@ -352,7 +350,6 @@ describe('DELETE /api/campaigns/:cid/entities/:id (HU-30)', () => {
 
 describe('searchKey', () => {
   it('lowercases and removes accents and the middle dot', () => {
-    // «col·lecció» i «colleccio» donen la mateixa clau: la cerca troba l'una amb l'altra.
     expect(searchKey('  Àlex de la COL·LECCIÓ Ç ')).toBe('alex de la colleccio c');
   });
 });

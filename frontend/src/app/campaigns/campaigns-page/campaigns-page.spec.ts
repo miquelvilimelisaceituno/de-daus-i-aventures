@@ -49,7 +49,6 @@ describe('CampaignsPage', () => {
     httpMock.verify();
   });
 
-  /** Answers the pending GET /api/campaigns and waits for the page to render. */
   async function flushList(body: object | string, options?: { status: number; statusText: string }) {
     TestBed.tick();
     const req = httpMock.expectOne(URL);
@@ -58,8 +57,6 @@ describe('CampaignsPage', () => {
     await stable();
   }
 
-  // Not fixture.whenStable(): after a create or join the list reloads, and whenStable()
-  // would wait for that GET, which these tests answer later with flushList().
   async function stable() {
     await settle();
     fixture.detectChanges();

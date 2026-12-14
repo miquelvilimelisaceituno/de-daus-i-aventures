@@ -18,7 +18,6 @@ describe('ProfilePage', () => {
   let httpMock: HttpTestingController;
   let navigate: ReturnType<typeof vi.spyOn>;
 
-  // Com a l'app: l'authGuard espera que l'AuthService tingui la sessió abans d'obrir la pàgina.
   async function render(profileResponse: object = PROFILE, status = 200) {
     gateway = new FakeAuthGateway();
     gateway.user = { uid: 'uid-1', email: 'miquel@example.com' };

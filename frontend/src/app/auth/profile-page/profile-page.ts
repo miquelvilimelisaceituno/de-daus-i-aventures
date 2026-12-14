@@ -9,7 +9,6 @@ import { Profile } from '../auth.model';
 import { AuthService } from '../auth.service';
 import { focusFirstInvalid } from '../../shared/forms/focus-first-invalid';
 
-/** Mateixes regles que PATCH /api/me (D44). */
 const NAME_MAX = 40;
 const AVATAR_MAX = 500;
 const HTTP_URL = /^https?:\/\/\S+$/;
@@ -34,11 +33,9 @@ export class ProfilePage {
   protected readonly submitted = signal(false);
   protected readonly saved = signal(false);
   protected readonly formError = signal<string | null>(null);
-  /** La imatge de l'avatar no s'ha pogut carregar → es mostra la inicial. */
   protected readonly avatarFailed = signal(false);
 
   constructor() {
-    // L'authGuard ja ha esperat la sessió: si l'API ha respost, el perfil hi és.
     this.fill(this.auth.profile());
   }
 
@@ -64,7 +61,6 @@ export class ProfilePage {
     this.submitted.set(true);
     this.saved.set(false);
     this.formError.set(null);
-    // Abans de validar: un camp només d'espais compta com a buit.
     const { name, avatarUrl } = this.form.controls;
     if (name.value.trim() === '') name.setValue('');
     if (avatarUrl.value.trim() === '') avatarUrl.setValue('');
@@ -75,7 +71,6 @@ export class ProfilePage {
     try {
       const profile = await this.auth.updateProfile({
         name: name.value.trim(),
-        // Camp buit → treure l'avatar.
         avatarUrl: avatarUrl.value.trim() || null,
       });
       this.fill(profile);

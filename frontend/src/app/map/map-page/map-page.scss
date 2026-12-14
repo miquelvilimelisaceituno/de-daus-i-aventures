@@ -1,11 +1,6 @@
-// Els estils de Leaflet van aquí (com els de FullCalendar al calendari, D56) i, perquè arribin als
-// pins i al popup que crea Leaflet, el component no encapsula els estils.
 @use 'leaflet/dist/leaflet.css';
 
-// Sense encapsulació, aquests estils són globals i es queden al <head> quan se surt de la pàgina:
-// tot va dins d'app-map-page perquè .pagina, .filtres… de les altres pàgines no canviïn.
 app-map-page {
-  // Com el calendari: la pàgina té els marges de la resta de l'app.
   .pagina {
     max-width: 1100px;
     margin: 0 auto;
@@ -84,11 +79,7 @@ app-map-page {
     color: var(--c-text-sec);
   }
 
-  // Mòbil primer: el mapa té la proporció de la imatge (aspect-ratio, a la plantilla), però mai no
-  // és tan baix que no s'hi pugui fer res ni tan alt que no hi càpiguen els filtres.
   .mapa {
-    // Les capes de Leaflet tenen z-index de fins a 1000: sense aquest context propi passaven per
-    // sobre de la barra inferior del mòbil (z-index 10) en desplaçar la pàgina.
     position: relative;
     z-index: 0;
     isolation: isolate;
@@ -100,7 +91,6 @@ app-map-page {
     background: var(--c-superficie);
   }
 
-  // El camí recorregut (HU-66): una línia de punts en lacre.
   .cami {
     stroke: var(--c-primari);
     stroke-width: 3;
@@ -108,8 +98,6 @@ app-map-page {
     fill: none;
   }
 
-  // Els pins: una gota en tinta. Els secrets (només els veu el màster) són buits amb la vora
-  // primària: es distingeixen per la forma, no només pel color (D64; tinta i oxblood fan 1,2:1).
   .pin span {
     display: block;
     width: 24px;
@@ -167,7 +155,6 @@ app-map-page {
     }
   }
 
-  // Mentre el màster col·loca un lloc, el cursor ho diu.
   .mapa.colocant,
   .mapa.colocant.leaflet-grab {
     cursor: crosshair;
