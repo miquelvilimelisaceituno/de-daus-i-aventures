@@ -5,7 +5,7 @@ import { provideRouter, Router } from '@angular/router';
 import { CampaignContext } from '../../campaigns/campaign-context.service';
 import { Session } from '../session.model';
 import { SessionService } from '../session.service';
-import { SessionFormPage } from './session-form-page';
+import { SessionFormPage, addHours } from './session-form-page';
 
 // Dates construïdes amb l'hora local: els tests donen igual a la CI (UTC) que a Madrid.
 const STARTS = new Date(2026, 10, 28, 18, 0);
@@ -115,7 +115,24 @@ describe('SessionFormPage', () => {
     const { page } = await render(undefined, { data: '2026-12-12' });
 
     expect(inputs(page).startsAt.value).toBe('2026-12-12T17:00');
+    expect(inputs(page).endsAt.value).toBe('2026-12-12T20:00');
     expect(inputs(page).number.value).toBe('4');
+  });
+
+  it('proposes an end time 3 hours after the start, and follows the start while it is not changed by hand', async () => {
+    const { fixture, page } = await render();
+    fill(page, { startsAt: '2026-11-28T18:00' });
+    await fixture.whenStable();
+    expect(inputs(page).endsAt.value).toBe('2026-11-28T21:00');
+
+    fill(page, { startsAt: '2026-11-28T19:30' });
+    await fixture.whenStable();
+    expect(inputs(page).endsAt.value).toBe('2026-11-28T22:30');
+
+    fill(page, { endsAt: '2026-11-28T23:00' });
+    fill(page, { startsAt: '2026-11-28T17:00' });
+    await fixture.whenStable();
+    expect(inputs(page).endsAt.value).toBe('2026-11-28T23:00');
   });
 
   it('creating: ignores a date that is not a day', async () => {
@@ -159,7 +176,7 @@ describe('SessionFormPage', () => {
 
   it('creates the session (trimmed, dates in UTC, empty fields as null) and goes to its page', async () => {
     const { fixture, page } = await render();
-    fill(page, { title: '  El retorn ', startsAt: '2026-11-28T18:00', summary: '   ' });
+    fill(page, { title: '  El retorn ', startsAt: '2026-11-28T18:00', endsAt: '', summary: '   ' });
 
     await submit(fixture, page);
 
@@ -240,5 +257,17 @@ describe('SessionFormPage', () => {
     await settle();
 
     expect(service.create).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('addHours', () => {
+  it('adds hours to a local date and time, also past midnight', () => {
+    expect(addHours('2026-12-12T17:00', 3)).toBe('2026-12-12T20:00');
+    expect(addHours('2026-12-31T22:30', 3)).toBe('2027-01-01T01:30');
+  });
+
+  it('returns an empty string for a value that is not a date and time', () => {
+    expect(addHours('', 3)).toBe('');
+    expect(addHours('demà', 3)).toBe('');
   });
 });

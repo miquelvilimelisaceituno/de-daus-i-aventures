@@ -1,9 +1,14 @@
 <section class="pagina">
   <header class="capcalera">
     <h1 class="titol-pagina">Calendari</h1>
-    @if (canEdit()) {
-      <a appButton routerLink="../diari/nova">Nova sessió</a>
-    }
+    <div class="accions-capcalera">
+      @if (lastPlayed()) {
+        <button appButton variant="secundari" type="button" (click)="goToLastPlayed()">Última sessió jugada</button>
+      }
+      @if (canEdit()) {
+        <a appButton routerLink="../diari/nova">Nova sessió</a>
+      }
+    </div>
   </header>
 
   <fieldset class="filtres">
@@ -22,7 +27,7 @@
   }
   
   @if (selected(); as session) {
-    <section class="panell" aria-labelledby="panell-titol">
+    <section #panell class="panell" aria-labelledby="panell-titol">
       <h2 id="panell-titol" class="panell-titol">{{ session.number }}. {{ session.title }}</h2>
       <p class="panell-dades">
         <span>{{ formatDateTime(session.startsAt) }}</span>
