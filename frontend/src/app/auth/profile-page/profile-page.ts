@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { fieldError } from '../../shared/forms/field-error';
@@ -7,6 +7,7 @@ import { Card } from '../../shared/ui/card/card';
 import { Field } from '../../shared/ui/field/field';
 import { Profile } from '../auth.model';
 import { AuthService } from '../auth.service';
+import { focusFirstInvalid } from '../../shared/forms/focus-first-invalid';
 
 /** Mateixes regles que PATCH /api/me (D44). */
 const NAME_MAX = 40;
@@ -20,6 +21,7 @@ const HTTP_URL = /^https?:\/\/\S+$/;
   templateUrl: './profile-page.html',
 })
 export class ProfilePage {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -66,6 +68,7 @@ export class ProfilePage {
     const { name, avatarUrl } = this.form.controls;
     if (name.value.trim() === '') name.setValue('');
     if (avatarUrl.value.trim() === '') avatarUrl.setValue('');
+    if (this.form.invalid) focusFirstInvalid(this.host.nativeElement);
     if (this.form.invalid || this.pending()) return;
 
     this.pending.set(true);

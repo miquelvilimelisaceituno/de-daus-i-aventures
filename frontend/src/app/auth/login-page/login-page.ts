@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, inject, input, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Button } from '../../shared/ui/button/button';
@@ -6,6 +6,7 @@ import { Field } from '../../shared/ui/field/field';
 import { authErrorMessage } from '../auth-errors';
 import { AuthService } from '../auth.service';
 import { safeReturnUrl } from '../return-url';
+import { focusFirstInvalid } from '../../shared/forms/focus-first-invalid';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink, Button, Field],
@@ -14,6 +15,7 @@ import { safeReturnUrl } from '../return-url';
   templateUrl: './login-page.html',
 })
 export class LoginPage {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -47,6 +49,7 @@ export class LoginPage {
   protected async submit(): Promise<void> {
     this.submitted.set(true);
     this.formError.set(null);
+    if (this.form.invalid) focusFirstInvalid(this.host.nativeElement);
     if (this.form.invalid || this.pending()) return;
 
     const { email, password } = this.form.getRawValue();
